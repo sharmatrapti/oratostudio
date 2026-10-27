@@ -9,14 +9,14 @@
 ```mermaid
 flowchart LR
   U[User] -- prompt --> C[Claude in MCP client<br/>Claude Code / Desktop]
-  C -- MCP stdio tools + resources --> S[mcp-server<br/>Node 22, TypeScript]
+  C -- MCP stdio tools + resources --> S[mcp-server<br/>Node 20+, TypeScript]
   S -- validate --> SC[scene-schema<br/>zod]
   S -- read/write --> P[(Project folder<br/>scene.json · media/ · renders/ · history/)]
   S -- render job --> H[render-host<br/>Playwright + full Chrome]
   H -- serves --> A[local asset server<br/>127.0.0.1 random port]
   H -- page.evaluate / WebSocket --> R[renderer page<br/>Fabric.js 6 · GSAP 3 · lottie · gl-transitions · three]
   R -- H.264 chunks or RGBA --> H
-  H -- audio graph + mux --> F[ffmpeg-static]
+  H -- audio graph + mux --> F[ffmpeg<br/>system, else bundled]
   F --> P
   S -- PNG image content --> C
 ```
@@ -42,12 +42,14 @@ oratostudio/
     assets/                     characters/, fonts/, presets/, templates/, styles/ with LICENSE files
   fixtures/                     sample projects and golden frames for tests
   scripts/                      Blender export, character packaging, dev-only CDP scripts moved from docs/discovery-4.0 when needed
-  package.json  pnpm-workspace.yaml  tsconfig.base.json  vitest.workspace.ts
+  package.json  pnpm-workspace.yaml  tsconfig.base.json  vitest.config.ts
 ```
 
 Published package names carry the scope: `@oratostudio/scene-schema`, `@oratostudio/renderer`, `@oratostudio/render-host`, `@oratostudio/mcp-server`. Package dependencies flow one way: `mcp-server -> render-host -> renderer` (bundle output only) and everyone `-> scene-schema`. `assets` is data.
 
-Tooling: TypeScript 5 strict, Node 22, pnpm, vitest, tsup for Node packages, Vite for the renderer bundle, eslint + prettier, zod 3, `@modelcontextprotocol/sdk`, `playwright` (with `channel: 'chrome'`), `ffmpeg-static`, `mp4-muxer`, `webm-muxer`, `pixelmatch` + `pngjs` for golden tests, `ws` for the raw-frame channel.
+Tooling: TypeScript 5 strict, Node 20 or newer (`engines: ">=20"`), pnpm, vitest, tsup for Node packages, Vite with `vite-plugin-singlefile` for the renderer bundle, eslint + prettier, zod 3, `@modelcontextprotocol/sdk`, `playwright` (with `channel: 'chrome'`), system ffmpeg and ffprobe from PATH with `ffmpeg-static` + `ffprobe-static` as the fallback, `mp4-muxer`, `webm-muxer`, `pixelmatch` + `pngjs` for golden tests, `ws` for the raw-frame channel.
+
+Test selection: vitest `test.projects` in `vitest.config.ts` defines three projects by file pattern: `unit` (`*.test.ts`, no browser), `browser` (`*.browser.test.ts`, needs Chrome), `e2e` (`*.e2e.test.ts`, needs Chrome and ffmpeg). `pnpm test` runs `unit`; `pnpm test:browser` and `pnpm test:e2e` run the others where the tools exist.
 
 ## 3. Scene schema (`packages/scene-schema`)
 
@@ -64,7 +66,8 @@ Scene = {
     fps: 30,                                 // fixed per project
     background: Color,
     transparent: boolean,                    // alpha WebM output when true
-    style?: StyleRef                         // Stage 5: palette, type scale, caption style, default transition
+    palette: { brand, accent, fg, bg, muted: Color },   // M1: colour tokens resolve here; defaults set at project_open
+    style?: StyleRef                         // Stage 5: a named style overrides palette, adds type scale, caption style, default transition
   },
   assets: Asset[],                           // everything under media/ or packages/assets that the scene references
   scenes: SceneSection[],                    // ordered sections; each has its own local timeline
@@ -84,7 +87,9 @@ SceneSection = {
 Transition = { name: TransitionName, duration: number }
 ```
 
-The global time of an element is `sceneStart + element.timeline.start`. Scene starts are the running sum of durations minus overlapping transition durations. Resolution of `'auto'`, relative timings and slots happens in a pure `resolveScene(scene): ResolvedScene` function used by both the server (for `layout_report`) and the renderer page, so both see the same numbers.
+The global time of an element is `sceneStart + element.timeline.start`. Scene starts are the running sum of durations minus overlapping transition durations. Resolution of `'auto'`, relative timings and slots happens in a pure `resolveScene(scene): ResolvedScene` function used by both the server (for `layout_report`) and the renderer page, so both see the same numbers. Relative timings form a dependency graph; a cycle (`t1 after t2`, `t2 after t1`) or a reference to an unknown id is a validation error naming both ids.
+
+Audio has two homes, by one rule: project-level `audio[]` is for tracks that span scenes (voice-over, music) and is timed on the global timeline; a `type: 'audio'` element inside a scene is for sound tied to that scene (a sting, a sound effect) and is timed relative to the scene, so it moves with the scene when scenes are reordered. `match <audioId>` may reference either.
 
 ### 3.2 Elements
 
@@ -114,7 +119,7 @@ Per type:
 |---|---|---|
 | `text` | `text`, `role: 'title'|'subtitle'|'body'|'caption'|'label'`, `size?: SizeWord|number`, `font?`, `weight?`, `color?: Color`, `alignText?`, `lineHeight?`, `maxLines?`, `background?: {color, padding, radius}` | role sets defaults from the type scale; size words step from the role's base |
 | `image` | `asset`, `fit`, `radius?`, `shadow?` | |
-| `shape` | `shape: 'rect'|'rounded'|'circle'|'line'`, `fill`, `stroke?`, `radius?` | M1 proposal: rect and rounded only |
+| `shape` | `shape: 'rect'|'rounded'`, `fill`, `stroke?`, `radius?` | M1: rect and rounded only (D12); `circle` and `line` are added when a real video needs them |
 | `video` | `asset`, `trim?: {start, end}`, `loop?`, `volume?`, `fit` | alpha WebM supported when `asset.meta.hasAlpha` |
 | `audio` | `asset`, `trim?`, `volume?`, `fadeIn?`, `fadeOut?`, `speed?` | audio elements are never drawn |
 | `character2d` | `asset`, `actions: [{name, duration?: number|'auto'}]`, `mirror?`, `lipsync?: audioId` | Stage 2; `auto` = one pass of the action, loops fill the remaining time |
@@ -184,63 +189,70 @@ Rules: `scene.json` is written atomically (write `.tmp`, rename). Snapshots are 
 - Image and video in a slot: `cover` (fill, crop) or `contain` (fit, letterbox inside slot), default `contain` except `full-bleed` which defaults to `cover`.
 - Stack: `stack: { with: [ids], gap: Pct }` on a parent placement lays children top to bottom inside the slot; used for title + subtitle, bullet lists.
 - Relative ops are applied to placement by `element_edit` and persist as `nudge`, `scale`, `align` fields (not as pixel rewrites), so re-layout on aspect change keeps the intent.
+- Text fit has one source of truth: the renderer page's `measureText`, which lays the text out in the same Fabric `Textbox` the render uses and returns line count and box. The server never reimplements wrapping; it caches the page's measurements per (font, size, weight, width, text). Unit tests use a table-based mock; one `browser` test asserts the mock and the page agree on the fixture strings.
+- Slot design rules (checked by a unit test on the slot JSON): every slot except `full-bleed` lies inside the 5% safe area; `title-top` and `title-center` lie inside the 10% title-safe area; `character-*` slots may run to the bottom edge (characters are bottom-anchored and cut off at the waist by design), so the linter does not report `outsideSafe` for the bottom side of a character element. In 9:16 the bottom 18% and right 14% are platform-UI zones (Reels, Shorts) and no slot except `full-bleed` and `character-*` enters them.
+- Slot pairs guaranteed not to overlap (the ten-edit script and the journeys in the PRD rely on these): any corner with `title-top`; `title-top` with `split-*`, `character-*` and `lower-third`; `character-left` with `split-right` and the mirror; `title-center` with `lower-third`; `lower-third` with `caption` and with the bottom corners; `caption` with the bottom corners is exempt (below). Other pairs may overlap and the linter reports it.
 
-### 5.2 Slot tables (proposed)
+### 5.2 Slot tables
 
-Values are `x y w h` in percent of frame; `anchor` is where the content sits inside the slot when smaller than it.
+Values are `x y w h` in percent of frame; `anchor` is where the content sits inside the slot when smaller than it. Revised 2026-10-27 so the design rules in 5.1 hold; to be tuned by eye with the overlay once `render_frame` exists (D12).
 
 **16:9**
 
 | Slot | x | y | w | h | anchor |
 |---|---|---|---|---|---|
-| title-top | 10 | 8 | 80 | 18 | top-center |
-| title-center | 10 | 35 | 80 | 30 | center |
-| lower-third | 6 | 72 | 60 | 16 | bottom-left |
-| caption | 15 | 80 | 70 | 12 | bottom-center |
-| corner-tl | 4 | 5 | 20 | 14 | top-left |
-| corner-tr | 76 | 5 | 20 | 14 | top-right |
-| corner-bl | 4 | 81 | 20 | 14 | bottom-left |
-| corner-br | 76 | 81 | 20 | 14 | bottom-right |
-| split-left | 6 | 12 | 42 | 76 | center |
-| split-right | 52 | 12 | 42 | 76 | center |
-| character-left | 4 | 15 | 36 | 85 | bottom-center |
-| character-right | 60 | 15 | 36 | 85 | bottom-center |
+| title-top | 10 | 17 | 80 | 16 | top-center |
+| title-center | 10 | 36 | 80 | 28 | center |
+| lower-third | 6 | 70 | 52 | 12 | bottom-left |
+| caption | 20 | 84 | 60 | 10 | bottom-center |
+| corner-tl | 5 | 5 | 14 | 10 | top-left |
+| corner-tr | 81 | 5 | 14 | 10 | top-right |
+| corner-bl | 5 | 84 | 14 | 10 | bottom-left |
+| corner-br | 81 | 84 | 14 | 10 | bottom-right |
+| split-left | 6 | 35 | 42 | 48 | center |
+| split-right | 52 | 35 | 42 | 48 | center |
+| character-left | 5 | 35 | 35 | 65 | bottom-center |
+| character-right | 60 | 35 | 35 | 65 | bottom-center |
 | full-bleed | 0 | 0 | 100 | 100 | center |
 
-**9:16** (bottom 18% and right 14% are treated as platform-UI zones for Reels and Shorts; caption and lower-third sit above them)
+Corners sit above `title-top` (y 5 to 15 against 17 and down), so a logo in any top corner never meets a title. `lower-third` (y 70 to 82) sits above `caption` (84 to 94). Characters start at y 35 so a title at the top clears them.
+
+**9:16** (bottom 18% and right 14% are platform-UI zones for Reels and Shorts; only `full-bleed` and `character-*` enter them)
 
 | Slot | x | y | w | h | anchor |
 |---|---|---|---|---|---|
-| title-top | 8 | 10 | 84 | 16 | top-center |
-| title-center | 8 | 38 | 84 | 24 | center |
-| lower-third | 8 | 60 | 76 | 10 | bottom-left |
-| caption | 8 | 70 | 84 | 10 | bottom-center |
-| corner-tl | 5 | 6 | 30 | 8 | top-left |
-| corner-tr | 65 | 6 | 30 | 8 | top-right |
-| corner-bl | 5 | 74 | 30 | 8 | bottom-left |
-| corner-br | 56 | 74 | 30 | 8 | bottom-right |
-| split-left | 4 | 28 | 45 | 44 | center |
-| split-right | 51 | 28 | 45 | 44 | center |
-| character-left | 2 | 35 | 50 | 65 | bottom-center |
-| character-right | 48 | 35 | 50 | 65 | bottom-center |
+| title-top | 10 | 12 | 76 | 14 | top-center |
+| title-center | 10 | 36 | 76 | 22 | center |
+| lower-third | 8 | 60 | 60 | 8 | bottom-left |
+| caption | 8 | 70 | 78 | 10 | bottom-center |
+| corner-tl | 5 | 5 | 22 | 6 | top-left |
+| corner-tr | 64 | 5 | 22 | 6 | top-right |
+| corner-bl | 5 | 76 | 22 | 6 | bottom-left |
+| corner-br | 64 | 76 | 22 | 6 | bottom-right |
+| split-left | 5 | 28 | 39 | 30 | center |
+| split-right | 47 | 28 | 39 | 30 | center |
+| character-left | 5 | 40 | 40 | 60 | bottom-center |
+| character-right | 46 | 40 | 40 | 60 | bottom-center |
 | full-bleed | 0 | 0 | 100 | 100 | center |
+
+Everything except characters stays within x 5 to 86 and y 5 to 82. `character-left` (x 5 to 45) and `split-right` (x 47 to 86) are disjoint, so journey J3 passes the linter in 9:16.
 
 **1:1**
 
 | Slot | x | y | w | h | anchor |
 |---|---|---|---|---|---|
-| title-top | 8 | 8 | 84 | 16 | top-center |
-| title-center | 8 | 36 | 84 | 28 | center |
-| lower-third | 6 | 74 | 70 | 14 | bottom-left |
-| caption | 10 | 82 | 80 | 10 | bottom-center |
-| corner-tl | 4 | 5 | 24 | 12 | top-left |
-| corner-tr | 72 | 5 | 24 | 12 | top-right |
-| corner-bl | 4 | 83 | 24 | 12 | bottom-left |
-| corner-br | 72 | 83 | 24 | 12 | bottom-right |
-| split-left | 5 | 15 | 44 | 70 | center |
-| split-right | 51 | 15 | 44 | 70 | center |
-| character-left | 2 | 20 | 45 | 80 | bottom-center |
-| character-right | 53 | 20 | 45 | 80 | bottom-center |
+| title-top | 10 | 14 | 80 | 14 | top-center |
+| title-center | 10 | 36 | 80 | 26 | center |
+| lower-third | 6 | 70 | 50 | 12 | bottom-left |
+| caption | 15 | 84 | 70 | 10 | bottom-center |
+| corner-tl | 5 | 5 | 16 | 8 | top-left |
+| corner-tr | 79 | 5 | 16 | 8 | top-right |
+| corner-bl | 5 | 87 | 16 | 8 | bottom-left |
+| corner-br | 79 | 87 | 16 | 8 | bottom-right |
+| split-left | 6 | 32 | 42 | 50 | center |
+| split-right | 52 | 32 | 42 | 50 | center |
+| character-left | 5 | 32 | 38 | 68 | bottom-center |
+| character-right | 57 | 32 | 38 | 68 | bottom-center |
 | full-bleed | 0 | 0 | 100 | 100 | center |
 
 Slot tables are JSON in `packages/scene-schema/slots/<aspect>.json` and are exposed as the `slots://<aspect>` resource so Claude can read them.
@@ -263,7 +275,7 @@ Input: `t` (seconds) or `scene: id` (checks several sample times across the scen
 }
 ```
 
-Overlaps between an element and its own stack siblings, or anything with `full-bleed`, are not issues. Runs server-side on the resolved scene with font metrics measured once per font via the renderer page (cached), so it does not need a render.
+Overlaps between an element and its own stack siblings, with anything in `full-bleed`, or with a `captions` element are not issues (captions are an overlay by design, like the vendor's, and sit over characters and B-roll). Runs server-side on the resolved scene with text measured by the renderer page (5.1) and cached, so it does not need a render. The first call after the browser starts pays the launch cost; the host pre-measures the bundled fonts at the common role sizes on startup so the usual edit stays under the 200 ms target in section 11.
 
 ## 6. MCP server (`packages/mcp-server`)
 
@@ -311,7 +323,7 @@ Every tool description has: one sentence of purpose, the vocabulary it accepts, 
 
 ### 6.4 Errors
 
-All tool errors are `isError: true` with text of the form `<field>: <problem>. <nearest valid values or fix>.` Examples: `placement.slot: "bottom" is not a slot. Did you mean "lower-third"? Slots: title-top, title-center, ...`. Internal failures (browser crash, ffmpeg non-zero exit) are reported with the rung and the last 20 lines of the child's stderr, never a stack trace.
+All tool errors are `isError: true` with text of the form `<field>: <problem>. <nearest valid values or fix>.` Examples: `placement.slot: "bottom" is not a slot. Did you mean "lower-third"? Slots: title-top, title-center, ...`. Internal failures (browser crash, ffmpeg non-zero exit) are reported with the rung and the last 20 lines of the child's stderr, never a stack trace. After a browser or page crash the host discards the warm page, relaunches on the next call that needs it, and the failed tool call returns an error that says so; one crash never takes the server down. Output files are written as `.part` and renamed on success, so a failed render leaves no half file under its final name.
 
 ## 7. Renderer page (`packages/renderer`)
 
@@ -339,6 +351,7 @@ Internals:
 - Text: Fabric `Textbox` with web fonts loaded through `FontFace` from the asset server; `measureText` uses the same Fabric object off-screen. Shaping upgrade (opentype.js or harfbuzzjs) only if a defect appears (PRD section 9).
 - Transitions: at a cut between scenes the renderer draws the outgoing scene to an offscreen canvas and the incoming to another, then runs the gl-transition shader on a WebGL2 canvas with `progress = (t - cutStart) / duration`, and draws the result to the main canvas. `fade` and `cut` have a 2D fallback for software WebGL.
 - Alpha video: `<video>` elements with VP9 alpha WebM draw through `drawImage` into Fabric `Image`; the browser handles alpha compositing.
+- Video decode is forward-only. A render visits frames in order, so each video element keeps its decode position and only advances (`currentTime` moves forward by one frame; a backward jump or a scene cut is the only real seek). This avoids a keyframe-to-target decode on every frame, which is what makes naive per-frame seeking slow on long character WebMs. Frame accuracy is checked in WP 1.1: a fixture video with a frame counter burnt in must show counter `n` at frame `n` for every frame of a 10 s clip. If `<video>` cannot meet that, the named fallback is WebCodecs `VideoDecoder` fed by a WebM or MP4 demuxer in the page (the vendor's approach), behind the same element interface.
 - Character 2D (Stage 2): `info.json` action map into a sprite timeline `[{action, from, to, videoStart}]`; `seek` maps `t` to a video time inside the current action's loop range; crop applied via Fabric clip.
 - Lip-sync (Stage 4): the host precomputes the amplitude curve with ffmpeg (doc 03 section 4) and passes it in the resolved scene; the page switches `talk` and `idle` loops by threshold, or sets `Mouth_Open` influence for 3D later.
 
@@ -348,7 +361,7 @@ Determinism: no `requestAnimationFrame`, no `Date.now()`, no random without a se
 
 ### 8.1 Browser lifecycle
 
-- `chromium.launch({ channel: 'chrome', headless: true, args: [...] })` with args: `--use-angle=d3d11`, `--ignore-gpu-blocklist`, `--enable-gpu-rasterization`, `--disable-background-timer-throttling`, `--disable-renderer-backgrounding`, `--disable-backgrounding-occluded-windows`, `--autoplay-policy=no-user-gesture-required`.
+- `chromium.launch({ channel: 'chrome', headless: true, args: [...] })`. The `chrome` channel is required for two reasons: the GPU (new headless mode with the full binary) and the proprietary codecs; Playwright's own Chromium has no H.264 or AAC decoder, so an imported MP4 would not play. Args: `--use-angle=d3d11`, `--ignore-gpu-blocklist`, `--enable-gpu-rasterization`, `--disable-background-timer-throttling`, `--disable-renderer-backgrounding`, `--disable-backgrounding-occluded-windows`, `--autoplay-policy=no-user-gesture-required`.
 - If `probe()` reports SwiftShader: relaunch `headless: false` with `--window-position=-32000,-32000` and keep it minimised (the vendor's hidden window approach). Recorded in the probe result as `mode: 'headed-offscreen'`.
 - One browser and one page kept warm per server process; `load` is called again only when the scene or assets change (hash of resolved scene plus media index).
 - Asset server: a tiny `http` server on `127.0.0.1:0` serving the project folder and `packages/assets` with `Range` support (video seeking needs it) and correct MIME types. The renderer page is served from the same origin so no CORS issues.
@@ -364,6 +377,8 @@ Determinism: no `requestAnimationFrame`, no `Date.now()`, no random without a se
 | 1 | WebCodecs hardware in page | H.264 chunks over WebSocket to Node, `mp4-muxer` writes fragmented MP4 (or `webm-muxer` VP9 with alpha) | probe says hardware |
 | 2 | WebCodecs software in page | same | rung 1 unsupported or test encode fails |
 | 3 | ffmpeg in Node (`h264_nvenc`, else `libx264 -preset veryfast`) | raw RGBA frames from `capture('rgba')` over WebSocket, piped to ffmpeg stdin (`-f rawvideo -pix_fmt rgba`) | rungs 1 and 2 unavailable, or transparent output when VP9 encode in page is unsupported (then `libvpx-vp9 -pix_fmt yuva420p`) |
+
+On rungs 1 and 2 the first `EncodedVideoChunk` arrives with `metadata.decoderConfig.description` (the `avcC` box); the page forwards it to the host with the chunk and the host passes it to `mp4-muxer`, otherwise the MP4 has no codec configuration and does not play.
 
 Frame loop on every rung: `for f in 0..N: await renderer.seek(f/fps); await encodeOrCapture(f)`. Back-pressure: the page waits while `encodeQueueSize > 4` (rung 1 and 2) or the WebSocket buffered amount exceeds 64 MB (rung 3). Key frame every 60 frames. Bitrates: 720p 5 Mbit, 1080p 8 Mbit, 4K 40 Mbit; draft uses 480p at 2 Mbit.
 
@@ -431,7 +446,9 @@ A template is a project folder zipped with `template.json` `{name, description, 
 | `render_frame` cold (browser launch + load) | under 5 s | Stage 1 |
 | Contact sheet, 12 frames | under 5 s warm | Stage 1 |
 | Draft 20 s video | under 15 s | Stage 1 |
-| Tool call round trip for an edit (validate + snapshot + linter) | under 200 ms | Stage 1 |
+| Tool call round trip for an edit (validate + snapshot + linter), browser warm and fonts pre-measured | under 200 ms | Stage 1 |
+
+Golden-frame thresholds are set on the hardware WebGL path. On software WebGL (SwiftShader) transition frames differ in antialiasing and are only checked to render without error; text, image and shape goldens must match on both.
 
 ## 12. Security and licensing
 
@@ -443,3 +460,5 @@ A template is a project folder zipped with `template.json` `{name, description, 
 ## 13. Confirmed items
 
 Accepted on 2026-10-27 (`04-decisions` D12): tool names and count in 6.1 (14 for M1); slot values in 5.2; vocabulary in 3.4; `shape` limited to rect and rounded in Milestone 1; draft resolution 480p and preview width 960; edge-tts and faster-whisper first. The sections above are no longer marked proposed. First character: Nikki (D13); her brief is written into 9.1 when Stage 2 opens.
+
+Revised later on 2026-10-27 after the plan audit: slot tables in 5.2 moved inside the safe areas and made disjoint for the pairs listed in 5.1 (the originals put `corner-tr` past the safe line and `character-left` over `split-right` in 9:16, which would have failed the ten-edit gate by construction); `palette` added to settings for M1 so `brand` resolves before styles exist; the audio two-homes rule in 3.1; text fit measured only by the page (5.1); forward-only video decode with a frame-accuracy check (7); crash recovery (6.4); Node 20, system ffmpeg first, vitest projects (2).

@@ -1,6 +1,6 @@
 # Implementation plan: Oratostudio
 
-**Status:** draft, 2026-10-27, awaiting review before any work package starts. Implementation has not begun. Executes `05-roadmap.md` against `07-technical-spec.md`. Work packages (WP) are ordered; each names the files it creates, what it does, and the proof that it is done. No dates. Stages 0 and 1 are planned in full because they are next; later stages are outlined and will be expanded when their stage opens.
+**Status:** draft, 2026-10-27, revised the same day after an audit (slot-table test, frame-accuracy check, scripted proofs, fonts and fixture media, palette, crash recovery); awaiting review before any work package starts. Implementation has not begun. Executes `05-roadmap.md` against `07-technical-spec.md`. Work packages (WP) are ordered; each names the files it creates, what it does, and the proof that it is done. No dates. Stages 0 and 1 are planned in full because they are next; later stages are outlined and will be expanded when their stage opens.
 
 ---
 
@@ -29,7 +29,7 @@ Nothing is open. Work starts with WP 0.1 on your go.
 ## 3. Working agreement
 
 - One branch per work package, squash-merged to `main` with the WP number in the commit title. I commit; nothing is pushed unless you ask.
-- Every WP ends with its proof run and the result pasted into the PR description or, for measurements, into `04-decisions`.
+- Every WP ends with its proof run and the result pasted into the commit body (into the PR description once `gh` is logged in) or, for measurements, into `04-decisions`.
 - Spec first: if a WP needs a schema or tool change not in `07-technical-spec.md`, the spec is edited in the same PR.
 - Vertical slice before breadth: the MCP loop (prompt to MP4) works end to end on a tiny feature set before any feature is widened.
 - Nothing from `docs/discovery-4.0` is imported by package code.
@@ -39,24 +39,24 @@ Nothing is open. Work starts with WP 0.1 on your go.
 ## Stage 0: Foundation
 
 ### WP 0.1 Repository bootstrap
-**Creates:** `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `vitest.workspace.ts`, `.gitignore`, `.editorconfig`, `.prettierrc`, `eslint.config.js`, `packages/*/package.json` skeletons (`scene-schema`, `renderer`, `render-host`, `mcp-server`, `assets`), `fixtures/`, `scripts/`, `README.md`.
-**Does:** pnpm workspace in the existing repo; strict TS; tsup build for Node packages; vitest with `unit`, `browser`, `e2e` tags; `pnpm test`, `pnpm build`, `pnpm lint` scripts; `engines >= 20`.
-**Proof:** fresh clone, `pnpm install && pnpm build && pnpm test` green with one placeholder test per package.
+**Creates:** `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `vitest.config.ts`, `.gitignore`, `.editorconfig`, `.prettierrc`, `eslint.config.js`, `packages/*/package.json` skeletons (`scene-schema`, `renderer`, `render-host`, `mcp-server`, `assets`), `packages/assets/fonts/<family>/` with one OFL font (Inter or a similar open sans) and its `LICENSE`, `fixtures/media/` with a CC0 or self-made logo PNG, background image and a short voice WAV for the M0 fixture (with a `SOURCES.md` naming where each came from), `scripts/`, `README.md`.
+**Does:** pnpm workspace in the existing repo; strict TS; tsup build for Node packages; Vite + `vite-plugin-singlefile` configured for the renderer; vitest `test.projects` for `unit`, `browser` and `e2e` by file pattern (spec section 2); `pnpm test`, `pnpm test:browser`, `pnpm test:e2e`, `pnpm build`, `pnpm lint` scripts; `engines >= 20`; `ffmpeg-static` and `ffprobe-static` as dependencies of `render-host`, used only when PATH has neither.
+**Proof:** `git clone` of the local repo into a temp folder, `pnpm install && pnpm build && pnpm test` green with one placeholder test per package.
 
 ### WP 0.2 Scene schema and resolver
 **Creates:** `packages/scene-schema/src/{scene.ts, elements.ts, animation.ts, vocabulary.ts, slots/*.json, resolve.ts, nearest.ts, index.ts}`, `fixtures/scenes/{m0.json, ten-edits-start.json, invalid-*.json}`.
-**Does:** zod schema per spec section 3; JSON Schema export; vocabulary enums and synonym table with `nearest()`; slot tables per spec 5.2; `resolveScene()` turning words, slots and relative timings into pixels and global seconds (text fit needs font metrics, so it takes a `measure` function; a table-based mock for tests).
-**Proof:** unit tests: valid fixtures parse; each invalid fixture fails with a message naming the field and a nearest value; `resolveScene(m0)` matches a stored expected JSON; changing aspect 16:9 to 9:16 moves every slot-placed element.
+**Does:** zod schema per spec section 3 including `settings.palette` with defaults; JSON Schema export; vocabulary enums and synonym table with `nearest()`; slot tables per spec 5.2; `resolveScene()` turning words, slots and relative timings into pixels and global seconds (text fit needs font metrics, so it takes a `measure` function; a table-based mock for tests); timing dependency graph with cycle and unknown-id detection.
+**Proof:** unit tests: valid fixtures parse; each invalid fixture fails with a message naming the field and a nearest value, including `invalid-timing-cycle.json` (`t1 after t2`, `t2 after t1`) which names both ids; `resolveScene(m0)` matches a stored expected JSON; changing aspect 16:9 to 9:16 moves every slot-placed element; a slot-table test asserts the design rules in spec 5.1 for all three aspects (every non-exempt slot inside the safe area, titles inside title-safe, the listed slot pairs disjoint, nothing but `full-bleed` and `character-*` in the 9:16 platform zones).
 
 ### WP 0.3 Throwaway renderer page
 **Creates:** `packages/renderer/{index.html, src/main.ts, src/api.ts, vite.config.ts}`.
 **Does:** Vite single-file build; `window.renderer` with `load`, `seek`, `capture('png'|'rgba')`, `probe`, and `encode.start/frame/finish` (WebCodecs + chunk streaming over a WebSocket URL passed by the host); draws a coloured rectangle moving with GSAP and the time stamp. No Fabric yet; this proves the host loop, not the scene graph.
-**Proof:** `pnpm --filter renderer build` emits one HTML file under 1 MB; opening it in Chrome and calling `renderer.seek(1.5)` from devtools shows the rectangle at the expected place.
+**Proof:** `pnpm --filter renderer build` emits one HTML file under 1 MB; a `browser` test loads it in Playwright, calls `renderer.seek(1.5)` and `capture('png')`, and asserts the rectangle's pixel colour at its expected position and the background colour where it was at `t = 0`.
 
 ### WP 0.4 Render host: launch, probe, asset server, encode ladder
 **Creates:** `packages/render-host/src/{browser.ts, assetServer.ts, probe.ts, frameLoop.ts, encode/{rung1-webcodecs.ts, rung3-ffmpeg.ts, mux.ts}, ffmpeg.ts, index.ts}`.
-**Does:** Playwright launch with the D6 flags and headed-offscreen fallback; local HTTP asset server with `Range`; `probe()` per spec 8.2 writing `probe.json`; frame loop `seek -> encode|capture`; rung 1 (page WebCodecs, chunks over `ws` to Node, `mp4-muxer`), rung 2 (same, software flag), rung 3 (RGBA over `ws` to `ffmpeg -f rawvideo`, `h264_nvenc` else `libx264`); `findFfmpeg()` preferring PATH, then `ffmpeg-static`.
-**Proof:** `pnpm --filter render-host probe` prints the probe JSON; `pnpm --filter render-host demo --rung 1|2|3 --seconds 5` produces an MP4 on each rung that `ffprobe` reports as 30 fps, 150 frames, H.264.
+**Does:** Playwright launch with `channel: 'chrome'` (required for GPU and for H.264/AAC decode, spec 8.1), the D6 flags and the headed-offscreen fallback; local HTTP asset server with `Range` and a per-session token; `probe()` per spec 8.2 writing `probe.json`; frame loop `seek -> encode|capture`; rung 1 (page WebCodecs, chunks plus the first chunk's `decoderConfig.description` over `ws` to Node, `mp4-muxer`), rung 2 (same, software flag), rung 3 (RGBA over `ws` to `ffmpeg -f rawvideo`, `h264_nvenc` when the probe's test encode succeeds, else `libx264`); `findFfmpeg()` and `findFfprobe()` preferring PATH, then the static packages. The NVENC check is a real one-second test encode, not an `-encoders` grep (the grep passed on this laptop while the encode fails, see `04-decisions` Measurements).
+**Proof:** `pnpm --filter render-host probe` prints the probe JSON; `pnpm --filter render-host demo --rung 1|2|3 --seconds 5` on each rung either produces an MP4 that `ffprobe` reports as 30 fps, 150 frames, H.264, or exits with a message naming why the rung is unavailable on this machine; at least one rung produces the file.
 
 ### WP 0.5 Stage 0 measurement and gate
 **Does:** run probe and the three rung demos at 1080p30; record GPU string, hardware encode yes/no, seconds per 10 s of video per rung in `04-decisions` under a dated "Measurements" heading. If SwiftShader: try the driver update, then headed-offscreen, record both.
@@ -69,12 +69,12 @@ Nothing is open. Work starts with WP 0.1 on your go.
 ### WP 1.0 Thin vertical slice
 **Creates:** `packages/mcp-server/src/{server.ts, project.ts, history.ts, tools/{project_open.ts, element_add.ts, render_video.ts, render_probe.ts}, index.ts}`, `.mcp.json` at repo root, first Fabric-based renderer (`text` only, no animation).
 **Does:** MCP server over stdio; project folder create and open; `scene.json` atomic write and history snapshot; `element_add` for text in a slot; `render_video` draft via the ladder; `render_probe`. Registered in `.mcp.json` as `oratostudio` so Claude Code in this repo can call it.
-**Proof:** in Claude Code: "open a project at fixtures/out/slice, add a title saying Hello in title-center, render a draft" produces an MP4 with the text. The in-process tool-contract test does the same without a model.
+**Proof:** in Claude Code: "open a project at fixtures/out/slice, add a title saying Hello in title-center, render a draft" produces an MP4 with the text (video only; audio arrives in WP 1.5). The in-process tool-contract test does the same without a model.
 
 ### WP 1.1 Renderer elements
 **Creates:** `packages/renderer/src/elements/{text.ts, image.ts, shape.ts, video.ts, audio.ts, base.ts}`, `src/scene.ts` (Fabric StaticCanvas, element factory, `updateAtTime`), `src/fonts.ts`.
-**Does:** one Fabric object per element; text via `Textbox` with web fonts through `FontFace` from the asset server; image and video with `cover`/`contain`; alpha WebM through `<video>`; shape rect and rounded; audio elements not drawn. Video seeks awaited before draw.
-**Proof:** golden-frame tests on `fixtures/scenes/elements.json` at four times, `pixelmatch` under threshold; an alpha WebM over a coloured background shows transparency in the golden frame.
+**Does:** one Fabric object per element; text via `Textbox` with the bundled font and web fonts through `FontFace` from the asset server; image and video with `cover`/`contain`; alpha WebM through `<video>`; shape rect and rounded; audio elements not drawn. Video decode is forward-only per spec section 7 (advance, do not seek, except on a backward jump or scene cut), awaited before draw.
+**Proof:** golden-frame tests on `fixtures/scenes/elements.json` at four times, `pixelmatch` under threshold; an alpha WebM over a coloured background shows transparency in the golden frame; frame accuracy: a 10 s fixture video with a burnt-in frame counter (generated by ffmpeg `drawtext` in the test) shows counter `n` at frame `n` for all 300 frames; decode speed for that clip at 1080p recorded in `04-decisions`. If the counter test fails, the WebCodecs `VideoDecoder` fallback named in the spec is built in this WP before it closes.
 
 ### WP 1.2 Animations
 **Creates:** `packages/assets/presets/animations/*.json`, `packages/renderer/src/animation/{compile.ts, split.ts}`.
@@ -84,12 +84,12 @@ Nothing is open. Work starts with WP 0.1 on your go.
 ### WP 1.3 Transitions
 **Creates:** `packages/renderer/src/transitions/{index.ts, gl.ts, fallback2d.ts}`, `packages/assets/presets/transitions.json`.
 **Does:** scene-boundary rendering into two offscreen canvases; gl-transitions shader pass on WebGL2 for the vocabulary names mapped to gl-transitions entries; `cut` and `fade` in 2D; automatic 2D fallback when the probe reports software WebGL and the name has a 2D equivalent, else render with a warning in the result.
-**Proof:** golden frames at 25%, 50%, 75% of a `crosszoom` and a `fade`; the render result carries `warnings: []` on hardware WebGL.
+**Proof:** golden frames at 25%, 50%, 75% of a `crosszoom` and a `fade`, thresholds set on the hardware WebGL path; on software WebGL the same frames only need to render without error (spec section 11); the render result carries `warnings: []` on hardware WebGL.
 
 ### WP 1.4 Layout: fit, ops, linter, overlay
 **Creates:** `packages/scene-schema/src/layout/{fit.ts, ops.ts, lint.ts}`, `packages/renderer/src/{measure.ts, overlay.ts}`.
-**Does:** text shrink-then-wrap against role minimums; stack with gap; relative ops persisted as `nudge`, `scale`, `alignTo`; `layout_report` per spec 5.3 using a font-metrics cache filled from the page's `measureText`; overlay layer drawing thirds, safe areas, slot outlines, element ids and boxes.
-**Proof:** unit tests for overlap, overflow, out-of-safe detection on crafted fixtures; `render_frame(overlay: true)` golden frame; the ten-edit fixture ends with zero issues after the scripted edits.
+**Does:** text shrink-then-wrap against role minimums, measured only by the page's `measureText` on the real `Textbox` (spec 5.1) and cached by the host, with fonts pre-measured at startup; stack with gap; relative ops persisted as `nudge`, `scale`, `alignTo`; the linter function (`lint(resolvedScene, t)`) per spec 5.3, with the character bottom-edge and captions exemptions; overlay layer drawing thirds, safe areas, slot outlines, element ids and boxes. The `layout_report` and `render_frame` tools wrap these in WP 1.6.
+**Proof:** unit tests for overlap, overflow, out-of-safe detection on crafted fixtures; a `browser` test asserts the mock metrics table and the page's `measureText` give the same line count for every fixture string; a golden frame of `renderer.overlay(...)` + `capture()` through the render host (not the tool, which does not exist yet); the ten-edit fixture, driven through the schema ops directly, ends with zero linter issues after the scripted edits.
 
 ### WP 1.5 Audio graph and final mux
 **Creates:** `packages/render-host/src/audio/{stems.ts, mix.ts, mux.ts}`.
@@ -98,8 +98,8 @@ Nothing is open. Work starts with WP 0.1 on your go.
 
 ### WP 1.6 Full MCP tool set and resources
 **Creates:** remaining `packages/mcp-server/src/tools/*.ts` (`project_settings`, `scene_add`, `scene_edit`, `element_edit`, `element_remove`, `media_import`, `layout_report`, `render_frame`, `render_contact_sheet`, `history`), `src/resources/*.ts`, `tools/*.md` description sources, `src/errors.ts`.
-**Does:** all 14 M1 tools per spec 6.1; resources `scene://current`, `scene://resolved`, `style://guide` (generated from the schema), `slots://*`, `presets://*`; descriptions with examples generated from the markdown sources; error formatter with `nearest()`; `media_import` probing with ffprobe.
-**Proof:** tool-contract tests: every example in every description executes and validates; every tool rejects a malformed call with a message containing a nearest value; `history` undo and redo restore exact snapshots.
+**Does:** all 14 M1 tools per spec 6.1; `project_open` seeds `settings.palette` with defaults and `project_settings` patches it, so `brand` and the other colour tokens resolve in M1; resources `scene://current`, `scene://resolved`, `style://guide` (generated from the schema), `slots://*`, `presets://*`; descriptions with examples generated from the markdown sources; error formatter with `nearest()`; browser and ffmpeg failure handling per spec 6.4 (stderr tail, page relaunch on the next call, `.part` outputs); `media_import` probing with `findFfprobe()`.
+**Proof:** tool-contract tests: every example in every description executes and validates; every tool rejects a malformed call with a message containing a nearest value; `history` undo and redo restore exact snapshots; a test kills the page process mid-call and the next `render_frame` succeeds after an automatic relaunch.
 
 ### WP 1.7 Previews
 **Creates:** `packages/render-host/src/preview.ts`, `packages/renderer/src/contactSheet.ts`.
@@ -164,7 +164,7 @@ Opened only when a real video needs it: 3D GLB characters (three.js `AnimationMi
 
 ## 4. First session after approval
 
-1. WP 0.1 bootstrap and the git decision.
+1. WP 0.1 bootstrap (the git decision is done, D11).
 2. WP 0.2 schema with fixtures, because every later package imports it.
 3. WP 0.3 and 0.4 together, ending with the probe and the three rung demos.
 4. WP 0.5: numbers into `04-decisions`, Stage 0 gate reviewed with you before Stage 1 opens.
