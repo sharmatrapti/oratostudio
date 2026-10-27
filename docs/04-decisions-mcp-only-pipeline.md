@@ -137,6 +137,19 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 - Ten natural-language edits ("make the title bigger", "put the character on the right", "caption at the bottom", ...) each resolve in one tool call with no pixel numbers, and `layout_report` shows zero overlaps afterwards.
 - Doc 01's M0 test video renders end to end through the MCP server.
 
+## Measurements
+
+### 2026-10-27, dev laptop, before any code
+
+Taken with the system ffmpeg 8.1 (gyan.dev full build) on the GTX 1650 Ti, driver 457.49 (CUDA 11.1).
+
+| What | Command | Result |
+|---|---|---|
+| NVENC availability | `ffmpeg -f lavfi -i testsrc=size=1280x720:rate=30 -t 1 -c:v h264_nvenc -f null -` | **Fails**: `Cannot load cuMemAllocAsync` (a CUDA 11.2 call). The encoder is compiled in but the driver is too old to run it. Rung 3 falls back to `libx264` until the driver is updated. |
+| Software H.264 speed | `ffmpeg -benchmark -f lavfi -i testsrc=size=1920x1080:rate=30 -t 10 -c:v libx264 -preset veryfast -f null -` | 10 s of 1080p30 in **3.5 s** wall-clock (about 85 fps), peak RSS 1.5 GB. Faster than real time on the CPU alone. |
+
+Consequence: the "faster than real time" gate does not depend on the GPU. A driver update (current NVIDIA line, CUDA 12.x) is pending; NVENC, Chrome's hardware WebCodecs path and faster-whisper's GPU mode are re-measured after it.
+
 ## Open points
 
 None as of 2026-10-27. Next: Nikki's design brief when Stage 2 opens.
