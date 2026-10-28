@@ -26,5 +26,5 @@ MCP server plus renderer that turns prompts into finished animated videos. No vi
 
 ## Toolchain on the dev laptop (verified 2026-10-27)
 Node 20.16, pnpm 10.10, Python 3.9, system ffmpeg 8.1 with h264_nvenc / libx264 / libvpx-vp9 on PATH,
-Chrome at `C:\Program Files\Google\Chrome\Application\chrome.exe`, GeForce GTX 1650 Ti (driver 457.49).
+Chrome at `C:\Program Files\Google\Chrome\Application\chrome.exe`, GeForce GTX 1650 Ti (driver 621.01, CUDA 13.5, updated 2026-10-28).
 `gh` is not logged in.

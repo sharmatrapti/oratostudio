@@ -11,9 +11,9 @@
 | Node | 20.16.0 | Spec said 22. Node 20 runs everything we need; set `engines: ">=20"`. Upgrade to 22 is optional, not a prerequisite. |
 | pnpm | 10.10.0 | ok |
 | Python | 3.9.2 | enough for `edge-tts` and `faster-whisper` (Stages 3 and 4) |
-| ffmpeg | 8.1 full build on PATH, has `h264_nvenc`, `libx264`, `libvpx-vp9`, `aac` | Use the system ffmpeg when present; `ffmpeg-static` only as a fallback for other machines. `h264_nvenc` is listed but **fails on this driver** (`Cannot load cuMemAllocAsync`, CUDA 11.2 call vs CUDA 11.1 driver); `libx264 -preset veryfast` does 10 s of 1080p30 in 3.5 s, so rung 3 is faster than real time on the CPU. Measurements in `04-decisions`. |
+| ffmpeg | 8.1 full build on PATH, has `h264_nvenc`, `libx264`, `libvpx-vp9`, `aac` | Use the system ffmpeg when present; `ffmpeg-static` only as a fallback for other machines. `h264_nvenc` failed on driver 457.49 (`Cannot load cuMemAllocAsync`) and works on 621.01: 10 s of 1080p30 in 2.6 s. `libx264 -preset veryfast` does the same in 3.5 s, so rung 3 is faster than real time with or without the GPU. Measurements in `04-decisions`. |
 | Chrome | `C:\Program Files\Google\Chrome\Application\chrome.exe` | Playwright `channel: 'chrome'` will find it; the channel is also required for H.264 and AAC decode, which Playwright's own Chromium lacks |
-| GPU | GeForce GTX 1650 Ti 4 GB, driver 457.49 (CUDA 11.1, Nov 2020) | Driver update pending (current NVIDIA line, CUDA 12.x). It unlocks NVENC in ffmpeg 8, Chrome's hardware WebCodecs encoder and faster-whisper's GPU mode (ctranslate2 needs CUDA 12). Without it everything still runs on the software rungs. |
+| GPU | GeForce GTX 1650 Ti 4 GB, driver 621.01 (CUDA 13.5), updated 2026-10-28 from 457.49 | NVENC verified in ffmpeg 8 after the update. Chrome's hardware WebCodecs encoder is checked in WP 0.4, faster-whisper's GPU mode in the captions WP (ctranslate2 needs CUDA 12 or newer). Everything still runs on the software rungs on machines without NVIDIA. |
 | RAM | 7 GB usable (doc 01) | One render job at a time; characters at `mid` size by default |
 | Repo | `D:\workspaces\oratostudio`, own git repo, remote `github.com/sharmatrapti/oratostudio`, contains `docs/` and README | WP 0.1 adds the workspace on top of it |
 

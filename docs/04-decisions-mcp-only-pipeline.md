@@ -150,6 +150,17 @@ Taken with the system ffmpeg 8.1 (gyan.dev full build) on the GTX 1650 Ti, drive
 
 Consequence: the "faster than real time" gate does not depend on the GPU. A driver update (current NVIDIA line, CUDA 12.x) is pending; NVENC, Chrome's hardware WebCodecs path and faster-whisper's GPU mode are re-measured after it.
 
+### 2026-10-28, dev laptop, after the driver update
+
+GeForce Game Ready 621.01 WHQL (notebook, DCH) installed; `nvidia-smi` reports driver 621.01, CUDA 13.5. Same ffmpeg 8.1, same commands at 1920x1080, 30 fps, 10 s.
+
+| What | Command | Result |
+|---|---|---|
+| NVENC availability and speed | `ffmpeg -benchmark -f lavfi -i testsrc=size=1920x1080:rate=30 -t 10 -c:v h264_nvenc -preset p4 -f null -` | **Works.** 10 s of 1080p30 in **2.6 s** wall-clock (117 fps, 3.85x real time), peak RSS 0.7 GB, CPU time 6.7 s. |
+| Software H.264 speed (re-run) | `ffmpeg -benchmark -f lavfi -i testsrc=size=1920x1080:rate=30 -t 10 -c:v libx264 -preset veryfast -f null -` | 10 s in **3.5 s** wall-clock (85 fps), peak RSS 1.5 GB, CPU time 30.4 s. Unchanged. |
+
+Consequence: rung 3 uses `h264_nvenc` on this laptop; `libx264` stays the fallback for machines without NVIDIA. NVENC is only 1.35x faster than x264 at this size, but it uses a fifth of the CPU time, which matters because the browser is drawing frames on the same CPU at the same time. Chrome's hardware WebCodecs path (rung 1) and faster-whisper's GPU mode are measured when their WPs land (WP 0.4 and the captions WP).
+
 ## Open points
 
 None as of 2026-10-27. Next: Nikki's design brief when Stage 2 opens.
