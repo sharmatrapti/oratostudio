@@ -1,15 +1,19 @@
-// WP 0.3 proof: the single-file build loads in Chrome, seek(1.5) + capture('png') shows the
-// rectangle where GSAP put it and the background where it started.
+// WP 1.0 proof for the page: a resolved scene with a title loads in Chrome with the bundled
+// Inter font, the text lands inside the title-center slot and only there, and it is gone
+// outside its time window.
 import { execSync } from 'node:child_process'
 import { existsSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium, type Browser, type Page } from 'playwright'
 import { PNG } from 'pngjs'
+import { resolveScene, validateScene, type ResolvedScene } from '@oratostudio/scene-schema'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const pkgDir = join(dirname(fileURLToPath(import.meta.url)), '..')
 const bundle = join(pkgDir, 'dist', 'index.html')
+const assetsDir = join(pkgDir, '..', 'assets')
+const BASE_URL = 'http://assets.test'
 
 // Same flags as the render host (D6, spec 8.1).
 const CHROME_ARGS = [
@@ -22,27 +26,75 @@ const CHROME_ARGS = [
   '--autoplay-policy=no-user-gesture-required',
 ]
 
-// Expected geometry, mirrored from src/main.ts.
-const RECT_X_FROM = 120
-const RECT_X_TO = 1560
-const RECT_Y = 420
-const RECT_SIZE = 240
-const DURATION = 4
 const BACKGROUND = [0x0b, 0x10, 0x21]
-const RECT_COLOR = [0x1f, 0x6f, 0xeb]
+const START = 0.5
+const END = 2.5
+
+const scene: ResolvedScene = resolveScene(
+  validateScene({
+    version: 1,
+    settings: { aspect: '16:9', background: '#0B1021' },
+    scenes: [
+      {
+        id: 's1',
+        duration: 4,
+        elements: [
+          {
+            id: 't1',
+            type: 'text',
+            text: 'Hello',
+            role: 'title',
+            color: 'white',
+            timeline: { start: START, duration: END - START },
+            placement: { slot: 'title-center' },
+          },
+        ],
+      },
+    ],
+  }),
+)
+const slot = scene.slots['title-center']
 
 function pixel(png: PNG, x: number, y: number): number[] {
   const i = (y * png.width + x) * 4
   return [png.data[i]!, png.data[i + 1]!, png.data[i + 2]!]
 }
 
+/** Every pixel brighter than 200 on all channels (the white title), as [x, y]. */
+function brightPixels(png: PNG): Array<[number, number]> {
+  const out: Array<[number, number]> = []
+  for (let y = 0; y < png.height; y++) {
+    for (let x = 0; x < png.width; x++) {
+      const i = (y * png.width + x) * 4
+      if (png.data[i]! > 200 && png.data[i + 1]! > 200 && png.data[i + 2]! > 200) out.push([x, y])
+    }
+  }
+  return out
+}
+
 let browser: Browser
 let page: Page
+
+async function frameAt(t: number): Promise<PNG> {
+  const b64 = await page.evaluate(async (time) => {
+    await window.renderer.seek(time)
+    return window.renderer.captureBase64()
+  }, t)
+  return PNG.sync.read(Buffer.from(b64, 'base64'))
+}
 
 beforeAll(async () => {
   execSync('pnpm build', { cwd: pkgDir, stdio: 'ignore' })
   browser = await chromium.launch({ channel: 'chrome', headless: true, args: CHROME_ARGS })
   page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
+  // Serve packages/assets under BASE_URL/assets/ without a server: Playwright answers the fetch.
+  await page.route(`${BASE_URL}/assets/**`, async (route) => {
+    const rel = new URL(route.request().url()).pathname.replace(/^\/assets\//, '')
+    await route.fulfill({
+      path: join(assetsDir, ...rel.split('/')),
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    })
+  })
   await page.goto(pathToFileURL(bundle).href)
   await page.waitForFunction(() => typeof window.renderer !== 'undefined')
 })
@@ -51,31 +103,47 @@ afterAll(async () => {
   await browser?.close()
 })
 
-describe('throwaway renderer page', () => {
+describe('render page (WP 1.0: text element)', () => {
   it('builds to one HTML file under 1 MB', () => {
     expect(existsSync(bundle)).toBe(true)
     expect(statSync(bundle).size).toBeLessThan(1_000_000)
   })
 
-  it('seek(1.5) moves the rectangle where GSAP says and leaves background behind', async () => {
-    const t = 1.5
-    const b64 = await page.evaluate(async (time) => {
-      await window.renderer.seek(time)
-      return window.renderer.captureBase64()
-    }, t)
-    const png = PNG.sync.read(Buffer.from(b64, 'base64'))
-    expect(png.width).toBe(1920)
-    expect(png.height).toBe(1080)
+  it('load() brings in Inter and creates one object for the text', async () => {
+    const result = await page.evaluate(([s, base]) => window.renderer.load(s, base), [
+      scene,
+      BASE_URL,
+    ] as const)
+    expect(result.fonts).toEqual(['Inter'])
+    expect(result.elements).toBe(1)
+    const fontReady = await page.evaluate(() => document.fonts.check('700 96px Inter'))
+    expect(fontReady).toBe(true)
+    const size = await page.evaluate(() => window.renderer.size)
+    expect(size).toEqual({ width: 1920, height: 1080 })
+    expect(await page.evaluate(() => window.renderer.duration)).toBe(4)
+  })
 
-    const x = RECT_X_FROM + ((RECT_X_TO - RECT_X_FROM) * t) / DURATION // 660
-    const cx = Math.round(x + RECT_SIZE / 2)
-    const cy = RECT_Y + RECT_SIZE / 2
-    expect(pixel(png, cx, cy)).toEqual(RECT_COLOR)
+  it('at t = 1 the title is drawn inside the title-center slot and nowhere else', async () => {
+    const png = await frameAt(1)
+    expect(pixel(png, 20, 20)).toEqual(BACKGROUND)
+    const bright = brightPixels(png)
+    expect(bright.length).toBeGreaterThan(500)
+    const margin = 2
+    for (const [x, y] of bright) {
+      expect(x).toBeGreaterThanOrEqual(slot.x - margin)
+      expect(x).toBeLessThanOrEqual(slot.x + slot.w + margin)
+      expect(y).toBeGreaterThanOrEqual(slot.y - margin)
+      expect(y).toBeLessThanOrEqual(slot.y + slot.h + margin)
+    }
+    // Centred: the bright pixels' middle sits near the slot's horizontal centre.
+    const xs = bright.map((p) => p[0])
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2
+    expect(Math.abs(mid - (slot.x + slot.w / 2))).toBeLessThan(slot.w * 0.05)
+  })
 
-    // Where the rectangle was at t = 0 is background again.
-    expect(pixel(png, RECT_X_FROM + RECT_SIZE / 2, cy)).toEqual(BACKGROUND)
-    // And just past the rectangle's right edge is background.
-    expect(pixel(png, Math.round(x) + RECT_SIZE + 4, cy)).toEqual(BACKGROUND)
+  it('before its start and after its end the title is not drawn', async () => {
+    expect(brightPixels(await frameAt(0)).length).toBe(0)
+    expect(brightPixels(await frameAt(3)).length).toBe(0)
   })
 
   it('capture("rgba") is width*height*4 bytes', async () => {

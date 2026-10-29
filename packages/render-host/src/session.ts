@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname } from 'node:path'
 import type { Page } from 'playwright'
+import type { ResolvedScene } from '@oratostudio/scene-schema'
 import { startAssetServer, type AssetServer } from './assetServer.js'
 import {
   isSoftwareWebgl,
@@ -10,7 +12,7 @@ import {
   type BrowserMode,
   type LaunchedBrowser,
 } from './browser.js'
-import type { ThrowawayScene } from './pageApi.js'
+import type { LoadResult } from './pageApi.js'
 
 const require = createRequire(import.meta.url)
 
@@ -26,6 +28,15 @@ export function rendererDistDir(): string {
   return dirname(html)
 }
 
+/** The `packages/assets` folder (fonts, presets), mounted as `assets` for the page. */
+export function assetsDir(): string {
+  return dirname(require.resolve('@oratostudio/assets/package.json'))
+}
+
+/** Mount names the page expects (renderer api.ts): `assets` and `project`. */
+export const ASSETS_MOUNT = 'assets'
+export const PROJECT_MOUNT = 'project'
+
 export interface RenderSession {
   page: Page
   mode: BrowserMode
@@ -33,23 +44,40 @@ export interface RenderSession {
   webglRenderer: string
   assets: AssetServer
   pageUrl: string
+  /** The scene the page currently holds, or null before the first load. */
+  readonly scene: ResolvedScene | null
+  /** Load a resolved scene into the page; a scene equal to the loaded one is skipped. */
+  load(scene: ResolvedScene, opts?: { force?: boolean }): Promise<LoadResult | null>
+  /** Point the `project` mount at a folder (its `media/` is served to the page). */
+  mountProject(dir: string): void
   close(): Promise<void>
 }
 
 export interface SessionOptions {
   /** Force a mode instead of probing for SwiftShader. */
   mode?: BrowserMode
-  /** Extra asset mounts, e.g. `{ project: 'D:/videos/demo' }`. */
+  /** The open project folder, mounted as `project`. */
+  projectDir?: string
+  /** Extra asset mounts. */
   mounts?: Record<string, string>
-  scene?: ThrowawayScene
+}
+
+export function sceneHash(scene: ResolvedScene): string {
+  return createHash('sha1').update(JSON.stringify(scene)).digest('hex')
 }
 
 /**
- * Asset server + Chrome + the render page, loaded and ready. If headless Chrome lands on
+ * Asset server + Chrome + the render page, ready for `load`. If headless Chrome lands on
  * SwiftShader, relaunches headed with the window off-screen (D6) and records the mode.
  */
 export async function openSession(opts: SessionOptions = {}): Promise<RenderSession> {
-  const assets = await startAssetServer({ renderer: rendererDistDir(), ...(opts.mounts ?? {}) })
+  const mounts: Record<string, string> = {
+    renderer: rendererDistDir(),
+    [ASSETS_MOUNT]: assetsDir(),
+    ...(opts.mounts ?? {}),
+  }
+  if (opts.projectDir) mounts[PROJECT_MOUNT] = opts.projectDir
+  const assets = await startAssetServer(mounts)
 
   let launched: LaunchedBrowser = await launchBrowser(opts.mode ?? 'headless')
   let webglRenderer = await readWebglRenderer(launched.page)
@@ -62,10 +90,9 @@ export async function openSession(opts: SessionOptions = {}): Promise<RenderSess
   const pageUrl = assets.url('renderer', 'index.html')
   await launched.page.goto(pageUrl)
   await launched.page.waitForFunction(() => typeof window.renderer !== 'undefined')
-  await launched.page.evaluate(([scene, base]) => window.renderer.load(scene, base), [
-    opts.scene ?? {},
-    assets.baseUrl,
-  ] as const)
+
+  let current: ResolvedScene | null = null
+  let currentHash = ''
 
   return {
     page: launched.page,
@@ -74,6 +101,23 @@ export async function openSession(opts: SessionOptions = {}): Promise<RenderSess
     webglRenderer,
     assets,
     pageUrl,
+    get scene() {
+      return current
+    },
+    async load(scene, o = {}) {
+      const hash = sceneHash(scene)
+      if (!o.force && hash === currentHash) return null
+      const result = await launched.page.evaluate(([s, base]) => window.renderer.load(s, base), [
+        scene,
+        assets.baseUrl,
+      ] as const)
+      current = scene
+      currentHash = hash
+      return result
+    },
+    mountProject(dir) {
+      assets.mount(PROJECT_MOUNT, dir)
+    },
     close: async () => {
       await launched.close()
       await assets.close()

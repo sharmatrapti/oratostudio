@@ -25,6 +25,7 @@
     "demo": "pnpm build && node dist/cli.js demo"
   },
   "dependencies": {
+    "@oratostudio/assets": "workspace:*",
     "@oratostudio/renderer": "workspace:*",
     "@oratostudio/scene-schema": "workspace:*",
     "ffmpeg-static": "^5.3.0",

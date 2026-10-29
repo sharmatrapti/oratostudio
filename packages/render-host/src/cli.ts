@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Dev CLI for WP 0.4 / 0.5:
+// Dev CLI (WP 0.4 / 0.5, scene loading from WP 1.0):
 //   render-host probe [--out <dir>]
 //   render-host demo --rung 1|2|3 [--seconds 5] [--width 1920] [--height 1080] [--fps 30] [--out <file>]
 import { mkdirSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { resolvedDemoScene } from './demoScene.js'
 import { findFfprobe } from './ffmpeg.js'
 import { renderThroughRung } from './ladder.js'
 import { probeMedia } from './mediaInfo.js'
@@ -32,6 +33,7 @@ async function main(): Promise<number> {
     const outDir = resolve(values.out ?? 'fixtures/out')
     const session = await openSession(mode ? { mode } : {})
     try {
+      await session.load(resolvedDemoScene())
       const result = await runProbe(session)
       const file = writeProbe(result, outDir)
       console.log(JSON.stringify(result, null, 2))
@@ -55,11 +57,9 @@ async function main(): Promise<number> {
     const out = resolve(values.out ?? `fixtures/out/demo-rung${rung}.mp4`)
     mkdirSync(dirname(out), { recursive: true })
 
-    const session = await openSession({
-      scene: { width, height, duration: seconds },
-      ...(mode ? { mode } : {}),
-    })
+    const session = await openSession(mode ? { mode } : {})
     try {
+      await session.load(resolvedDemoScene({ width, height, duration: seconds }))
       const probe = await runProbe(session)
       console.error(`browser: ${probe.browser.mode}, ${probe.browser.webglRenderer}`)
       const outcome = await renderThroughRung(session, rung as 1 | 2 | 3, {

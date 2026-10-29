@@ -2,7 +2,18 @@
 
 Oratostudio (Orato: Latin "I speak") is an MCP server plus a renderer that turns prompts into finished animated videos. There is no visual editor: you say the scene, Claude writes it, the server lays it out, previews it and renders an MP4.
 
-Status: Stage 0 (foundation) complete on 2026-10-29: headless Chrome renders on the real GPU, the encode ladder produces 10 s of 1080p30 in under 3 s, and the scene schema with slot tables and resolver is in. Next: Stage 1 (MCP server, WP 1.0). See `docs/08-implementation-plan.md` and the measurements in `docs/04-decisions-mcp-only-pipeline.md`.
+Status: Stage 0 (foundation) complete on 2026-10-29: headless Chrome renders on the real GPU, the encode ladder produces 10 s of 1080p30 in under 3 s, and the scene schema with slot tables and resolver is in. Stage 1 has started: WP 1.0 (same day) gives an MCP server with `project_open`, `element_add`, `render_video` and `render_probe`, and a Fabric 7 text element. Next: WP 1.1 (image, shape, video, audio elements). See `docs/08-implementation-plan.md` and the measurements in `docs/04-decisions-mcp-only-pipeline.md`.
+
+## Use it from Claude Code
+
+`.mcp.json` at the repo root registers the server as `oratostudio`, so Claude Code opened in this folder can call it after a build:
+
+```
+pnpm install && pnpm build
+claude            # approve the project MCP server when asked
+```
+
+Then, in the session: "open a project at fixtures/out/slice, add a title saying Hello in title-center, render a draft". Claude calls `project_open`, `element_add` and `render_video`; the MP4 lands under `fixtures/out/slice/renders/`. Words are the interface (slots, roles, size words, colour tokens, timing words); every mistake comes back with the field and the nearest valid value.
 
 Try the render host:
 

@@ -4,8 +4,8 @@ export type {
   EncodeConfig,
   EncodeMode,
   HostMessage,
+  LoadResult,
   PageMessage,
   ProbeResult as PageProbeResult,
-  ThrowawayRenderer,
-  ThrowawayScene,
+  Renderer,
 } from '../../renderer/src/api.js'

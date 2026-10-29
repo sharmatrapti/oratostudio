@@ -1,5 +1,47 @@
 // @oratostudio/mcp-server
-// MCP server over stdio. Filled in from WP 1.0.
+// MCP server over stdio (spec 07, section 6). `oratostudio` on the command line starts it;
+// `createServer()` builds the same server for tests on the SDK's in-memory transport.
+import { realpathSync } from 'node:fs'
+import { pathToFileURL } from 'node:url'
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
+import { createServer } from './server.js'
 
 export const packageName = '@oratostudio/mcp-server'
-export const serverName = 'oratostudio'
+export { createServer, serverName, serverVersion } from './server.js'
+export type { OratostudioServer } from './server.js'
+export { RenderHost } from './host.js'
+export type { Context } from './context.js'
+export * from './project.js'
+export * from './history.js'
+export { addElement, nextId } from './tools/element_add.js'
+export { probeSummary } from './tools/render_probe.js'
+
+export async function main(): Promise<void> {
+  const { server, close } = createServer()
+  const transport = new StdioServerTransport()
+  const shutdown = async () => {
+    await close().catch(() => {})
+    process.exit(0)
+  }
+  process.stdin.on('close', () => void shutdown())
+  process.on('SIGINT', () => void shutdown())
+  process.on('SIGTERM', () => void shutdown())
+  await server.connect(transport)
+}
+
+function isMain(): boolean {
+  const entry = process.argv[1]
+  if (!entry) return false
+  try {
+    return import.meta.url === pathToFileURL(realpathSync(entry)).href
+  } catch {
+    return false
+  }
+}
+
+if (isMain()) {
+  main().catch((e) => {
+    process.stderr.write(`${e instanceof Error ? (e.stack ?? e.message) : String(e)}\n`)
+    process.exit(1)
+  })
+}

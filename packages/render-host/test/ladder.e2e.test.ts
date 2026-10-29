@@ -6,6 +6,7 @@ import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { resolvedDemoScene } from '../src/demoScene.js'
 import { findFfprobe } from '../src/ffmpeg.js'
 import { renderThroughRung } from '../src/ladder.js'
 import { probeMedia } from '../src/mediaInfo.js'
@@ -26,7 +27,8 @@ const produced: number[] = []
 beforeAll(async () => {
   execSync('pnpm --filter @oratostudio/renderer build', { cwd: repoRoot, stdio: 'ignore' })
   mkdirSync(outDir, { recursive: true })
-  session = await openSession({ scene: { width: WIDTH, height: HEIGHT, duration: SECONDS } })
+  session = await openSession()
+  await session.load(resolvedDemoScene({ width: WIDTH, height: HEIGHT, duration: SECONDS }))
   probe = await runProbe(session)
   console.log('probe:', JSON.stringify(probe, null, 2))
 })

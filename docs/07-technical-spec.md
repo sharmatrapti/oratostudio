@@ -14,7 +14,7 @@ flowchart LR
   S -- read/write --> P[(Project folder<br/>scene.json · media/ · renders/ · history/)]
   S -- render job --> H[render-host<br/>Playwright + full Chrome]
   H -- serves --> A[local asset server<br/>127.0.0.1 random port]
-  H -- page.evaluate / WebSocket --> R[renderer page<br/>Fabric.js 6 · GSAP 3 · lottie · gl-transitions · three]
+  H -- page.evaluate / WebSocket --> R[renderer page<br/>Fabric.js 7 · GSAP 3 · lottie · gl-transitions · three]
   R -- H.264 chunks or RGBA --> H
   H -- audio graph + mux --> F[ffmpeg<br/>system, else bundled]
   F --> P
@@ -60,9 +60,9 @@ Versions pinned in WP 0.1 (2026-10-29), checked against the registry that day:
 | eslint | `^10.13.0` | Flat config only; `typescript-eslint` `^8.72.1`, `eslint-config-prettier` `^10`. |
 | prettier | `^3.9.10` | Markdown is excluded (`*.md` in `.prettierignore`); docs are hand-formatted prose and tables. |
 | ffmpeg-static, ffprobe-static | `^5.3.0`, `^3.1.0` | Fallback only; `findFfmpeg()` prefers PATH. `ffmpeg-static` has an install script, `ffprobe-static` ships its binaries in the tarball. |
-| fabric | not yet | Spec says 6; registry has 7.4.0 (6.9.1 is the last 6). Decided in WP 1.0 by reading the 7 changelog. The 0.3 page has no Fabric. |
+| fabric | `7.4.0` | D15 (WP 1.0): the 7.0 breaking changes do not touch a `StaticCanvas`; objects set `originX`/`originY` explicitly. 6.9.1 was the last 6. |
 | playwright, mp4-muxer, webm-muxer, ws | not yet | Added in WP 0.4 (1.64.1, 5.2.2, 5.1.4, 8.22.0 today). |
-| zod, @modelcontextprotocol/sdk | not yet | WP 0.2 (`zod@^3.25`) and WP 1.0 (1.32.2 today). |
+| zod, @modelcontextprotocol/sdk | `^3.25.76`, `1.32.2` | WP 0.2 and WP 1.0. The SDK accepts zod 3 or 4; the workspace stays on 3. |
 
 Test selection: vitest `test.projects` in `vitest.config.ts` defines three projects by file pattern: `unit` (`*.test.ts`, no browser), `browser` (`*.browser.test.ts`, needs Chrome), `e2e` (`*.e2e.test.ts`, needs Chrome and ffmpeg). `pnpm test` runs `unit`; `pnpm test:browser` and `pnpm test:e2e` run the others where the tools exist.
 
@@ -321,6 +321,14 @@ Server name `oratostudio`. Transport: stdio (`@modelcontextprotocol/sdk`), one s
 
 `element_add` for a character is just `type: 'character2d'`; `character_add` is sugar with a tighter description because models pick tools by name. Same reasoning for `voice_generate` versus `media_import`.
 
+Settled in WP 1.0 (2026-10-29), the first four tools:
+
+- `project_open`: `create` also takes `duration` (seconds of the first scene `s1`, default 5) so a fresh project can render at once; when the folder already has a `scene.json`, `create` is ignored and the project is opened (`created: false` in the result). The result is the project summary with the resolved settings (pixels, palette), the scene list with element ids, assets, audio ids and `lastRender`.
+- `element_add`: `scene` defaults to the first scene; `element.id` is assigned when omitted (`t1`, `img1`, `sh1`, `v1`, `a1`, `c1`, `cap1`, the first free number per type); `timeline` defaults to `{start: 0, duration: 'until end'}`; `placement` is required for drawn elements and the error lists the slots. The tool's SDK input schema is deliberately loose (`type` plus any fields) so that validation runs through the scene schema and every error carries the field path and a nearest value in the 6.4 form, rewritten from `scenes[i].elements[j].x` to `element.x`. The scene is also resolved before it is written, so a timing reference to an unknown id fails at the edit, not at render. Result: id, scene, slot, resolved pixel box, global start and end, and for text the font size, line count and overflow flag.
+- `render_video`: `quality` defaults to `draft`; draft resolves the scene again with the short side scaled to 480 (854x480, 480x854, 480x480) at 2 Mbit and with `p1`/`ultrafast` on rung 3; final keeps the project size at the bitrate for its height. An optional `rung` forces one rung (debugging). Output `renders/<quality>-NNNN.mp4`, numbered per quality; `project.json.lastRender` is updated. Until WP 1.5 the result carries a warning when the scene has audio.
+- `render_probe`: the 6.1 shape plus `mode` (`headless` or `headed-offscreen`), `nvenc`, `notes` (the rung notes) and `file`; cached per server process and written to `renders/probe.json` of the open project.
+- Errors: every tool body runs guarded; `SceneValidationError`, `ResolveError` and `ToolError` become `isError` text without a stack. A render or probe failure discards the warm page and the next call relaunches it.
+
 ### 6.2 Resources
 
 | URI | Content | Stage |
@@ -361,7 +369,8 @@ interface Renderer {
 ```
 
 Internals:
-- `fabric.StaticCanvas` with `renderOnAddRemove: false`, `enableRetinaScaling: false`, `objectCaching: false`; one Fabric object per element, created at `load`.
+- Fabric 7 `StaticCanvas` with `renderOnAddRemove: false`, `enableRetinaScaling: false`, `objectCaching: false`; one Fabric object per element, created at `load`, every one with `originX: 'left'` and `originY: 'top'` (D15). Text is a `Textbox` as wide as its slot frame, wrapped by Fabric with the real font and anchored inside the frame by the resolved anchor plus the placement's `nudge` and `scale`; `seek(t)` shows an element when the active section is its own and `start <= t < end` (WP 1.0; animations in 1.2).
+- The host serves two mounts to the page: `assets` (`packages/assets`, fonts through `FontFace`) and `project` (the open project folder, its `media/`).
 - One `gsap.timeline({paused: true})`. Each element gets show and hide calls at its global start and end and nested tweens compiled from its animation presets. `seek(t)` is `timeline.seek(t, false)` followed by per-element `updateAtTime(t)` for videos (`currentTime` seek, await `seeked`), characters (sprite timeline lookup, video seek), captions (active words), then `canvas.renderAll()`.
 - Text: Fabric `Textbox` with web fonts loaded through `FontFace` from the asset server; `measureText` uses the same Fabric object off-screen. Shaping upgrade (opentype.js or harfbuzzjs) only if a defect appears (PRD section 9).
 - Transitions: at a cut between scenes the renderer draws the outgoing scene to an offscreen canvas and the incoming to another, then runs the gl-transition shader on a WebGL2 canvas with `progress = (t - cutStart) / duration`, and draws the result to the main canvas. `fade` and `cut` have a 2D fallback for software WebGL.

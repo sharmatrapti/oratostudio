@@ -1,13 +1,9 @@
 // Contract between the render page and the render host (spec 07, section 7).
-// WP 0.3 implements the throwaway subset: a rectangle moving under GSAP and a time stamp.
-// The scene graph (Fabric) arrives in WP 1.0 and 1.1 behind the same names.
+// WP 1.0: the scene graph is a Fabric StaticCanvas built from a ResolvedScene; text only.
+// Image, shape, video and audio elements arrive in WP 1.1, animations in 1.2.
+import type { ResolvedScene } from '@oratostudio/scene-schema'
 
-export interface ThrowawayScene {
-  width?: number
-  height?: number
-  /** Seconds. The rectangle crosses the canvas once over this duration. */
-  duration?: number
-}
+export type { ResolvedScene }
 
 export interface ProbeResult {
   userAgent: string
@@ -69,9 +65,28 @@ export type HostMessage =
 /** Messages the host sends back. `ack` confirms a raw frame reached ffmpeg (back-pressure). */
 export type PageMessage = { type: 'ack'; index: number }
 
-export interface ThrowawayRenderer {
+export interface LoadResult {
+  /** Font families loaded through FontFace. */
+  fonts: string[]
+  /** Media assets preloaded (images, videos). WP 1.1. */
+  assets: number
+  /** Drawn elements created. */
+  elements: number
+}
+
+/**
+ * Asset server mounts the page expects under `baseUrl` (spec 8.1):
+ *   `<baseUrl>/assets/...`   the packages/assets folder (fonts, presets)
+ *   `<baseUrl>/project/...`  the open project folder (media/)
+ */
+export const ASSETS_MOUNT = 'assets'
+export const PROJECT_MOUNT = 'project'
+
+export interface Renderer {
   readonly size: { width: number; height: number }
-  load(scene: ThrowawayScene, baseUrl: string): Promise<{ fonts: string[]; assets: number }>
+  /** Total length of the loaded scene in seconds; 0 before load. */
+  readonly duration: number
+  load(scene: ResolvedScene, baseUrl: string): Promise<LoadResult>
   seek(t: number): Promise<void>
   capture(kind: 'png' | 'rgba'): Promise<Uint8Array>
   /** Same as `capture('png')` but base64, for Playwright `evaluate` round trips. */
@@ -93,6 +108,6 @@ export interface ThrowawayRenderer {
 
 declare global {
   interface Window {
-    renderer: ThrowawayRenderer
+    renderer: Renderer
   }
 }

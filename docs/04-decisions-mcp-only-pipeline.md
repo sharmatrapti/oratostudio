@@ -83,7 +83,7 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 | Language | TypeScript, Node 22, pnpm workspace | Fabric, GSAP, three and the MCP SDK are all JS; one language end to end |
 | Scene schema | zod, exported to JSON Schema | same schema validates `scene.json` and defines tool inputs |
 | MCP server | `@modelcontextprotocol/sdk`, stdio transport | one config line in Claude Code / Desktop; HTTP transport later if hosted |
-| Render page | Fabric.js 6 + GSAP 3 + lottie-web + gl-transitions + three.js, Vite bundle, single HTML | the vendor's proven combination |
+| Render page | Fabric.js 6 (7 since D15) + GSAP 3 + lottie-web + gl-transitions + three.js, Vite bundle, single HTML | the vendor's proven combination |
 | Render host | Playwright + full Chrome | see D6 |
 | Encode | WebCodecs in page + mp4-muxer; fallback raw frames to ffmpeg | see D6 |
 | Audio and mux | `ffmpeg-static`, vendor's filter chain (doc 03 section 2.6) | already documented |
@@ -139,6 +139,12 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 2. **Node 26 LTS for development.** Vite 7, which current Vitest pulls in, needs Node 20.19 or newer; the laptop had 20.16. Upgrading removes the need to pin Vite 6. Published runtime packages keep `engines: ">=20"`; the workspace pins 26 in `.nvmrc`. *Changed 2026-10-29:* this first said Node 22 (the version D7 named); the unpinned `winget install OpenJS.NodeJS.LTS` installed 26.13.0, the current LTS, in place of 20.16, and 26 was kept for its longer support window.
 
 **Why:** a failed rung or a SwiftShader-only headless Chrome changes Stage 1 work; a schema detail does not. Finding the former a few days earlier is worth more than finishing the schema first.
+
+## D15. Fabric.js 7 for the render page
+
+**Decision (2026-10-29, WP 1.0):** the render page uses Fabric.js 7 (pinned `7.4.0`), not the 6.9.1 that D7 and the spec named. Read from the 7.0 changelog: the breaking changes are the default `originX`/`originY` moving to `center`, a text-positioning fix, the interactive canvas target-finding refactor, the right-click defaults, and Node 20 as the minimum. None touches a `StaticCanvas` render page. Every object sets `originX: 'left'` and `originY: 'top'` explicitly, so the resolver's top-left pixel boxes map one to one and the default change cannot bite later. 7.4.0 also carries the SVG-export sanitiser fix (CVE-2026-44311), and 6.x no longer receives releases.
+
+**Why:** starting Stage 1 on the maintained major avoids a migration in WP 1.1 to 1.4, when there will be many more Fabric objects; the cost today is one explicit origin per object.
 
 ## Milestone 1 acceptance
 
@@ -200,9 +206,24 @@ Consequence for the Stage 0 gate: **passed.** Real GPU, hardware WebCodecs confi
 
 Stage 0 also produced the WP 0.1 and 0.3 proofs: fresh clone install/build/test green; the single-file render page is 77 KB; `seek(1.5)` + `capture('png')` lands the rectangle at the pixel GSAP predicts.
 
+### 2026-10-29, dev laptop, WP 1.0 thin slice
+
+Through the MCP server over stdio (`node packages/mcp-server/dist/index.js`, driven by the SDK client exactly as Claude Code does via `.mcp.json`): `project_open` at `fixtures/out/slice`, `element_add` of a title "Hello" in `title-center`, `render_video`. Fabric 7.4.0 `Textbox` with Inter loaded through `FontFace` from the asset server. Rung 1 on every call.
+
+| Call | Wall-clock | Notes |
+|---|---|---|
+| `project_open` (create) | 10 ms | folders, `scene.json`, `project.json`, snapshot 0001 |
+| `element_add` (text) | 5 ms | validate, resolve, atomic write, snapshot 0002 |
+| `render_video` draft, 3 s at 854x480 | 4.05 s cold, of which the frame loop was **0.54 s (5.6x real time)** | cold = browser launch, page load, probe with its two test encodes |
+| `render_video` final, 3 s at 1920x1080 | 1.31 s warm, frame loop **1.27 s (2.4x real time)** | 90 frames, 8 Mbit |
+| `render_probe` | 3 ms | cached from the render; writes `renders/probe.json` |
+| CLI `demo --rung 1 --seconds 2` (title + stamps) | 0.91 s for 60 frames (2.2x) | the Fabric page draws slower than the WP 0.3 rectangle: 66 fps against 108 |
+
+The renderer bundle is 361 KB (Fabric 7 adds about 280 KB to the WP 0.3 page). Test counts after the WP: 73 unit, 6 browser, 9 e2e, all green on this laptop.
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete (WP 0.1, 0.3, 0.4, 0.5, 0.2 merged to `main`); the Stage 0 gate passed on the numbers above and awaits review. Next: Stage 1, WP 1.0 (thin vertical slice: MCP server, `project_open`, `element_add`, `render_video`, `render_probe`; first Fabric text element, where Fabric 6 vs 7 is decided). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. Next: WP 1.1 (image, shape, video and audio elements, frame-accurate video decode). Nikki's design brief when Stage 2 opens.
 
 The gate question (do rungs 1 and 2 really differ, given their near-equal times?) was settled the same evening by `nvidia-smi` encoder utilisation sampled every 0.5 s during a 20 s 1080p30 render of each rung:
 

@@ -59,7 +59,7 @@ The `scene-schema` deliverable landed as WP 0.2 on 2026-10-29 (D14 order). The p
 **Goal:** the product exists in its smallest honest form. A user in Claude Code says what video they want, Claude calls tools, an MP4 appears, and edits by prompt work without pixel numbers.
 
 **Deliverables**
-- Renderer page (Fabric.js 6 + GSAP 3) with element types: `text`, `image`, `shape`, `video` (incl. alpha WebM), `audio`.
+- Renderer page (Fabric.js 7 + GSAP 3, D15) with element types: `text`, `image`, `shape`, `video` (incl. alpha WebM), `audio`.
 - Animation presets (in, out, loop) with the keyframe preset model from doc 03 section 4; split-text by word and letter.
 - Transitions between scenes: cut, fade, and the gl-transitions set when WebGL is available.
 - Layout engine: slot tables for 16:9, 9:16, 1:1; relative operations (nudge, align, size step, stack); text fit (shrink and wrap); image `cover` and `contain`.
