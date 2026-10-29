@@ -49,6 +49,21 @@ Published package names carry the scope: `@oratostudio/scene-schema`, `@oratostu
 
 Tooling: TypeScript 5 strict, Node 20 or newer at runtime (`engines: ">=20"`), Node 26 LTS for development (`.nvmrc`; Vite 7 needs 20.19 or newer, D14), pnpm with `onlyBuiltDependencies` listing `ffmpeg-static`, `ffprobe-static` and `esbuild` (pnpm 10 skips dependency install scripts otherwise), `.gitattributes` with LF text and binary media, vitest, tsup for Node packages, Vite with `vite-plugin-singlefile` for the renderer bundle, eslint + prettier, zod 3 (pinned `zod@3`; npm's default is now 4), `@modelcontextprotocol/sdk`, `playwright` (with `channel: 'chrome'`), system ffmpeg and ffprobe from PATH with `ffmpeg-static` + `ffprobe-static` as the fallback, `mp4-muxer`, `webm-muxer`, `pixelmatch` + `pngjs` for golden tests, `ws` for the raw-frame channel.
 
+Versions pinned in WP 0.1 (2026-10-29), checked against the registry that day:
+
+| Package | Pinned | Why this and not latest |
+|---|---|---|
+| typescript | `~5.9.3` | 7.0 (the Go compiler) is latest, but `typescript-eslint` 8.72 accepts `<6.1`. Move to 6 or 7 in a housekeeping WP once lint supports it. |
+| vite | `^8.3.5` | Latest. The plan said 7; `vite-plugin-singlefile` 2.3.4 accepts `^8`. Engines `^20.19 || >=22.12`. |
+| vitest | `^5.0.5` | Latest. Engines `^22.12 || ^24 || >=26`: Node 20 is excluded entirely, which confirms D14. Vitest `test.projects` selects `unit`, `browser`, `e2e` by file pattern. |
+| tsup | `^9.0.0` | Latest. Engines `^22.18 || ^24.11 || >=26`. |
+| eslint | `^10.13.0` | Flat config only; `typescript-eslint` `^8.72.1`, `eslint-config-prettier` `^10`. |
+| prettier | `^3.9.10` | Markdown is excluded (`*.md` in `.prettierignore`); docs are hand-formatted prose and tables. |
+| ffmpeg-static, ffprobe-static | `^5.3.0`, `^3.1.0` | Fallback only; `findFfmpeg()` prefers PATH. `ffmpeg-static` has an install script, `ffprobe-static` ships its binaries in the tarball. |
+| fabric | not yet | Spec says 6; registry has 7.4.0 (6.9.1 is the last 6). Decided in WP 1.0 by reading the 7 changelog. The 0.3 page has no Fabric. |
+| playwright, mp4-muxer, webm-muxer, ws | not yet | Added in WP 0.4 (1.64.1, 5.2.2, 5.1.4, 8.22.0 today). |
+| zod, @modelcontextprotocol/sdk | not yet | WP 0.2 (`zod@^3.25`) and WP 1.0 (1.32.2 today). |
+
 Test selection: vitest `test.projects` in `vitest.config.ts` defines three projects by file pattern: `unit` (`*.test.ts`, no browser), `browser` (`*.browser.test.ts`, needs Chrome), `e2e` (`*.e2e.test.ts`, needs Chrome and ffmpeg). `pnpm test` runs `unit`; `pnpm test:browser` and `pnpm test:e2e` run the others where the tools exist.
 
 ## 3. Scene schema (`packages/scene-schema`)

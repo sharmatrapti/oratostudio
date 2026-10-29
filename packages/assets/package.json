@@ -1,0 +1,14 @@
+{
+  "name": "@oratostudio/assets",
+  "version": "0.0.0",
+  "description": "Oratostudio data: fonts, animation and transition presets, characters, templates, styles. Each subfolder carries its LICENSE.",
+  "type": "module",
+  "license": "SEE LICENSE IN fonts/*/LICENSE",
+  "files": [
+    "fonts",
+    "presets",
+    "characters",
+    "templates",
+    "styles"
+  ]
+}

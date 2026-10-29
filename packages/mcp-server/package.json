@@ -1,0 +1,32 @@
+{
+  "name": "@oratostudio/mcp-server",
+  "version": "0.0.0",
+  "description": "Oratostudio MCP server: tools, resources, project folder I/O and history",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "oratostudio": "./dist/index.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@oratostudio/render-host": "workspace:*",
+    "@oratostudio/scene-schema": "workspace:*"
+  }
+}

@@ -2,7 +2,37 @@
 
 Oratostudio (Orato: Latin "I speak") is an MCP server plus a renderer that turns prompts into finished animated videos. There is no visual editor: you say the scene, Claude writes it, the server lays it out, previews it and renders an MP4.
 
-Status: planning complete, implementation not started. Read the docs in order:
+Status: Stage 0 (foundation) in progress. WP 0.1 repository bootstrap done; next is the throwaway renderer and the render host (WP 0.3 and 0.4). See `docs/08-implementation-plan.md`.
+
+## Quickstart (development)
+
+Requirements: Node 26 LTS (`.nvmrc`; 20.19 or newer works at runtime), pnpm 10, Google Chrome installed (Playwright uses it through `channel: 'chrome'`; nothing is downloaded), ffmpeg and ffprobe on PATH (a static fallback is bundled for machines without them). Python 3.9+ with `edge-tts` is only needed to regenerate fixture media.
+
+```
+pnpm install
+pnpm build          # tsup for the Node packages, Vite single-file for the renderer
+pnpm test           # unit tests (no browser)
+pnpm test:browser   # tests that need Chrome
+pnpm test:e2e       # tests that need Chrome and ffmpeg
+pnpm lint           # eslint + prettier
+pnpm typecheck
+```
+
+## Layout
+
+```
+packages/
+  scene-schema/   zod schema, vocabulary, slot tables, resolvers
+  renderer/       browser bundle (Vite, one HTML file): scene -> canvas at time t
+  render-host/    Playwright launch, probe, asset server, encode ladder, ffmpeg audio
+  mcp-server/     MCP tools, resources, project folder I/O, history
+  assets/         fonts (Inter, OFL), presets, characters, templates, styles
+fixtures/         sample media, scenes and golden frames for tests
+scripts/          fixture generation, character packaging
+docs/             vision, research, decisions, roadmap, requirements, spec, plan
+```
+
+## Read the docs in order
 
 1. `docs/01-ai-video-pipeline-vision.md` - original vision and discovery
 2. `docs/02-createstudio-capabilities.md` - research on CreateStudio

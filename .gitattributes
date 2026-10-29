@@ -1,0 +1,22 @@
+# Line endings: LF in the repository for every text file, on every platform.
+* text=auto eol=lf
+
+# Binary media and fonts: never touched by line-ending conversion.
+# Golden frames and fixture media depend on this.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.wav binary
+*.mp3 binary
+*.flac binary
+*.ogg binary
+*.webm binary
+*.mp4 binary
+*.mov binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.zip binary

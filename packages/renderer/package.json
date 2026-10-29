@@ -1,0 +1,21 @@
+{
+  "name": "@oratostudio/renderer",
+  "version": "0.0.0",
+  "description": "Oratostudio render page: scene to canvas at time t, built as one HTML file",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "vite": "^8.3.5",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

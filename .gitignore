@@ -2,9 +2,11 @@ node_modules/
 dist/
 .turbo/
 *.log
+*.part
 .env
 .env.*
 renders/
 fixtures/out/
 .DS_Store
 Thumbs.db
+*.tsbuildinfo
