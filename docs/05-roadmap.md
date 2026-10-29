@@ -50,7 +50,7 @@ flowchart LR
 - `render_probe` output on the dev laptop is recorded in `04-decisions` (real GPU or SwiftShader, hardware encode yes or no, fps). Whatever the result, it is written down. *Met 2026-10-29: real GPU (ANGLE D3D11 on the GTX 1650 Ti) in headless Chrome; hardware WebCodecs config supported; 10 s of 1080p30 in 2.77 s on rung 1.*
 - The throwaway page renders 5 s to an MP4 that plays. *Met 2026-10-29 on all three rungs.*
 
-Stage 0 schema deliverables (`scene-schema`, project folder convention) are WP 0.2, which lands just before Stage 1 opens (D14 order).
+The `scene-schema` deliverable landed as WP 0.2 on 2026-10-29 (D14 order). The project folder convention (spec section 4) is code in WP 1.0, where `project_open` first needs it. Stage 0 closed 2026-10-29.
 
 ---
 

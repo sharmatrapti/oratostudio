@@ -1,0 +1,19 @@
+{
+  "aspect": "16:9",
+  "note": "x y w h in percent of frame; anchor is where content sits when smaller than the slot. Spec 07 section 5.2, revised 2026-10-27.",
+  "slots": {
+    "title-top": { "x": 10, "y": 17, "w": 80, "h": 16, "anchor": "top-center" },
+    "title-center": { "x": 10, "y": 36, "w": 80, "h": 28, "anchor": "center" },
+    "lower-third": { "x": 6, "y": 70, "w": 52, "h": 12, "anchor": "bottom-left" },
+    "caption": { "x": 20, "y": 84, "w": 60, "h": 10, "anchor": "bottom-center" },
+    "corner-tl": { "x": 5, "y": 5, "w": 14, "h": 10, "anchor": "top-left" },
+    "corner-tr": { "x": 81, "y": 5, "w": 14, "h": 10, "anchor": "top-right" },
+    "corner-bl": { "x": 5, "y": 84, "w": 14, "h": 10, "anchor": "bottom-left" },
+    "corner-br": { "x": 81, "y": 84, "w": 14, "h": 10, "anchor": "bottom-right" },
+    "split-left": { "x": 6, "y": 35, "w": 42, "h": 48, "anchor": "center" },
+    "split-right": { "x": 52, "y": 35, "w": 42, "h": 48, "anchor": "center" },
+    "character-left": { "x": 5, "y": 35, "w": 35, "h": 65, "anchor": "bottom-center" },
+    "character-right": { "x": 60, "y": 35, "w": 35, "h": 65, "anchor": "bottom-center" },
+    "full-bleed": { "x": 0, "y": 0, "w": 100, "h": 100, "anchor": "center" }
+  }
+}

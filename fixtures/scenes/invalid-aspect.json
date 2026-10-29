@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "settings": { "aspect": "4:3" },
+  "scenes": [{ "id": "s1", "duration": 3, "elements": [] }]
+}

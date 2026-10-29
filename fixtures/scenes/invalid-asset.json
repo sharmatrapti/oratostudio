@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "assets": [{ "id": "logo", "kind": "image", "src": "media/logo.png" }],
+  "scenes": [
+    {
+      "id": "s1",
+      "duration": 3,
+      "elements": [
+        {
+          "id": "img1",
+          "type": "image",
+          "asset": "logo2",
+          "timeline": { "start": 0 },
+          "placement": { "slot": "corner-tr" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "aspect": "1:1",
+  "note": "Spec 07 section 5.2.",
+  "slots": {
+    "title-top": { "x": 10, "y": 14, "w": 80, "h": 14, "anchor": "top-center" },
+    "title-center": { "x": 10, "y": 36, "w": 80, "h": 26, "anchor": "center" },
+    "lower-third": { "x": 6, "y": 70, "w": 50, "h": 12, "anchor": "bottom-left" },
+    "caption": { "x": 15, "y": 84, "w": 70, "h": 10, "anchor": "bottom-center" },
+    "corner-tl": { "x": 5, "y": 5, "w": 16, "h": 8, "anchor": "top-left" },
+    "corner-tr": { "x": 79, "y": 5, "w": 16, "h": 8, "anchor": "top-right" },
+    "corner-bl": { "x": 5, "y": 87, "w": 16, "h": 8, "anchor": "bottom-left" },
+    "corner-br": { "x": 79, "y": 87, "w": 16, "h": 8, "anchor": "bottom-right" },
+    "split-left": { "x": 6, "y": 32, "w": 42, "h": 50, "anchor": "center" },
+    "split-right": { "x": 52, "y": 32, "w": 42, "h": 50, "anchor": "center" },
+    "character-left": { "x": 5, "y": 32, "w": 38, "h": 68, "anchor": "bottom-center" },
+    "character-right": { "x": 57, "y": 32, "w": 38, "h": 68, "anchor": "bottom-center" },
+    "full-bleed": { "x": 0, "y": 0, "w": 100, "h": 100, "anchor": "center" }
+  }
+}

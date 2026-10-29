@@ -202,6 +202,6 @@ Stage 0 also produced the WP 0.1 and 0.3 proofs: fresh clone install/build/test 
 
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 WPs 0.1, 0.3, 0.4 and 0.5 are merged to `main`; the Stage 0 gate passed on the numbers above and awaits review. Next: WP 0.2 (schema), then Stage 1. Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete (WP 0.1, 0.3, 0.4, 0.5, 0.2 merged to `main`); the Stage 0 gate passed on the numbers above and awaits review. Next: Stage 1, WP 1.0 (thin vertical slice: MCP server, `project_open`, `element_add`, `render_video`, `render_probe`; first Fabric text element, where Fabric 6 vs 7 is decided). Nikki's design brief when Stage 2 opens.
 
 One question for the gate review: rungs 1 and 2 time almost the same, so Chrome may be using its software encoder even with `prefer-hardware`. Both are 3x real time, so nothing in Stage 1 depends on the answer; it can be settled later with a GPU utilisation reading during a long render.

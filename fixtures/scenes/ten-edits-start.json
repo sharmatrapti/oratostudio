@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "settings": { "aspect": "16:9" },
+  "assets": [
+    {
+      "id": "logo",
+      "kind": "image",
+      "src": "media/logo.png",
+      "meta": { "width": 256, "height": 256, "hasAlpha": true }
+    },
+    {
+      "id": "background",
+      "kind": "image",
+      "src": "media/background.png",
+      "meta": { "width": 1920, "height": 1080 }
+    },
+    { "id": "voice", "kind": "audio", "src": "media/voice.wav", "meta": { "duration": 5.832 } }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "duration": 8,
+      "elements": [
+        {
+          "id": "bg1",
+          "type": "image",
+          "asset": "background",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "full-bleed" }
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "text": "Oratostudio",
+          "role": "title",
+          "size": "m",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "title-center" }
+        },
+        {
+          "id": "subtitle",
+          "type": "text",
+          "text": "Prompts in, video out",
+          "role": "subtitle",
+          "timeline": { "start": "with title", "duration": "until end" },
+          "placement": { "slot": "lower-third" }
+        },
+        {
+          "id": "logo",
+          "type": "image",
+          "asset": "logo",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "corner-bl" }
+        }
+      ]
+    }
+  ],
+  "audio": [{ "id": "vo", "type": "audio", "asset": "voice", "timeline": { "start": 0.5 } }]
+}

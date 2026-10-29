@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "s1",
+      "duration": 5,
+      "elements": [
+        {
+          "id": "title",
+          "type": "text",
+          "text": "First",
+          "timeline": { "start": 0, "duration": 2 },
+          "placement": { "slot": "title-top" }
+        },
+        {
+          "id": "sub",
+          "type": "text",
+          "text": "Second",
+          "timeline": { "start": "after titel +0.5", "duration": 1 },
+          "placement": { "slot": "title-center" }
+        }
+      ]
+    }
+  ]
+}

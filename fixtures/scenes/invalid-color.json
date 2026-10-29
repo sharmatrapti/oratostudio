@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "settings": { "background": "navyy" },
+  "scenes": [
+    {
+      "id": "s1",
+      "duration": 3,
+      "elements": []
+    }
+  ]
+}

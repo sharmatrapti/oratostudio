@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "settings": {
+    "aspect": "16:9",
+    "background": "bg",
+    "palette": {
+      "brand": "#1F6FEB",
+      "accent": "#F5A623",
+      "fg": "#FFFFFF",
+      "bg": "#0B1021",
+      "muted": "#8B95A7"
+    }
+  },
+  "assets": [
+    {
+      "id": "logo",
+      "kind": "image",
+      "src": "media/logo.png",
+      "meta": { "width": 256, "height": 256, "hasAlpha": true }
+    },
+    {
+      "id": "background",
+      "kind": "image",
+      "src": "media/background.png",
+      "meta": { "width": 1920, "height": 1080 }
+    },
+    { "id": "voice", "kind": "audio", "src": "media/voice.wav", "meta": { "duration": 5.832 } }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "Intro",
+      "duration": "auto",
+      "elements": [
+        {
+          "id": "bg1",
+          "type": "image",
+          "asset": "background",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "full-bleed", "fit": "cover" }
+        },
+        {
+          "id": "t1",
+          "type": "text",
+          "text": "Welcome to Oratostudio",
+          "role": "title",
+          "timeline": { "start": 0.3, "duration": "match vo1" },
+          "placement": { "slot": "title-top" },
+          "animations": [
+            {
+              "type": "in",
+              "preset": "slide-top",
+              "duration": 0.6,
+              "split": { "by": "word", "stagger": 0.08 }
+            }
+          ]
+        },
+        {
+          "id": "sub1",
+          "type": "text",
+          "text": "You say the scene, and the video is made.",
+          "role": "subtitle",
+          "color": "muted",
+          "timeline": { "start": "with t1 +0.5", "duration": "until end" },
+          "placement": { "slot": "title-center" },
+          "animations": [{ "type": "in", "preset": "fade", "duration": 0.5 }]
+        },
+        {
+          "id": "logo1",
+          "type": "image",
+          "asset": "logo",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "corner-tl" },
+          "animations": [{ "type": "in", "preset": "scale-up-back", "duration": 0.5 }]
+        }
+      ]
+    }
+  ],
+  "audio": [
+    { "id": "vo1", "type": "audio", "asset": "voice", "timeline": { "start": 0.3 }, "volume": 1 }
+  ]
+}

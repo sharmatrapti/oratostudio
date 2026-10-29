@@ -1,0 +1,333 @@
+{
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "aspect": "16:9",
+    "fps": 30,
+    "background": "#0B1021",
+    "transparent": false,
+    "palette": {
+      "brand": "#1F6FEB",
+      "accent": "#F5A623",
+      "fg": "#FFFFFF",
+      "bg": "#0B1021",
+      "muted": "#8B95A7"
+    }
+  },
+  "duration": 6.132,
+  "scenes": [
+    {
+      "id": "s1",
+      "index": 0,
+      "start": 0,
+      "end": 6.132,
+      "duration": 6.132,
+      "background": null,
+      "transitionIn": null,
+      "elements": [
+        {
+          "id": "bg1",
+          "type": "image",
+          "sceneId": "s1",
+          "start": 0,
+          "end": 6.132,
+          "localStart": 0,
+          "slot": "full-bleed",
+          "anchor": "center",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080
+          },
+          "frame": {
+            "x": 0,
+            "y": 0,
+            "w": 1920,
+            "h": 1080
+          },
+          "source": {
+            "id": "bg1",
+            "timeline": {
+              "start": 0,
+              "duration": "until end"
+            },
+            "placement": {
+              "slot": "full-bleed",
+              "fit": "cover"
+            },
+            "type": "image",
+            "asset": "background"
+          },
+          "fit": "cover",
+          "asset": "background"
+        },
+        {
+          "id": "t1",
+          "type": "text",
+          "sceneId": "s1",
+          "start": 0.3,
+          "end": 6.132,
+          "localStart": 0.3,
+          "slot": "title-top",
+          "anchor": "top-center",
+          "box": {
+            "x": 390.144,
+            "y": 183.6,
+            "w": 1139.712,
+            "h": 115.2
+          },
+          "frame": {
+            "x": 192,
+            "y": 183.6,
+            "w": 1536,
+            "h": 172.8
+          },
+          "source": {
+            "id": "t1",
+            "timeline": {
+              "start": 0.3,
+              "duration": "match vo1"
+            },
+            "animations": [
+              {
+                "type": "in",
+                "preset": "slide-top",
+                "duration": 0.6,
+                "split": {
+                  "by": "word",
+                  "stagger": 0.08
+                }
+              }
+            ],
+            "placement": {
+              "slot": "title-top"
+            },
+            "type": "text",
+            "text": "Welcome to Oratostudio",
+            "role": "title"
+          },
+          "text": {
+            "font": "Inter",
+            "fontSize": 96,
+            "weight": 700,
+            "lineHeight": 1.2,
+            "lines": 1,
+            "overflow": false,
+            "w": 1139.712,
+            "h": 115.19999999999999
+          },
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "sub1",
+          "type": "text",
+          "sceneId": "s1",
+          "start": 0.8,
+          "end": 6.132,
+          "localStart": 0.8,
+          "slot": "title-center",
+          "anchor": "center",
+          "box": {
+            "x": 399.048,
+            "y": 506.4,
+            "w": 1121.904,
+            "h": 67.2
+          },
+          "frame": {
+            "x": 192,
+            "y": 388.8,
+            "w": 1536,
+            "h": 302.4
+          },
+          "source": {
+            "id": "sub1",
+            "timeline": {
+              "start": "with t1 +0.5",
+              "duration": "until end"
+            },
+            "animations": [
+              {
+                "type": "in",
+                "preset": "fade",
+                "duration": 0.5
+              }
+            ],
+            "placement": {
+              "slot": "title-center"
+            },
+            "type": "text",
+            "text": "You say the scene, and the video is made.",
+            "role": "subtitle",
+            "color": "muted"
+          },
+          "text": {
+            "font": "Inter",
+            "fontSize": 56,
+            "weight": 500,
+            "lineHeight": 1.2,
+            "lines": 1,
+            "overflow": false,
+            "w": 1121.904,
+            "h": 67.2
+          },
+          "color": "#8B95A7"
+        },
+        {
+          "id": "logo1",
+          "type": "image",
+          "sceneId": "s1",
+          "start": 0,
+          "end": 6.132,
+          "localStart": 0,
+          "slot": "corner-tl",
+          "anchor": "top-left",
+          "box": {
+            "x": 96,
+            "y": 54,
+            "w": 108,
+            "h": 108
+          },
+          "frame": {
+            "x": 96,
+            "y": 54,
+            "w": 268.8,
+            "h": 108
+          },
+          "source": {
+            "id": "logo1",
+            "timeline": {
+              "start": 0,
+              "duration": "until end"
+            },
+            "animations": [
+              {
+                "type": "in",
+                "preset": "scale-up-back",
+                "duration": 0.5
+              }
+            ],
+            "placement": {
+              "slot": "corner-tl"
+            },
+            "type": "image",
+            "asset": "logo"
+          },
+          "fit": "contain",
+          "asset": "logo"
+        }
+      ]
+    }
+  ],
+  "audio": [
+    {
+      "id": "vo1",
+      "start": 0.3,
+      "end": 6.132,
+      "asset": "voice",
+      "volume": 1,
+      "source": {
+        "id": "vo1",
+        "timeline": {
+          "start": 0.3
+        },
+        "type": "audio",
+        "asset": "voice",
+        "volume": 1
+      }
+    }
+  ],
+  "slots": {
+    "title-top": {
+      "x": 192,
+      "y": 183.6,
+      "w": 1536,
+      "h": 172.8,
+      "anchor": "top-center"
+    },
+    "title-center": {
+      "x": 192,
+      "y": 388.8,
+      "w": 1536,
+      "h": 302.4,
+      "anchor": "center"
+    },
+    "lower-third": {
+      "x": 115.2,
+      "y": 756,
+      "w": 998.4,
+      "h": 129.6,
+      "anchor": "bottom-left"
+    },
+    "caption": {
+      "x": 384,
+      "y": 907.2,
+      "w": 1152,
+      "h": 108,
+      "anchor": "bottom-center"
+    },
+    "corner-tl": {
+      "x": 96,
+      "y": 54,
+      "w": 268.8,
+      "h": 108,
+      "anchor": "top-left"
+    },
+    "corner-tr": {
+      "x": 1555.2,
+      "y": 54,
+      "w": 268.8,
+      "h": 108,
+      "anchor": "top-right"
+    },
+    "corner-bl": {
+      "x": 96,
+      "y": 907.2,
+      "w": 268.8,
+      "h": 108,
+      "anchor": "bottom-left"
+    },
+    "corner-br": {
+      "x": 1555.2,
+      "y": 907.2,
+      "w": 268.8,
+      "h": 108,
+      "anchor": "bottom-right"
+    },
+    "split-left": {
+      "x": 115.2,
+      "y": 378,
+      "w": 806.4,
+      "h": 518.4,
+      "anchor": "center"
+    },
+    "split-right": {
+      "x": 998.4,
+      "y": 378,
+      "w": 806.4,
+      "h": 518.4,
+      "anchor": "center"
+    },
+    "character-left": {
+      "x": 96,
+      "y": 378,
+      "w": 672,
+      "h": 702,
+      "anchor": "bottom-center"
+    },
+    "character-right": {
+      "x": 1152,
+      "y": 378,
+      "w": 672,
+      "h": 702,
+      "anchor": "bottom-center"
+    },
+    "full-bleed": {
+      "x": 0,
+      "y": 0,
+      "w": 1920,
+      "h": 1080,
+      "anchor": "center"
+    }
+  }
+}

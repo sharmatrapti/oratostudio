@@ -1,0 +1,20 @@
+{
+  "aspect": "9:16",
+  "note": "Bottom 18% and right 14% are platform-UI zones (Reels, Shorts); only full-bleed and character-* enter them. Spec 07 section 5.2.",
+  "platformZones": { "bottomPct": 18, "rightPct": 14 },
+  "slots": {
+    "title-top": { "x": 10, "y": 12, "w": 76, "h": 14, "anchor": "top-center" },
+    "title-center": { "x": 10, "y": 36, "w": 76, "h": 22, "anchor": "center" },
+    "lower-third": { "x": 8, "y": 60, "w": 60, "h": 8, "anchor": "bottom-left" },
+    "caption": { "x": 8, "y": 70, "w": 78, "h": 10, "anchor": "bottom-center" },
+    "corner-tl": { "x": 5, "y": 5, "w": 22, "h": 6, "anchor": "top-left" },
+    "corner-tr": { "x": 64, "y": 5, "w": 22, "h": 6, "anchor": "top-right" },
+    "corner-bl": { "x": 5, "y": 76, "w": 22, "h": 6, "anchor": "bottom-left" },
+    "corner-br": { "x": 64, "y": 76, "w": 22, "h": 6, "anchor": "bottom-right" },
+    "split-left": { "x": 5, "y": 28, "w": 39, "h": 30, "anchor": "center" },
+    "split-right": { "x": 47, "y": 28, "w": 39, "h": 30, "anchor": "center" },
+    "character-left": { "x": 5, "y": 40, "w": 40, "h": 60, "anchor": "bottom-center" },
+    "character-right": { "x": 46, "y": 40, "w": 40, "h": 60, "anchor": "bottom-center" },
+    "full-bleed": { "x": 0, "y": 0, "w": 100, "h": 100, "anchor": "center" }
+  }
+}

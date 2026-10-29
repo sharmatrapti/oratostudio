@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "scenes": [
+    {
+      "id": "s1",
+      "duration": 3,
+      "elements": [
+        {
+          "id": "t1",
+          "type": "text",
+          "text": "Hello",
+          "timeline": { "start": "later" },
+          "placement": { "slot": "title-top" }
+        }
+      ]
+    }
+  ]
+}
