@@ -204,4 +204,11 @@ Stage 0 also produced the WP 0.1 and 0.3 proofs: fresh clone install/build/test 
 
 As of 2026-10-29 evening: Stage 0 is complete (WP 0.1, 0.3, 0.4, 0.5, 0.2 merged to `main`); the Stage 0 gate passed on the numbers above and awaits review. Next: Stage 1, WP 1.0 (thin vertical slice: MCP server, `project_open`, `element_add`, `render_video`, `render_probe`; first Fabric text element, where Fabric 6 vs 7 is decided). Nikki's design brief when Stage 2 opens.
 
-One question for the gate review: rungs 1 and 2 time almost the same, so Chrome may be using its software encoder even with `prefer-hardware`. Both are 3x real time, so nothing in Stage 1 depends on the answer; it can be settled later with a GPU utilisation reading during a long render.
+The gate question (do rungs 1 and 2 really differ, given their near-equal times?) was settled the same evening by `nvidia-smi` encoder utilisation sampled every 0.5 s during a 20 s 1080p30 render of each rung:
+
+| Rung | Wall-clock for 20 s | NVENC utilisation during the frame loop | GPU utilisation |
+|---|---|---|---|
+| 1, `prefer-hardware` | 5.44 s (3.7x) | **21 to 27% sustained** | 22 to 29% |
+| 2, `prefer-software` | 7.18 s (2.8x) | **0%** (one 6 to 7% blip from the probe's own test encode, present on both) | 13 to 34% (software encode + raster) |
+
+Chrome honours `prefer-hardware`: rung 1 encodes on the GTX 1650 Ti, rung 2 on the CPU. The times are close because the encoder is idle most of the time; the loop spends about 9 ms per frame in the Playwright `evaluate` round trip and `VideoFrame` creation, so the pipeline, not the encoder, sets the speed. Consequence: the probe's `defaultRung: 1` and its hardware label are correct. If Stage 1 ever needs rung 1 faster, the lever is batching several frames per `evaluate` call, not the encoder. Not open.
