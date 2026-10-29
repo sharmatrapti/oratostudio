@@ -12,7 +12,7 @@ import {
   type BrowserMode,
   type LaunchedBrowser,
 } from './browser.js'
-import type { LoadResult } from './pageApi.js'
+import type { LoadOptions, LoadResult } from './pageApi.js'
 
 const require = createRequire(import.meta.url)
 
@@ -47,7 +47,12 @@ export interface RenderSession {
   /** The scene the page currently holds, or null before the first load. */
   readonly scene: ResolvedScene | null
   /** Load a resolved scene into the page; a scene equal to the loaded one is skipped. */
-  load(scene: ResolvedScene, opts?: { force?: boolean }): Promise<LoadResult | null>
+  load(
+    scene: ResolvedScene,
+    opts?: { force?: boolean; page?: LoadOptions },
+  ): Promise<LoadResult | null>
+  /** What the page reported for the scene it holds (also when `load` skipped it). */
+  readonly lastLoad: LoadResult | null
   /** Point the `project` mount at a folder (its `media/` is served to the page). */
   mountProject(dir: string): void
   close(): Promise<void>
@@ -60,6 +65,8 @@ export interface SessionOptions {
   projectDir?: string
   /** Extra asset mounts. */
   mounts?: Record<string, string>
+  /** Extra Chrome switches after the defaults, e.g. `--use-angle=swiftshader` in tests. */
+  chromeArgs?: string[]
 }
 
 export function sceneHash(scene: ResolvedScene): string {
@@ -79,11 +86,11 @@ export async function openSession(opts: SessionOptions = {}): Promise<RenderSess
   if (opts.projectDir) mounts[PROJECT_MOUNT] = opts.projectDir
   const assets = await startAssetServer(mounts)
 
-  let launched: LaunchedBrowser = await launchBrowser(opts.mode ?? 'headless')
+  let launched: LaunchedBrowser = await launchBrowser(opts.mode ?? 'headless', opts.chromeArgs)
   let webglRenderer = await readWebglRenderer(launched.page)
   if (!opts.mode && isSoftwareWebgl(webglRenderer)) {
     await launched.close()
-    launched = await launchBrowser('headed-offscreen')
+    launched = await launchBrowser('headed-offscreen', opts.chromeArgs)
     webglRenderer = await readWebglRenderer(launched.page)
   }
 
@@ -93,6 +100,7 @@ export async function openSession(opts: SessionOptions = {}): Promise<RenderSess
 
   let current: ResolvedScene | null = null
   let currentHash = ''
+  let lastLoad: LoadResult | null = null
 
   return {
     page: launched.page,
@@ -104,15 +112,20 @@ export async function openSession(opts: SessionOptions = {}): Promise<RenderSess
     get scene() {
       return current
     },
+    get lastLoad() {
+      return lastLoad
+    },
     async load(scene, o = {}) {
       const hash = sceneHash(scene)
-      if (!o.force && hash === currentHash) return null
-      const result = await launched.page.evaluate(([s, base]) => window.renderer.load(s, base), [
-        scene,
-        assets.baseUrl,
-      ] as const)
+      const hashed = o.page?.transitions ? `${hash}:${o.page.transitions}` : hash
+      if (!o.force && hashed === currentHash) return null
+      const result = await launched.page.evaluate(
+        ([s, base, po]) => window.renderer.load(s, base, po),
+        [scene, assets.baseUrl, o.page ?? {}] as const,
+      )
+      lastLoad = result
       current = scene
-      currentHash = hash
+      currentHash = hashed
       return result
     },
     mountProject(dir) {

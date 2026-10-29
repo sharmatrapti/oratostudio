@@ -1,5 +1,5 @@
 // Render page entry (spec 07, section 7). Exposes window.renderer to the render host.
-import type { ProbeResult, Renderer, ResolvedScene } from './api.js'
+import type { LoadOptions, ProbeResult, Renderer, ResolvedScene } from './api.js'
 import { capturePng, captureRgba, toBase64 } from './capture.js'
 import { RawStreamer, WebCodecsEncoder, type Stage } from './encode.js'
 import { probe } from './probe.js'
@@ -21,7 +21,8 @@ const renderer: Renderer = {
   get duration() {
     return graph.duration
   },
-  load: (scene: ResolvedScene, baseUrl: string) => graph.load(scene, baseUrl),
+  load: (scene: ResolvedScene, baseUrl: string, opts?: LoadOptions) =>
+    graph.load(scene, baseUrl, opts),
   seek: (t) => graph.seek(t),
   elements: () => graph.elements(),
   async capture(kind) {

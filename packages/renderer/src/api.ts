@@ -72,6 +72,15 @@ export interface LoadResult {
   assets: number
   /** Drawn elements created. */
   elements: number
+  /** How each scene boundary will be drawn (WP 1.3). */
+  transitions: { sceneId: string; name: string; path: 'gl' | '2d' }[]
+  /** Degradations the render result must carry, e.g. a transition on software WebGL. */
+  warnings: string[]
+}
+
+export interface LoadOptions {
+  /** `prefer-2d` draws every transition that has a 2D equivalent in 2D (tests). */
+  transitions?: 'auto' | 'prefer-2d'
 }
 
 /**
@@ -106,7 +115,7 @@ export interface Renderer {
   readonly size: { width: number; height: number }
   /** Total length of the loaded scene in seconds; 0 before load. */
   readonly duration: number
-  load(scene: ResolvedScene, baseUrl: string): Promise<LoadResult>
+  load(scene: ResolvedScene, baseUrl: string, opts?: LoadOptions): Promise<LoadResult>
   seek(t: number): Promise<void>
   /** The Fabric objects' geometry as of the last seek. */
   elements(): ElementInfo[]

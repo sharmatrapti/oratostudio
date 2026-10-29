@@ -3,7 +3,41 @@
 // in the assets tests and when the render page loads them. One file per vocabulary name;
 // the `-back`, `-bounce` and `-elastic` variants are an ease substitution, not a file.
 import { z } from 'zod'
-import { ANIMATION_TYPES, type AnimationType } from './vocabulary.js'
+import { ANIMATION_TYPES, TRANSITIONS, type AnimationType } from './vocabulary.js'
+
+/** The scene-boundary effects the page draws in 2D, without WebGL (spec 07, section 7). */
+export const TRANSITION_2D = [
+  'cut',
+  'fade',
+  'crossfade',
+  'wipe-left',
+  'wipe-right',
+  'wipe-up',
+  'wipe-down',
+] as const
+export type Transition2d = (typeof TRANSITION_2D)[number]
+
+/**
+ * One row of packages/assets/presets/transitions.json: a vocabulary name, the gl-transitions
+ * entry that draws it on WebGL (null: 2D only), and its 2D equivalent (null: WebGL only).
+ */
+export const TransitionPreset = z
+  .object({
+    name: z.enum(TRANSITIONS),
+    description: z.string().min(1),
+    /** Seconds; the suggested duration shown in `presets://transitions`. */
+    duration: z.number().positive(),
+    gl: z
+      .object({
+        name: z.string().min(1),
+        params: z.record(z.union([z.number(), z.array(z.number())])).default({}),
+      })
+      .nullable(),
+    twoD: z.enum(TRANSITION_2D).nullable(),
+  })
+  .refine((t) => t.gl !== null || t.twoD !== null, 'a transition needs gl, twoD or both')
+export const TransitionPresets = z.array(TransitionPreset)
+export type TransitionPresetT = z.infer<typeof TransitionPreset>
 
 /**
  * The animatable channels. `x` and `y` are fractions of the frame width and height, `scale`

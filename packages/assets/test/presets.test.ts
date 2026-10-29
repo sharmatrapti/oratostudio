@@ -9,6 +9,8 @@ import {
   keyframeValue,
   presetKey,
   splitPresetName,
+  TRANSITIONS,
+  TransitionPresets,
   type PresetT,
 } from '@oratostudio/scene-schema'
 import { describe, expect, it } from 'vitest'
@@ -63,5 +65,14 @@ describe('animation presets (spec 07, section 3.3)', () => {
       expect(p.description.length).toBeGreaterThan(3)
       expect(p.duration).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('transition table (spec 07, section 7)', () => {
+  it('parses and has one row per vocabulary word', () => {
+    const rows = TransitionPresets.parse(
+      JSON.parse(readFileSync(join(dir, '..', 'transitions.json'), 'utf8')),
+    )
+    expect(rows.map((r) => r.name).sort()).toEqual([...TRANSITIONS].sort())
   })
 })

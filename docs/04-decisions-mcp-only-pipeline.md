@@ -245,9 +245,25 @@ Seek plus draw with animations in flight, measured in `animations.browser.test.t
 
 Two things learned while building it, both now in spec 3.3: a `-back`/`-bounce`/`-elastic` ease on opacity overshoots to full alpha mid-fade and reads as no fade, so the suffix leaves opacity alone; and Fabric's per-glyph boxes (measured at 400 px and scaled) place words a few percent too far left compared with the single `fillText` it uses for an unstyled line, so split fragments are positioned by the browser's own `measureText` instead.
 
+## 2026-10-29, dev laptop, WP 1.3 transitions
+
+Seek plus draw per 1920x1080 frame, each frame forced to finish with a one-pixel `getImageData` (without it the GPU work is still queued when `seek` returns and every path reads as 0.3 ms). Two scenes: a title over the brand colour, then a cover image and a title. 30 frames inside the 1 s window and 30 after it.
+
+| WebGL | Transition | Path | In the window | After it |
+|---|---|---|---|---|
+| GTX 1650 Ti (ANGLE D3D11) | crosszoom | WebGL | 5.0 ms | 1.1 ms |
+| GTX 1650 Ti | crossfade | WebGL | 2.4 ms | 1.2 ms |
+| GTX 1650 Ti | crossfade | 2D | 2.1 ms | 1.1 ms |
+| GTX 1650 Ti | fade | 2D | 2.0 ms | 1.2 ms |
+| SwiftShader (Vulkan, Subzero) | crosszoom | WebGL | **358 ms** | 6.8 ms |
+| SwiftShader | crossfade | 2D | 28.2 ms | 6.8 ms |
+| SwiftShader | fade | 2D | 24.9 ms | 6.5 ms |
+
+On the real GPU a transition frame costs about twice a plain frame (two scene draws plus a composite) and stays far below the 9 ms Playwright round trip, so transitions do not slow a render. On SwiftShader the 2D fallbacks keep a transition at about 4x a plain frame, while the 40-tap `crosszoom` shader costs 358 ms a frame, about 11 s for a 1 s transition at 30 fps. That is why software WebGL takes the 2D equivalent where one exists and warns on `crosszoom` rather than refusing it.
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. Next: WP 1.3 (transitions). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. Next: WP 1.4 (layout fit, ops, linter, overlay). Nikki's design brief when Stage 2 opens.
 
 **Decided 2026-10-29: video render speed.** A full-frame 1080p clip renders at 0.56x real time because `<video>` seeks on every frame (measured above). Frame accuracy is fine, so WP 1.1 closed without the `VideoDecoder` path. Decision: build the in-page WebCodecs `VideoDecoder` element behind the same element interface in WP 2.x alongside the character element, which needs forward decode most; until then video-heavy scenes render below real time and that is accepted. Not open.
 

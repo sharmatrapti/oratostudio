@@ -1,0 +1,58 @@
+[
+  {
+    "name": "cut",
+    "description": "Switches to the next scene at the middle of the transition window.",
+    "duration": 0.2,
+    "gl": null,
+    "twoD": "cut"
+  },
+  {
+    "name": "fade",
+    "description": "Fades the scene out to the background, then the next one in.",
+    "duration": 0.8,
+    "gl": null,
+    "twoD": "fade"
+  },
+  {
+    "name": "crossfade",
+    "description": "Dissolves one scene into the next.",
+    "duration": 0.8,
+    "gl": { "name": "fade" },
+    "twoD": "crossfade"
+  },
+  {
+    "name": "wipe-left",
+    "description": "A straight edge sweeps right to left, uncovering the next scene.",
+    "duration": 0.6,
+    "gl": { "name": "wipeLeft" },
+    "twoD": "wipe-left"
+  },
+  {
+    "name": "wipe-right",
+    "description": "A straight edge sweeps left to right, uncovering the next scene.",
+    "duration": 0.6,
+    "gl": { "name": "wipeRight" },
+    "twoD": "wipe-right"
+  },
+  {
+    "name": "wipe-up",
+    "description": "A straight edge sweeps bottom to top, uncovering the next scene.",
+    "duration": 0.6,
+    "gl": { "name": "wipeUp" },
+    "twoD": "wipe-up"
+  },
+  {
+    "name": "wipe-down",
+    "description": "A straight edge sweeps top to bottom, uncovering the next scene.",
+    "duration": 0.6,
+    "gl": { "name": "wipeDown" },
+    "twoD": "wipe-down"
+  },
+  {
+    "name": "crosszoom",
+    "description": "Zooms through a motion blur into the next scene. Needs WebGL.",
+    "duration": 1,
+    "gl": { "name": "CrossZoom", "params": { "strength": 0.4 } },
+    "twoD": null
+  }
+]

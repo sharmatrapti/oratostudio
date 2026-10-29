@@ -4,6 +4,7 @@ export type {
   EncodeConfig,
   EncodeMode,
   HostMessage,
+  LoadOptions,
   LoadResult,
   PageMessage,
   ProbeResult as PageProbeResult,

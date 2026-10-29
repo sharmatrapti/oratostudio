@@ -26,12 +26,16 @@ export interface LaunchedBrowser {
   close(): Promise<void>
 }
 
-export async function launchBrowser(mode: BrowserMode = 'headless'): Promise<LaunchedBrowser> {
+export async function launchBrowser(
+  mode: BrowserMode = 'headless',
+  extraArgs: string[] = [],
+): Promise<LaunchedBrowser> {
   const headless = mode === 'headless'
   const browser = await chromium.launch({
     channel: 'chrome',
     headless,
-    args: headless ? CHROME_ARGS : [...CHROME_ARGS, ...HEADED_OFFSCREEN_ARGS],
+    // Chrome takes the last value of a repeated switch, so extras override the defaults.
+    args: [...CHROME_ARGS, ...(headless ? [] : HEADED_OFFSCREEN_ARGS), ...extraArgs],
   })
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } })
   return {

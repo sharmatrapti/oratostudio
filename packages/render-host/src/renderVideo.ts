@@ -80,6 +80,8 @@ export async function renderVideo(
 
   mkdirSync(dirname(opts.out), { recursive: true })
   await session.load(resolved)
+  // Degradations the page reported for this scene, e.g. a transition on software WebGL.
+  warnings.push(...(session.lastLoad?.warnings ?? []))
   const { outcome, attempts } = await renderWithLadder(session, {
     out: opts.out,
     width: size.width,

@@ -79,8 +79,18 @@ export {
   splitPresetName,
   variantEase,
   keyframeValue,
+  TRANSITION_2D,
+  TransitionPreset,
+  TransitionPresets,
 } from './presets.js'
-export type { PresetT, KeyframeT, PresetProperty, PresetVariant } from './presets.js'
+export type {
+  PresetT,
+  KeyframeT,
+  PresetProperty,
+  PresetVariant,
+  Transition2d,
+  TransitionPresetT,
+} from './presets.js'
 export { sceneJsonSchema, elementJsonSchema } from './jsonSchema.js'
 export { mockMeasure, glyphFactor } from './measure.js'
 export type { MeasureFn, MeasureSpec, TextMetrics } from './measure.js'
