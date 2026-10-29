@@ -1,6 +1,6 @@
 # Implementation plan: Oratostudio
 
-**Status:** approved 2026-10-29 with two changes (D14): Stage 0 runs risk first (0.1, 0.3 + 0.4, 0.5, then 0.2) and development moves to Node 22 LTS. Drafted 2026-10-27, revised the same day after an audit (slot-table test, frame-accuracy check, scripted proofs, fonts and fixture media, palette, crash recovery). Implementation has not begun. Executes `05-roadmap.md` against `07-technical-spec.md`. Work packages (WP) are ordered; each names the files it creates, what it does, and the proof that it is done. No dates. Stages 0 and 1 are planned in full because they are next; later stages are outlined and will be expanded when their stage opens.
+**Status:** approved 2026-10-29 with two changes (D14): Stage 0 runs risk first (0.1, 0.3 + 0.4, 0.5, then 0.2) and development moves to Node 26 LTS. Drafted 2026-10-27, revised the same day after an audit (slot-table test, frame-accuracy check, scripted proofs, fonts and fixture media, palette, crash recovery). Implementation has not begun. Executes `05-roadmap.md` against `07-technical-spec.md`. Work packages (WP) are ordered; each names the files it creates, what it does, and the proof that it is done. No dates. Stages 0 and 1 are planned in full because they are next; later stages are outlined and will be expanded when their stage opens.
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Item | Found | Consequence |
 |---|---|---|
-| Node | 20.16.0 | Too old for Vite 7 (needs 20.19 or newer), which current Vitest pulls in. Decided 2026-10-29 (D14): install Node 22 LTS before WP 0.1 rather than pin Vite 6. Runtime packages keep `engines: ">=20"`. |
+| Node | 26.13.0 (was 20.16.0) | 20.16 was too old for Vite 7 (needs 20.19 or newer), which current Vitest pulls in. Replaced 2026-10-29 by Node 26 LTS rather than pinning Vite 6 (D14). Runtime packages keep `engines: ">=20"`. |
 | pnpm | 10.10.0 | ok |
 | Python | 3.9.2 | enough for `edge-tts` and `faster-whisper` (Stages 3 and 4) |
 | ffmpeg | 8.1 full build on PATH, has `h264_nvenc`, `libx264`, `libvpx-vp9`, `aac` | Use the system ffmpeg when present; `ffmpeg-static` only as a fallback for other machines. `h264_nvenc` failed on driver 457.49 (`Cannot load cuMemAllocAsync`) and works on 621.01: 10 s of 1080p30 in 2.6 s. `libx264 -preset veryfast` does the same in 3.5 s, so rung 3 is faster than real time with or without the GPU. Measurements in `04-decisions`. |
@@ -23,10 +23,10 @@
 2. **Spec open items:** accepted as written (D12).
 3. **TTS and STT:** edge-tts and faster-whisper first (D12).
 4. **First character:** named Nikki (D13); her brief is designed when Stage 2 opens, and the art track starts then.
-5. **Node:** 22 LTS for development (D14). Installing it on the dev laptop is the one step left before WP 0.1.
+5. **Node:** 26 LTS for development (D14), installed 2026-10-29.
 6. **Stage 0 order:** risk first, 0.1, 0.3 + 0.4, 0.5, then 0.2 (D14). See section 4.
 
-Nothing else is open. Work starts with WP 0.1 once Node 22 is installed.
+Nothing else is open. Work starts with WP 0.1.
 
 ## 3. Working agreement
 
@@ -44,7 +44,7 @@ Nothing else is open. Work starts with WP 0.1 once Node 22 is installed.
 **Creates:** `package.json`, `pnpm-workspace.yaml`, `tsconfig.base.json`, `vitest.config.ts`, `.gitignore`, `.editorconfig`, `.prettierrc`, `eslint.config.js`, `packages/*/package.json` skeletons (`scene-schema`, `renderer`, `render-host`, `mcp-server`, `assets`), `packages/assets/fonts/<family>/` with one OFL font (Inter or a similar open sans) and its `LICENSE`, `fixtures/media/` with a CC0 or self-made logo PNG, background image and a short voice WAV for the M0 fixture (with a `SOURCES.md` naming where each came from), `scripts/`, `README.md`.
 **Does:** pnpm workspace in the existing repo; strict TS; tsup build for Node packages; Vite + `vite-plugin-singlefile` configured for the renderer; vitest `test.projects` for `unit`, `browser` and `e2e` by file pattern (spec section 2); `pnpm test`, `pnpm test:browser`, `pnpm test:e2e`, `pnpm build`, `pnpm lint` scripts; `engines >= 20`; `ffmpeg-static` and `ffprobe-static` as dependencies of `render-host`, used only when PATH has neither.
 **Pitfalls found in review (2026-10-29), handled in this WP:**
-- Node 22 in `.nvmrc`; Vite 7 refuses Node 20.16 (D14).
+- Node 26 in `.nvmrc`; Vite 7 refuses Node 20.16 (D14).
 - pnpm 10 skips dependency install scripts, so `ffmpeg-static` and `ffprobe-static` would install without their binaries and the fallback would be silently missing. List them and `esbuild` under `pnpm.onlyBuiltDependencies`.
 - `.gitattributes`: `* text=auto eol=lf`, and png, wav, webm, mp4, ttf, woff2 marked binary, so Windows line-ending conversion never touches golden frames or fixture media.
 - `test:browser` and `test:e2e` run with `--passWithNoTests` until WP 0.3 and 0.4 add real tests; vitest exits non-zero on an empty project otherwise.
@@ -174,7 +174,7 @@ Opened only when a real video needs it: 3D GLB characters (three.js `AnimationMi
 
 ## 4. First session after approval (order revised 2026-10-29, D14)
 
-0. Install Node 22 LTS on the dev laptop.
+0. Node 26 LTS on the dev laptop (done 2026-10-29).
 1. WP 0.1 bootstrap, branch `wp-0.1-bootstrap`, with the pitfalls listed under it.
 2. WP 0.3 and 0.4 together, ending with the probe and the three rung demos. They need no schema (the 0.3 page draws a rectangle) and carry Stage 0's risk.
 3. WP 0.5: numbers into `04-decisions` while 0.4 is fresh; Stage 0 gate reviewed with you.
