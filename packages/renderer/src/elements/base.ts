@@ -1,4 +1,4 @@
-import type { FabricObject } from 'fabric'
+import type { FabricImage, FabricObject } from 'fabric'
 import type { ResolvedElement } from '@oratostudio/scene-schema'
 
 /** One drawn element of the scene graph: a Fabric object plus its global time window. */
@@ -9,7 +9,7 @@ export interface SceneElement {
   start: number
   end: number
   object: FabricObject
-  /** Per-frame update for elements with their own clock (video, characters). WP 1.1. */
+  /** Per-frame update for elements with their own clock (video, characters). */
   updateAtTime?(t: number): Promise<void>
 }
 
@@ -56,3 +56,56 @@ export function anchoredPosition(
   const top = v === 'top' ? f.y : v === 'bottom' ? f.y + f.h - h : f.y + (f.h - h) / 2
   return { left: left + nudge.x, top: top + nudge.y }
 }
+
+/**
+ * Fit a picture of natural size (natW, natH) into the resolved box: `cover` scales to fill
+ * and crops the source centred (Fabric cropX/cropY), `contain` scales to fit and centres.
+ * The resolver already sized the box from the asset meta; the page uses the real natural
+ * size so a wrong or missing meta never stretches a picture.
+ */
+export function fitPicture(
+  img: FabricImage,
+  natW: number,
+  natH: number,
+  box: { x: number; y: number; w: number; h: number },
+  fit: 'cover' | 'contain',
+): void {
+  if (natW <= 0 || natH <= 0) return
+  if (fit === 'cover') {
+    const s = Math.max(box.w / natW, box.h / natH)
+    const cw = box.w / s
+    const ch = box.h / s
+    img.set({
+      cropX: (natW - cw) / 2,
+      cropY: (natH - ch) / 2,
+      width: cw,
+      height: ch,
+      scaleX: s,
+      scaleY: s,
+      left: box.x,
+      top: box.y,
+    })
+  } else {
+    const s = Math.min(box.w / natW, box.h / natH)
+    img.set({
+      cropX: 0,
+      cropY: 0,
+      width: natW,
+      height: natH,
+      scaleX: s,
+      scaleY: s,
+      left: box.x + (box.w - natW * s) / 2,
+      top: box.y + (box.h - natH * s) / 2,
+    })
+  }
+  img.setCoords()
+}
+
+export const PICTURE_DEFAULTS = {
+  originX: 'left',
+  originY: 'top',
+  objectCaching: false,
+  selectable: false,
+  evented: false,
+  visible: false,
+} as const

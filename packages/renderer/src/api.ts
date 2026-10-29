@@ -82,12 +82,32 @@ export interface LoadResult {
 export const ASSETS_MOUNT = 'assets'
 export const PROJECT_MOUNT = 'project'
 
+/** What the page holds for one drawn element, for tests and the guides overlay (WP 1.4). */
+export interface ElementInfo {
+  id: string
+  sceneId: string
+  kind: string
+  start: number
+  end: number
+  visible: boolean
+  left: number
+  top: number
+  width: number
+  height: number
+  scaleX: number
+  scaleY: number
+  cropX: number
+  cropY: number
+}
+
 export interface Renderer {
   readonly size: { width: number; height: number }
   /** Total length of the loaded scene in seconds; 0 before load. */
   readonly duration: number
   load(scene: ResolvedScene, baseUrl: string): Promise<LoadResult>
   seek(t: number): Promise<void>
+  /** The Fabric objects' geometry as of the last seek. */
+  elements(): ElementInfo[]
   capture(kind: 'png' | 'rgba'): Promise<Uint8Array>
   /** Same as `capture('png')` but base64, for Playwright `evaluate` round trips. */
   captureBase64(): Promise<string>

@@ -1,7 +1,7 @@
 import { resolveColor, type Palette } from './colors.js'
 import { mockMeasure, type MeasureFn } from './measure.js'
 import { nearest } from './nearest.js'
-import type { AudioElementT, DrawnElementT, ElementT, Scene } from './scene.js'
+import type { AssetT, AudioElementT, DrawnElementT, ElementT, Scene } from './scene.js'
 import { FRAME_SIZES, slotTableFor, slotToPx, type PxBox, type SlotTable } from './slots.js'
 import { describeTiming, parseTiming, type TimingRef } from './timing.js'
 import { SIZE_STEPS, TYPE_SCALE, type Anchor, type Aspect, type SlotName } from './vocabulary.js'
@@ -45,6 +45,10 @@ export interface ResolvedElement {
   text?: TextLayout
   color?: string
   fill?: string
+  /** Shape stroke with its colour resolved. */
+  stroke?: { color: string; width: number }
+  /** Text background colour resolved (padding and radius stay on `source`). */
+  textBackground?: string
   asset?: string
   /** Children laid out under this element by `stack`. */
   stackChildren?: string[]
@@ -83,6 +87,8 @@ export interface ResolvedScene {
   }
   /** Total length in seconds (end of the last scene). */
   duration: number
+  /** The scene's assets as written (src relative to the project folder or `assets://`). */
+  assets: AssetT[]
   scenes: ResolvedSceneSection[]
   audio: ResolvedAudio[]
   /** Slot table in use, in pixels, for overlays and the linter. */
@@ -457,8 +463,14 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
     }
     if (content.fit) out.fit = content.fit
     if (content.text) out.text = content.text
-    if (el.type === 'text') out.color = color(el.color ?? 'fg')
-    if (el.type === 'shape') out.fill = color(el.fill)
+    if (el.type === 'text') {
+      out.color = color(el.color ?? 'fg')
+      if (el.background) out.textBackground = color(el.background.color)
+    }
+    if (el.type === 'shape') {
+      out.fill = color(el.fill)
+      if (el.stroke) out.stroke = { color: color(el.stroke.color), width: el.stroke.width }
+    }
     if ('asset' in el) out.asset = el.asset
     if (p.stack) out.stackChildren = [...p.stack.with]
     return out
@@ -512,6 +524,7 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
       palette,
     },
     duration: r3(totalEnd()),
+    assets: scene.assets,
     scenes,
     audio,
     slots: slotsPx,

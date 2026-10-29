@@ -221,9 +221,29 @@ Through the MCP server over stdio (`node packages/mcp-server/dist/index.js`, dri
 
 The renderer bundle is 361 KB (Fabric 7 adds about 280 KB to the WP 0.3 page). Test counts after the WP: 73 unit, 6 browser, 9 e2e, all green on this laptop.
 
+### 2026-10-29, dev laptop, WP 1.1 elements
+
+Golden frames of `fixtures/scenes/elements.json` (image `cover` and `contain`, an alpha PNG, a rounded shape with a stroke, a title, an H.264 clip with `trim`, a VP9 alpha clip with `loop`, an audio element that is not drawn) at 960x540 and four times, stored under `fixtures/golden/`; a second run matches with pixelmatch threshold 0.1 and 0.2% of pixels allowed to differ.
+
+Frame accuracy: the 10 s 1080p30 counter clip (`scripts/fixture-clips.mjs`, the frame number burnt in as nine bit boxes) shows counter n at frame n for all 300 frames through `<video>` with `currentTime` set to the frame plus half a frame and awaited on `seeked`; a backward jump, a jump to the last frame and a scene cut land right too. The WebCodecs `VideoDecoder` fallback the spec names for a failed counter test was therefore not built.
+
+| What | Result |
+|---|---|
+| 300 seeks of the 1080p30 clip in the test loop (pixel readback included) | 17.1 s, 18 fps, 0.59x real time |
+| 10 s render on rung 1 of that clip full-bleed plus a title, 1080p30 | 17.7 s, 17 fps, **0.56x real time** |
+| Same rung, text-only scene (WP 1.0) | 2.4x real time |
+
+**Video is the slow element.** Each frame costs a `<video>` seek of about 55 ms at 1080p H.264. The spec's forward-only decode cannot be expressed through `<video>`, which seeks on every `currentTime` write, so a scene with a full-frame clip renders below real time on this laptop. Open point below; the lever is the in-page WebCodecs `VideoDecoder` fed by a demuxer (spec section 7), which decodes forward without seeking.
+
+**Fixture bug found and fixed:** `fixtures/media/logo.png` had alpha 0 on every pixel since WP 0.1 (ffmpeg `drawbox` on a transparent `color` source blends colour but never writes alpha), so the logo was invisible and nothing in Stage 0 drew it. Regenerated through a mask and `alphamerge`; the alpha test clip got the same fix.
+
+Test counts after the WP: 73 unit, 14 browser, 9 e2e, all green. Renderer bundle 365 KB.
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. Next: WP 1.1 (image, shape, video and audio elements, frame-accurate video decode). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. Next: WP 1.2 (animation presets compiled to GSAP). Nikki's design brief when Stage 2 opens.
+
+**Open: video render speed.** A full-frame 1080p clip renders at 0.56x real time because `<video>` seeks on every frame (measured above). Frame accuracy is fine, so WP 1.1 closed without the `VideoDecoder` path. Decide before Stage 2 (characters are long WebMs): build the in-page WebCodecs `VideoDecoder` element behind the same interface, or accept below-real-time renders for video-heavy scenes. Recommendation: build it in WP 2.x alongside the character element, which needs forward decode most.
 
 The gate question (do rungs 1 and 2 really differ, given their near-equal times?) was settled the same evening by `nvidia-smi` encoder utilisation sampled every 0.5 s during a 20 s 1080p30 render of each rung:
 

@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdirSync, renameSync, rmSync, existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { makeGeneratedClips } from './fixture-clips.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const out = join(root, 'fixtures', 'media')
@@ -24,7 +25,9 @@ function run(cmd, args) {
   if (r.status !== 0) throw new Error(`${cmd} exited ${r.status}`)
 }
 
-// 1. logo.png: 256x256, transparent, a rounded square ring in the default brand blue.
+// 1. logo.png: 256x256, transparent, a square ring in the default brand blue. The alpha comes
+//    from a drawn mask through `alphamerge`: `drawbox` on a transparent source blends colour but
+//    never sets alpha, which left the first version of this file fully transparent (WP 1.1).
 run('ffmpeg', [
   '-y',
   '-loglevel',
@@ -32,9 +35,15 @@ run('ffmpeg', [
   '-f',
   'lavfi',
   '-i',
-  'color=c=black@0.0:s=256x256:d=1,format=rgba,' +
-    'drawbox=x=24:y=24:w=208:h=208:color=0x1F6FEB@1.0:t=fill,' +
-    'drawbox=x=88:y=88:w=80:h=80:color=black@0.0:t=fill',
+  'color=c=0x1F6FEB:s=256x256:d=1',
+  '-f',
+  'lavfi',
+  '-i',
+  'color=c=black:s=256x256:d=1,' +
+    'drawbox=x=24:y=24:w=208:h=208:color=white:t=fill,' +
+    'drawbox=x=88:y=88:w=80:h=80:color=black:t=fill,format=gray',
+  '-filter_complex',
+  '[0:v][1:v]alphamerge',
   '-frames:v',
   '1',
   '-pix_fmt',
@@ -86,6 +95,10 @@ if (!noVoice) {
   ])
   rmSync(tmpMp3, { force: true })
 }
+
+// 4. Test clips (counter.mp4, alphabox.webm) under fixtures/media/gen/, gitignored: see
+//    scripts/fixture-clips.mjs. Only with --gen; tests regenerate them when missing.
+if (process.argv.includes('--gen')) makeGeneratedClips(join(out, 'gen'))
 
 // Final listing.
 for (const f of ['logo.png', 'background.png', 'voice.wav']) {

@@ -1,8 +1,11 @@
 import { cache } from 'fabric'
+import type { ResolvedScene } from '@oratostudio/scene-schema'
 import { ASSETS_MOUNT } from './api.js'
+import { assetUrl } from './assets.js'
 
-// Bundled fonts (packages/assets/fonts). Loaded through FontFace from the asset server so
-// Fabric measures text with the real glyphs. Web fonts named by the scene arrive in WP 1.1.
+// Fonts are loaded through FontFace from the asset server so Fabric measures text with the
+// real glyphs: the bundled families (packages/assets/fonts) by name, and any `kind: 'font'`
+// asset of the scene under its asset id as the family name.
 
 export interface FontSource {
   file: string
@@ -16,19 +19,30 @@ export const BUNDLED_FONTS: Readonly<Record<string, FontSource>> = {
 
 const loaded = new Set<string>()
 
-/** Load every family in `families` that is bundled and not loaded yet. Returns the loaded set. */
-export async function loadFonts(families: Iterable<string>, baseUrl: string): Promise<string[]> {
+async function loadFace(family: string, url: string, weight: string): Promise<void> {
+  const face = new FontFace(family, `url(${url})`, { weight })
+  await face.load()
+  document.fonts.add(face)
+  loaded.add(family)
+  // Fabric caches glyph widths per family; anything measured before the font arrived is wrong.
+  cache.clearFontCache(family)
+}
+
+/** Load every family the scene's text elements name. Returns the families loaded so far. */
+export async function loadSceneFonts(scene: ResolvedScene, baseUrl: string): Promise<string[]> {
+  const families = new Set<string>()
+  for (const sec of scene.scenes)
+    for (const e of sec.elements) if (e.text) families.add(e.text.font)
   for (const family of families) {
     if (loaded.has(family)) continue
-    const src = BUNDLED_FONTS[family]
-    if (!src) continue
-    const url = `${baseUrl}/${ASSETS_MOUNT}/${src.file}`
-    const face = new FontFace(family, `url(${url})`, { weight: src.weight })
-    await face.load()
-    document.fonts.add(face)
-    loaded.add(family)
-    // Fabric caches glyph widths per family; anything measured before the font arrived is wrong.
-    cache.clearFontCache(family)
+    const asset = scene.assets.find((a) => a.kind === 'font' && a.id === family)
+    if (asset) {
+      await loadFace(family, assetUrl(baseUrl, asset.src), '100 900')
+      continue
+    }
+    const bundled = BUNDLED_FONTS[family]
+    if (bundled)
+      await loadFace(family, `${baseUrl}/${ASSETS_MOUNT}/${bundled.file}`, bundled.weight)
   }
   return [...loaded]
 }

@@ -2,7 +2,7 @@
 
 Oratostudio (Orato: Latin "I speak") is an MCP server plus a renderer that turns prompts into finished animated videos. There is no visual editor: you say the scene, Claude writes it, the server lays it out, previews it and renders an MP4.
 
-Status: Stage 0 (foundation) complete on 2026-10-29: headless Chrome renders on the real GPU, the encode ladder produces 10 s of 1080p30 in under 3 s, and the scene schema with slot tables and resolver is in. Stage 1 has started: WP 1.0 (same day) gives an MCP server with `project_open`, `element_add`, `render_video` and `render_probe`, and a Fabric 7 text element. Next: WP 1.1 (image, shape, video, audio elements). See `docs/08-implementation-plan.md` and the measurements in `docs/04-decisions-mcp-only-pipeline.md`.
+Status: Stage 0 (foundation) complete on 2026-10-29: headless Chrome renders on the real GPU, the encode ladder produces 10 s of 1080p30 in under 3 s, and the scene schema with slot tables and resolver is in. Stage 1 has started: WP 1.0 (same day) gives an MCP server with `project_open`, `element_add`, `render_video` and `render_probe`, and a Fabric 7 text element; WP 1.1 adds image, shape and video elements (alpha WebM included) with golden frames and a frame-accurate video test. Next: WP 1.2 (animations). See `docs/08-implementation-plan.md` and the measurements in `docs/04-decisions-mcp-only-pipeline.md`.
 
 ## Use it from Claude Code
 

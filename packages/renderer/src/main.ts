@@ -23,6 +23,7 @@ const renderer: Renderer = {
   },
   load: (scene: ResolvedScene, baseUrl: string) => graph.load(scene, baseUrl),
   seek: (t) => graph.seek(t),
+  elements: () => graph.elements(),
   async capture(kind) {
     return kind === 'png' ? capturePng(graph.element) : captureRgba(graph.element)
   },
@@ -43,3 +44,5 @@ const renderer: Renderer = {
 }
 
 window.renderer = renderer
+// For debugging from Playwright only; not part of the host contract.
+;(window as unknown as { __graph: SceneGraph }).__graph = graph

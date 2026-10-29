@@ -15,6 +15,35 @@
     }
   },
   "duration": 6.132,
+  "assets": [
+    {
+      "id": "logo",
+      "kind": "image",
+      "src": "media/logo.png",
+      "meta": {
+        "width": 256,
+        "height": 256,
+        "hasAlpha": true
+      }
+    },
+    {
+      "id": "background",
+      "kind": "image",
+      "src": "media/background.png",
+      "meta": {
+        "width": 1920,
+        "height": 1080
+      }
+    },
+    {
+      "id": "voice",
+      "kind": "audio",
+      "src": "media/voice.wav",
+      "meta": {
+        "duration": 5.832
+      }
+    }
+  ],
   "scenes": [
     {
       "id": "s1",

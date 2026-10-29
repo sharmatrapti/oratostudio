@@ -10,3 +10,4 @@ fixtures/out/
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+fixtures/media/gen/

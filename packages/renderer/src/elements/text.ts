@@ -29,6 +29,8 @@ export function createText(el: ResolvedElement, scene: ResolvedScene): SceneElem
     lineHeight: layout.lineHeight,
     fill: el.color ?? scene.settings.palette.fg,
     textAlign: src.alignText ?? hz,
+    // Spec 3.2 text background: colour now; padding and radius with the layout work in WP 1.4.
+    ...(el.textBackground ? { textBackgroundColor: el.textBackground } : {}),
     scaleX: scale,
     scaleY: scale,
     objectCaching: false,

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "settings": { "aspect": "16:9", "background": "bg" },
+  "assets": [
+    {
+      "id": "logo",
+      "kind": "image",
+      "src": "media/logo.png",
+      "meta": { "width": 256, "height": 256, "hasAlpha": true }
+    },
+    {
+      "id": "background",
+      "kind": "image",
+      "src": "media/background.png",
+      "meta": { "width": 1920, "height": 1080 }
+    },
+    { "id": "voice", "kind": "audio", "src": "media/voice.wav", "meta": { "duration": 5.832 } },
+    {
+      "id": "counter",
+      "kind": "video",
+      "src": "media/gen/counter.mp4",
+      "meta": { "width": 1920, "height": 1080, "duration": 10 }
+    },
+    {
+      "id": "alphabox",
+      "kind": "video",
+      "src": "media/gen/alphabox.webm",
+      "meta": { "width": 640, "height": 360, "duration": 2, "hasAlpha": true }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "Every element type",
+      "duration": 3,
+      "elements": [
+        {
+          "id": "bg1",
+          "type": "image",
+          "asset": "background",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "full-bleed", "fit": "cover" }
+        },
+        {
+          "id": "v1",
+          "type": "video",
+          "asset": "counter",
+          "trim": { "start": 1, "end": 4 },
+          "timeline": { "start": 0.5, "duration": 2 },
+          "placement": { "slot": "split-left", "fit": "contain" }
+        },
+        {
+          "id": "sh1",
+          "type": "shape",
+          "shape": "rounded",
+          "fill": "accent",
+          "stroke": { "color": "white", "width": 6 },
+          "radius": 32,
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "split-right" }
+        },
+        {
+          "id": "t1",
+          "type": "text",
+          "text": "Elements",
+          "role": "title",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "title-top" }
+        },
+        {
+          "id": "logo1",
+          "type": "image",
+          "asset": "logo",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "corner-tl" }
+        },
+        {
+          "id": "a1",
+          "type": "audio",
+          "asset": "voice",
+          "timeline": { "start": 0 },
+          "volume": 0.8
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "name": "Alpha video over a colour",
+      "duration": 3,
+      "background": "brand",
+      "elements": [
+        {
+          "id": "alpha1",
+          "type": "video",
+          "asset": "alphabox",
+          "loop": true,
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "title-center", "fit": "contain" }
+        },
+        {
+          "id": "t2",
+          "type": "text",
+          "text": "Scene two",
+          "role": "subtitle",
+          "color": "white",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "lower-third" }
+        }
+      ]
+    }
+  ],
+  "audio": []
+}
