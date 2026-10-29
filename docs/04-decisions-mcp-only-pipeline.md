@@ -72,7 +72,7 @@ The `overlay` option burns thirds, safe area, slot outlines and each element's i
 **Fallback ladder (same shape as the vendor's):**
 1. Hardware WebCodecs `VideoEncoder` in the page, then `mp4-muxer` (or `webm-muxer` for alpha), chunks streamed to disk.
 2. Software WebCodecs in the page.
-3. Raw RGBA frames from the page over a localhost WebSocket to Node, piped to ffmpeg `h264_nvenc` (GTX 1650 Ti) or `libx264`. About 250 MB/s at 1080p30, fine on localhost. On this rung the browser only draws; ffmpeg does the encode.
+3. Raw RGBA frames from the page over a localhost WebSocket to Node, piped to ffmpeg `h264_nvenc` (GTX 1650 Ti) or `libx264`. On this rung the browser only draws; ffmpeg does the encode. *Corrected 2026-10-29 (WP 0.5):* this was written as "about 250 MB/s, fine on localhost"; measured, Chrome's `WebSocket.send` delivers 78 to 100 MB/s, so rung 3 runs at about 0.2x real time at 1080p30. It remains the fallback of last resort; rungs 1 and 2 are 3x real time (see Measurements). If rung 3 ever matters on a real machine, the planned fix is RGBA to I420 in the page (2.7x less data, 9 ms per frame) and 128 KB message pieces.
 
 Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, images, audio, animations) does not need WebGL; only transitions, shader effects and 3D do.
 
@@ -170,6 +170,38 @@ GeForce Game Ready 621.01 WHQL (notebook, DCH) installed; `nvidia-smi` reports d
 
 Consequence: rung 3 uses `h264_nvenc` on this laptop; `libx264` stays the fallback for machines without NVIDIA. NVENC is only 1.35x faster than x264 at this size, but it uses a fifth of the CPU time, which matters because the browser is drawing frames on the same CPU at the same time. Chrome's hardware WebCodecs path (rung 1) and faster-whisper's GPU mode are measured when their WPs land (WP 0.4 and the captions WP).
 
+### 2026-10-29, dev laptop, Stage 0 gate (WP 0.5)
+
+Taken with `pnpm --filter @oratostudio/render-host probe` and `demo --rung N --seconds 10` on the throwaway page (WP 0.3: 2D canvas, GSAP rectangle, time stamp) at 1920x1080, 30 fps. Headless Chrome 156.0.8078.73 through Playwright 1.64.1 `channel: 'chrome'` with the D6 flags. ffmpeg 8.1 (gyan full build) on PATH. Driver 621.01. `fixtures/out/probe.json` holds the full probe.
+
+| What | Result |
+|---|---|
+| Launch mode | `headless`. No SwiftShader; the headed-offscreen fallback was not needed. |
+| WebGL renderer string | `ANGLE (NVIDIA, NVIDIA GeForce GTX 1650 Ti (0x00001F95) Direct3D11 vs_5_0 ps_5_0, D3D11)`, WebGL2. **Real GPU in headless Chrome.** |
+| WebCodecs `VideoEncoder` `avc1.640034` | `isConfigSupported`: prefer-hardware **true**, prefer-software true. 30-frame test encode 418 ms (hardware) vs 398 ms (software). The API does not say which path actually ran; the near-equal times suggest the per-frame overhead, not the encoder, dominates at this size. |
+| ffmpeg `h264_nvenc` real test encode | works, 661 ms for 1 s of 720p30 (includes process start). |
+| Default rung chosen by the probe | 1 |
+| Draw loop (60 seek+draw, no encode) | 0.9 ms total; the throwaway scene costs nothing, so these numbers measure the pipeline, not drawing. |
+
+Render speed, 10 s of 1080p30 (300 frames), wall-clock for the frame loop including encode and mux:
+
+| Rung | Path | Wall-clock | fps | Real-time factor | ffprobe |
+|---|---|---|---|---|---|
+| 1 | page `VideoEncoder` prefer-hardware, chunks over ws, `mp4-muxer` | **2.77 s** | 108 | **3.6x** | h264, 1920x1080, 30 fps, 300 frames, 10.000 s |
+| 2 | same, prefer-software | 3.38 s | 89 | 3.0x | same |
+| 3 | raw RGBA over ws, ffmpeg `h264_nvenc -preset p4` | 47.0 s | 6.4 | 0.21x | same |
+| 3 | raw RGBA over ws, ffmpeg `libx264 -preset veryfast` | 50.0 s | 6.0 | 0.20x | same |
+
+All four files decode fully in ffprobe (`-count_frames` = 300), so the `avcC` description forwarded with the first chunk is correct on rungs 1 and 2.
+
+**Rung 3 is far slower than D6 assumed.** D6 said "about 250 MB/s at 1080p30, fine on localhost". Measured: the page's `WebSocket.send` tops out at **78 to 100 MB/s** on this Chrome, whether 1, 4 or 8 sockets are used and whether messages are 128 KB or 8 MB (best: one socket, 128 KB pieces, 100 MB/s). A 1080p RGBA frame is 8.3 MB, so transport alone is 83 to 106 ms per frame. The rest of the rung is cheap: `getImageData` 6 ms, draw 0.1 ms, ffmpeg keeps up (NVENC and x264 give the same total). An HTTP POST per frame was worse (21 MB/s). `VideoFrame.copyTo` with `format: 'I420'` is refused by this Chrome ("doesn't support explicit copy to non-RGB formats"). A JS RGBA to I420 conversion costs 8.8 ms per frame and would cut the payload 2.7x, giving roughly 0.6x real time; not built, because rung 3 is the fallback of the fallback and it works.
+
+Consequence for the Stage 0 gate: **passed.** Real GPU, hardware WebCodecs config supported, 10 s of 1080p30 in 2.8 s on the default rung, and every rung produces a playable MP4. Rung 3 stays as the last fallback and the 250 MB/s figure in D6 is corrected below.
+
+Stage 0 also produced the WP 0.1 and 0.3 proofs: fresh clone install/build/test green; the single-file render page is 77 KB; `seek(1.5)` + `capture('png')` lands the rectangle at the pixel GSAP predicts.
+
 ## Open points
 
-None as of 2026-10-29. Next: WP 0.1 (Node 26.13.0 installed 2026-10-29). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 WPs 0.1, 0.3, 0.4 and 0.5 are merged to `main`; the Stage 0 gate passed on the numbers above and awaits review. Next: WP 0.2 (schema), then Stage 1. Nikki's design brief when Stage 2 opens.
+
+One question for the gate review: rungs 1 and 2 time almost the same, so Chrome may be using its software encoder even with `prefer-hardware`. Both are 3x real time, so nothing in Stage 1 depends on the answer; it can be settled later with a GPU utilisation reading during a long render.

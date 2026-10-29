@@ -46,9 +46,11 @@ flowchart LR
 - One throwaway render page that draws a coloured rectangle and a timestamp, to prove the host loop (`seek`, capture, encode) end to end.
 
 **Exit gate**
-- `pnpm test` runs green on a fresh clone.
-- `render_probe` output on the dev laptop is recorded in `04-decisions` (real GPU or SwiftShader, hardware encode yes or no, fps). Whatever the result, it is written down.
-- The throwaway page renders 5 s to an MP4 that plays.
+- `pnpm test` runs green on a fresh clone. *Met 2026-10-29 (WP 0.1 proof).*
+- `render_probe` output on the dev laptop is recorded in `04-decisions` (real GPU or SwiftShader, hardware encode yes or no, fps). Whatever the result, it is written down. *Met 2026-10-29: real GPU (ANGLE D3D11 on the GTX 1650 Ti) in headless Chrome; hardware WebCodecs config supported; 10 s of 1080p30 in 2.77 s on rung 1.*
+- The throwaway page renders 5 s to an MP4 that plays. *Met 2026-10-29 on all three rungs.*
+
+Stage 0 schema deliverables (`scene-schema`, project folder convention) are WP 0.2, which lands just before Stage 1 opens (D14 order).
 
 ---
 
