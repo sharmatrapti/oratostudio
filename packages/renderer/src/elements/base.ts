@@ -1,5 +1,6 @@
 import type { FabricImage, FabricObject } from 'fabric'
 import type { ResolvedElement } from '@oratostudio/scene-schema'
+import type { ElementAnimator } from '../animation/compile.js'
 
 /** One drawn element of the scene graph: a Fabric object plus its global time window. */
 export interface SceneElement {
@@ -8,9 +9,21 @@ export interface SceneElement {
   /** Global seconds. */
   start: number
   end: number
+  /** The element's object: drawn, unless `parts` replace it (split text). */
   object: FabricObject
+  /** The objects actually drawn when they are not `[object]`: text fragments (WP 1.2). */
+  parts?: FabricObject[]
+  /** Set by the scene graph on every seek. */
+  visible?: boolean
+  /** The element's compiled animations, if any (WP 1.2). */
+  animator?: ElementAnimator
   /** Per-frame update for elements with their own clock (video, characters). */
   updateAtTime?(t: number): Promise<void>
+}
+
+/** The Fabric objects the canvas draws for an element. */
+export function drawnObjects(el: SceneElement): FabricObject[] {
+  return el.parts ?? [el.object]
 }
 
 export interface Anchoring {

@@ -1,0 +1,38 @@
+{
+  "name": "blur",
+  "type": "out",
+  "description": "Blurs out, fading out.",
+  "duration": 0.6,
+  "ease": "power2.in",
+  "params": {
+    "amount": 24
+  },
+  "properties": [
+    {
+      "name": "blur",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0
+        },
+        {
+          "time": 1,
+          "value": "$amount"
+        }
+      ]
+    },
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

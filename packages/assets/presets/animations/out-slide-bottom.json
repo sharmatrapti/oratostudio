@@ -1,0 +1,38 @@
+{
+  "name": "slide-bottom",
+  "type": "out",
+  "description": "Slides out to the bottom, fading out.",
+  "duration": 0.6,
+  "ease": "power3.in",
+  "params": {
+    "distance": 0.15
+  },
+  "properties": [
+    {
+      "name": "y",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0
+        },
+        {
+          "time": 1,
+          "value": "$distance"
+        }
+      ]
+    },
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

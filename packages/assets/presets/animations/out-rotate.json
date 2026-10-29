@@ -1,0 +1,52 @@
+{
+  "name": "rotate",
+  "type": "out",
+  "description": "Turns out to an angle, fading out.",
+  "duration": 0.7,
+  "ease": "power3.in",
+  "params": {
+    "angle": 90,
+    "to": 0.7
+  },
+  "properties": [
+    {
+      "name": "rotate",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0
+        },
+        {
+          "time": 1,
+          "value": "$angle"
+        }
+      ]
+    },
+    {
+      "name": "scale",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": "$to"
+        }
+      ]
+    },
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

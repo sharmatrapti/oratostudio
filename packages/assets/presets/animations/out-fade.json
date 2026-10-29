@@ -1,0 +1,23 @@
+{
+  "name": "fade",
+  "type": "out",
+  "description": "Fades out.",
+  "duration": 0.5,
+  "ease": "power2.in",
+  "params": {},
+  "properties": [
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

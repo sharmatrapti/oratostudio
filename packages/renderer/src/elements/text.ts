@@ -1,5 +1,6 @@
 import { Textbox } from 'fabric'
 import type { ResolvedElement, ResolvedScene } from '@oratostudio/scene-schema'
+import { splitTextbox } from '../animation/split.js'
 import { anchoredPosition, nudgePx, splitAnchor, type SceneElement } from './base.js'
 
 /**
@@ -7,6 +8,8 @@ import { anchoredPosition, nudgePx, splitAnchor, type SceneElement } from './bas
  * aligned inside the frame by the resolved anchor. Font size, weight, family and colour come
  * from the resolver (spec 5.1); the line count the resolver guessed is not used here, the
  * page's own wrap is the source of truth and WP 1.4 feeds it back through measureText.
+ * When an animation asks for a split, the drawn objects are one text per word or letter
+ * (spec 3.3); the first split found applies to every animation of the element.
  */
 export function createText(el: ResolvedElement, scene: ResolvedScene): SceneElement {
   if (el.type !== 'text' || !el.text || el.source.type !== 'text') {
@@ -47,5 +50,14 @@ export function createText(el: ResolvedElement, scene: ResolvedScene): SceneElem
   box.set(pos)
   box.setCoords()
 
-  return { id: el.id, sceneId: el.sceneId, start: el.start, end: el.end, object: box }
+  const out: SceneElement = {
+    id: el.id,
+    sceneId: el.sceneId,
+    start: el.start,
+    end: el.end,
+    object: box,
+  }
+  const split = src.animations?.find((a) => a.split)?.split
+  if (split) out.parts = splitTextbox(box, split.by)
+  return out
 }

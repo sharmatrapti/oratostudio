@@ -1,0 +1,29 @@
+{
+  "name": "pulse",
+  "type": "loop",
+  "description": "Breathes: grows a little and back.",
+  "duration": 1.2,
+  "ease": "sine.inOut",
+  "params": {
+    "peak": 1.06
+  },
+  "properties": [
+    {
+      "name": "scale",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 0.5,
+          "value": "$peak"
+        },
+        {
+          "time": 1,
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

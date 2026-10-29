@@ -1,0 +1,29 @@
+{
+  "name": "swing",
+  "type": "loop",
+  "description": "Rocks side to side about its centre.",
+  "duration": 1.6,
+  "ease": "sine.inOut",
+  "params": {
+    "angle": 4
+  },
+  "properties": [
+    {
+      "name": "rotate",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": "-$angle"
+        },
+        {
+          "time": 0.5,
+          "value": "$angle"
+        },
+        {
+          "time": 1,
+          "value": "-$angle"
+        }
+      ]
+    }
+  ]
+}

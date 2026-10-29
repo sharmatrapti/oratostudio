@@ -1,6 +1,6 @@
 // Contract between the render page and the render host (spec 07, section 7).
 // WP 1.0: the scene graph is a Fabric StaticCanvas built from a ResolvedScene; text only.
-// Image, shape, video and audio elements arrive in WP 1.1, animations in 1.2.
+// Image, shape, video and audio elements came in WP 1.1, animation presets in WP 1.2.
 import type { ResolvedScene } from '@oratostudio/scene-schema'
 
 export type { ResolvedScene }
@@ -98,6 +98,8 @@ export interface ElementInfo {
   scaleY: number
   cropX: number
   cropY: number
+  /** Drawn objects: 1, or the fragment count of split text (WP 1.2). */
+  parts: number
 }
 
 export interface Renderer {

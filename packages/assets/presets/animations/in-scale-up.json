@@ -1,0 +1,38 @@
+{
+  "name": "scale-up",
+  "type": "in",
+  "description": "Grows in from small, fading in.",
+  "duration": 0.6,
+  "ease": "power3.out",
+  "params": {
+    "from": 0.6
+  },
+  "properties": [
+    {
+      "name": "scale",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": "$from"
+        },
+        {
+          "time": 1,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0
+        },
+        {
+          "time": 1,
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

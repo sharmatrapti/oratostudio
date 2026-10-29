@@ -1,8 +1,9 @@
 import { StaticCanvas, type FabricObject } from 'fabric'
 import { gsap } from 'gsap'
 import type { ResolvedElement, ResolvedScene } from '@oratostudio/scene-schema'
+import { compileElementAnimations } from './animation/compile.js'
 import type { ElementInfo, LoadResult } from './api.js'
-import type { SceneElement } from './elements/base.js'
+import { drawnObjects, type SceneElement } from './elements/base.js'
 import { createImage } from './elements/image.js'
 import { createShape } from './elements/shape.js'
 import { createText } from './elements/text.js'
@@ -12,10 +13,11 @@ import { loadSceneFonts } from './fonts.js'
 gsap.ticker.lagSmoothing(0)
 
 /**
- * The scene graph (spec 07, section 7): one Fabric StaticCanvas, one object per drawn element,
- * one paused GSAP timeline. `seek(t)` sets the timeline, shows the elements whose global time
- * window contains t inside the active section, advances elements with their own clock
- * (video), and renders. No requestAnimationFrame, no clock.
+ * The scene graph (spec 07, section 7): one Fabric StaticCanvas, one object per drawn element
+ * (one per fragment for split text), one paused GSAP timeline carrying the compiled
+ * animations. `seek(t)` sets the timeline, shows the elements whose global time window
+ * contains t inside the active section, applies their animation state, advances elements
+ * with their own clock (video), and renders. No requestAnimationFrame, no clock.
  */
 export class SceneGraph {
   readonly canvas: StaticCanvas
@@ -61,7 +63,7 @@ export class SceneGraph {
         kind: o.type,
         start: el.start,
         end: el.end,
-        visible: o.visible,
+        visible: el.visible ?? false,
         left: o.left,
         top: o.top,
         width: o.width,
@@ -70,6 +72,7 @@ export class SceneGraph {
         scaleY: o.scaleY,
         cropX: o.cropX ?? 0,
         cropY: o.cropY ?? 0,
+        parts: el.parts?.length ?? 1,
       }
     })
   }
@@ -77,7 +80,8 @@ export class SceneGraph {
   async load(scene: ResolvedScene, baseUrl: string): Promise<LoadResult> {
     this.scene = scene
     this.canvas.clear()
-    this.canvas.setDimensions({ width: scene.settings.width, height: scene.settings.height })
+    const frame = { width: scene.settings.width, height: scene.settings.height }
+    this.canvas.setDimensions(frame)
     this.timeline.kill()
     this.timeline = gsap.timeline({ paused: true })
 
@@ -85,11 +89,25 @@ export class SceneGraph {
 
     // Media loads in parallel; z-order is the element order within each section.
     const made = await Promise.all(
-      scene.scenes.flatMap((sec) => sec.elements.map((e) => this.create(e, scene, baseUrl))),
+      scene.scenes.flatMap((sec) =>
+        sec.elements.map(async (e) => {
+          const m = await this.create(e, scene, baseUrl)
+          if (!m) return null
+          const drawn = drawnObjects(m)
+          if (e.source.opacity !== undefined) for (const o of drawn) o.opacity = e.source.opacity
+          // Compiled after the object's resting pose is final (spec 3.3).
+          const animator = compileElementAnimations(e, drawn, this.timeline, frame)
+          if (animator) m.animator = animator
+          return m
+        }),
+      ),
     )
     this.elements_ = made.filter((m): m is SceneElement => m !== null)
-    for (const m of this.elements_) this.canvas.add(m.object)
-    const assets = this.elements_.filter((m) => m.object.type === 'image').length
+    let assets = 0
+    for (const m of this.elements_) {
+      for (const o of drawnObjects(m)) this.canvas.add(o)
+      if (m.object.type === 'image') assets++
+    }
     await this.seek(0)
     return { fonts, assets, elements: this.elements_.length }
   }
@@ -134,8 +152,11 @@ export class SceneGraph {
     const updates: Promise<void>[] = []
     for (const el of this.elements_) {
       const visible = active?.id === el.sceneId && el.start <= t && t < el.end
-      el.object.visible = visible
-      if (visible && el.updateAtTime) updates.push(el.updateAtTime(t))
+      el.visible = visible
+      for (const o of drawnObjects(el)) o.visible = visible
+      if (!visible) continue
+      el.animator?.apply()
+      if (el.updateAtTime) updates.push(el.updateAtTime(t))
     }
     await Promise.all(updates)
     this.canvas.renderAll()

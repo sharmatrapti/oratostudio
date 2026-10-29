@@ -1,0 +1,52 @@
+{
+  "name": "rotate",
+  "type": "in",
+  "description": "Turns in from an angle, fading in.",
+  "duration": 0.7,
+  "ease": "power3.out",
+  "params": {
+    "angle": 90,
+    "from": 0.7
+  },
+  "properties": [
+    {
+      "name": "rotate",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": "-$angle"
+        },
+        {
+          "time": 1,
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "scale",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": "$from"
+        },
+        {
+          "time": 1,
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0
+        },
+        {
+          "time": 1,
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

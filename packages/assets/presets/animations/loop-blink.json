@@ -1,0 +1,29 @@
+{
+  "name": "blink",
+  "type": "loop",
+  "description": "Dims and comes back.",
+  "duration": 0.8,
+  "ease": "sine.inOut",
+  "params": {
+    "low": 0.15
+  },
+  "properties": [
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 0.5,
+          "value": "$low"
+        },
+        {
+          "time": 1,
+          "value": 1
+        }
+      ]
+    }
+  ]
+}

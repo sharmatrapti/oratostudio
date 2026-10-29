@@ -239,9 +239,15 @@ Frame accuracy: the 10 s 1080p30 counter clip (`scripts/fixture-clips.mjs`, the 
 
 Test counts after the WP: 73 unit, 14 browser, 9 e2e, all green. Renderer bundle 365 KB.
 
+## 2026-10-29, dev laptop, WP 1.2 animations
+
+Seek plus draw with animations in flight, measured in `animations.browser.test.ts` on the split-letter fixture (one title split into 17 Fabric texts, each with its own slide-top tween, 480x270): **1.39 ms per frame** over 60 frames. The compiled timelines cost nothing visible next to the 9 ms Playwright round trip per frame measured for the encode ladder above, so animation count is not a render-speed lever to watch. Golden sheets of every preset and the split goldens are in `fixtures/golden/animations-*.png`.
+
+Two things learned while building it, both now in spec 3.3: a `-back`/`-bounce`/`-elastic` ease on opacity overshoots to full alpha mid-fade and reads as no fade, so the suffix leaves opacity alone; and Fabric's per-glyph boxes (measured at 400 px and scaled) place words a few percent too far left compared with the single `fillText` it uses for an unstyled line, so split fragments are positioned by the browser's own `measureText` instead.
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. Next: WP 1.2 (animation presets compiled to GSAP). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. Next: WP 1.3 (transitions). Nikki's design brief when Stage 2 opens.
 
 **Open: video render speed.** A full-frame 1080p clip renders at 0.56x real time because `<video>` seeks on every frame (measured above). Frame accuracy is fine, so WP 1.1 closed without the `VideoDecoder` path. Decide before Stage 2 (characters are long WebMs): build the in-page WebCodecs `VideoDecoder` element behind the same interface, or accept below-real-time renders for video-heavy scenes. Recommendation: build it in WP 2.x alongside the character element, which needs forward decode most.
 

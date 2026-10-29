@@ -1,0 +1,38 @@
+{
+  "name": "scale-up",
+  "type": "out",
+  "description": "Grows out past its size, fading out.",
+  "duration": 0.6,
+  "ease": "power3.in",
+  "params": {
+    "to": 1.4
+  },
+  "properties": [
+    {
+      "name": "scale",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": "$to"
+        }
+      ]
+    },
+    {
+      "name": "opacity",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 1
+        },
+        {
+          "time": 1,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

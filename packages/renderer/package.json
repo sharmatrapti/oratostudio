@@ -19,6 +19,7 @@
     "vite-plugin-singlefile": "^2.3.4"
   },
   "dependencies": {
+    "@oratostudio/assets": "workspace:*",
     "@oratostudio/scene-schema": "workspace:*",
     "fabric": "7.4.0",
     "gsap": "^3.15.0"

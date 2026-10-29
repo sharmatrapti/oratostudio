@@ -1,0 +1,29 @@
+{
+  "name": "float",
+  "type": "loop",
+  "description": "Drifts slowly up and back down.",
+  "duration": 2.4,
+  "ease": "sine.inOut",
+  "params": {
+    "distance": 0.02
+  },
+  "properties": [
+    {
+      "name": "y",
+      "keyframes": [
+        {
+          "time": 0,
+          "value": 0
+        },
+        {
+          "time": 0.5,
+          "value": "-$distance"
+        },
+        {
+          "time": 1,
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

@@ -67,6 +67,20 @@ export type {
   AnimationT,
   ParseResult,
 } from './scene.js'
+export {
+  Preset,
+  PresetPropertyTrack,
+  Keyframe,
+  KeyframeValue,
+  PRESET_PROPERTIES,
+  PRESET_VARIANTS,
+  REST,
+  presetKey,
+  splitPresetName,
+  variantEase,
+  keyframeValue,
+} from './presets.js'
+export type { PresetT, KeyframeT, PresetProperty, PresetVariant } from './presets.js'
 export { sceneJsonSchema, elementJsonSchema } from './jsonSchema.js'
 export { mockMeasure, glyphFactor } from './measure.js'
 export type { MeasureFn, MeasureSpec, TextMetrics } from './measure.js'
