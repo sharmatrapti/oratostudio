@@ -131,6 +131,15 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 
 **Decision (2026-10-27):** The first character is named **Nikki**. Her look, personality, action list and render sizes are designed together when Stage 2 opens; the art track starts from that brief. Until then docs use `nikki` as the asset id.
 
+## D14. Stage 0 order and dev toolchain
+
+**Decision (2026-10-29):** The implementation plan is approved with two changes.
+
+1. **Risk first.** Stage 0 runs WP 0.1, then WP 0.3 and 0.4, then WP 0.5, then WP 0.2. The throwaway renderer and the render host do not need the schema, and they carry the risk (headless Chrome GPU, in-page WebCodecs, the raw-frame channel). The schema is pure TypeScript with unit tests and is first needed by Stage 1, so it lands just before Stage 1 opens.
+2. **Node 22 LTS for development.** Vite 7, which current Vitest pulls in, needs Node 20.19 or newer; the laptop has 20.16. Upgrading to Node 22 (the version D7 named) removes the need to pin Vite 6. Published runtime packages keep `engines: ">=20"`; the workspace pins 22 in `.nvmrc`.
+
+**Why:** a failed rung or a SwiftShader-only headless Chrome changes Stage 1 work; a schema detail does not. Finding the former a few days earlier is worth more than finishing the schema first.
+
 ## Milestone 1 acceptance
 
 - `render_probe` on the dev laptop reports a real GPU renderer and hardware H.264 encode; a 10 s 1080p30 render finishes faster than real time. If a rung of the ladder fails, the probe names it and the measured time is recorded here, not assumed.
@@ -163,4 +172,4 @@ Consequence: rung 3 uses `h264_nvenc` on this laptop; `libx264` stays the fallba
 
 ## Open points
 
-None as of 2026-10-27. Next: Nikki's design brief when Stage 2 opens.
+None as of 2026-10-29. Next: Node 22 install on the dev laptop, then WP 0.1. Nikki's design brief when Stage 2 opens.
