@@ -1,6 +1,25 @@
 // @oratostudio/render-host
-// Playwright launch, probe, asset server, encode ladder. Filled in by WP 0.4.
+// Playwright launch, probe, asset server, encode ladder (WP 0.4). Audio graph arrives in WP 1.5.
 
 export const packageName = '@oratostudio/render-host'
 
-export { findFfmpeg, findFfprobe } from './ffmpeg.js'
+export { checkNvenc, ffmpegVersion, findFfmpeg, findFfprobe } from './ffmpeg.js'
+export type { NvencCheck, ToolLocation } from './ffmpeg.js'
+export { probeMedia } from './mediaInfo.js'
+export type { MediaInfo, VideoStreamInfo } from './mediaInfo.js'
+export { startAssetServer } from './assetServer.js'
+export type { AssetServer } from './assetServer.js'
+export { CHROME_ARGS, launchBrowser, isSoftwareWebgl, readWebglRenderer } from './browser.js'
+export type { BrowserMode, LaunchedBrowser } from './browser.js'
+export { openSession, rendererDistDir } from './session.js'
+export type { RenderSession, SessionOptions } from './session.js'
+export { runProbe, writeProbe } from './probe.js'
+export type { HostProbeResult } from './probe.js'
+export { frameLoop, frameCount } from './frameLoop.js'
+export { renderWebCodecs } from './encode/rung1-webcodecs.js'
+export type { RenderOutcome, WebCodecsRenderOptions } from './encode/rung1-webcodecs.js'
+export { renderRawFfmpeg } from './encode/rung3-ffmpeg.js'
+export type { FfmpegRenderOptions } from './encode/rung3-ffmpeg.js'
+export { renderThroughRung, renderWithLadder } from './ladder.js'
+export type { LadderOptions } from './ladder.js'
+export type * from './pageApi.js'

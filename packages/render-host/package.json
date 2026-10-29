@@ -20,11 +20,21 @@
   ],
   "scripts": {
     "build": "tsup",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "probe": "pnpm build && node dist/cli.js probe",
+    "demo": "pnpm build && node dist/cli.js demo"
   },
   "dependencies": {
+    "@oratostudio/renderer": "workspace:*",
     "@oratostudio/scene-schema": "workspace:*",
     "ffmpeg-static": "^5.3.0",
-    "ffprobe-static": "^3.1.0"
+    "ffprobe-static": "^3.1.0",
+    "mp4-muxer": "^5.2.2",
+    "playwright": "^1.64.1",
+    "webm-muxer": "^5.1.4",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.2"
   }
 }

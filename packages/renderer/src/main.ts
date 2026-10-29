@@ -7,6 +7,7 @@ import type {
   EncodeConfig,
   EncodeMode,
   HostMessage,
+  PageMessage,
   ProbeResult,
   ThrowawayRenderer,
   ThrowawayScene,
@@ -80,6 +81,8 @@ const WS_HIGH_WATER = 64 * 1024 * 1024
 class Sink {
   private ws: WebSocket
   private opened: Promise<void>
+  /** Raw frames sent minus frames the host has acknowledged. */
+  private outstanding = 0
 
   constructor(url: string) {
     this.ws = new WebSocket(url)
@@ -90,10 +93,21 @@ class Sink {
         once: true,
       })
     })
+    this.ws.addEventListener('message', (ev) => {
+      if (typeof ev.data !== 'string') return
+      const m = JSON.parse(ev.data) as PageMessage
+      if (m.type === 'ack') this.outstanding--
+    })
   }
 
   ready(): Promise<void> {
     return this.opened
+  }
+
+  /** Count one unacknowledged frame, then wait until at most `max` are in flight. */
+  async sent(max: number): Promise<void> {
+    this.outstanding++
+    while (this.outstanding > max) await new Promise((r) => setTimeout(r, 1))
   }
 
   message(m: HostMessage): void {
@@ -246,6 +260,8 @@ async function rawFrame(t: number): Promise<void> {
   rawSink.message({ type: 'frame', index: rawFrames, byteLength: bytes.byteLength })
   await rawSink.binary(bytes)
   rawFrames++
+  // At most 4 frames (32 MB at 1080p) in flight between the page and ffmpeg's stdin.
+  await rawSink.sent(4)
 }
 
 async function rawFinish(): Promise<{ frames: number }> {

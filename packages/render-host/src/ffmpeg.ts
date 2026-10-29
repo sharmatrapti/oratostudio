@@ -41,3 +41,49 @@ export function findFfprobe(): ToolLocation {
       'Install ffmpeg (it ships ffprobe) or allow the ffprobe-static install script.',
   )
 }
+
+/** First line of `ffmpeg -version`, e.g. "ffmpeg version 8.1-full_build-www.gyan.dev ...". */
+export function ffmpegVersion(ffmpeg: string): string {
+  const r = spawnSync(ffmpeg, ['-version'], { encoding: 'utf8', windowsHide: true })
+  return (r.stdout ?? '').split(/\r?\n/)[0] ?? ''
+}
+
+export interface NvencCheck {
+  available: boolean
+  /** Wall-clock ms for a one-second 720p30 test encode, when it worked. */
+  testEncodeMs: number | null
+  /** Last line of stderr when it failed. */
+  error: string | null
+}
+
+/**
+ * A real one-second test encode, not an `-encoders` grep: on driver 457.49 the encoder was
+ * listed and failed at runtime with "Cannot load cuMemAllocAsync" (04-decisions, Measurements).
+ */
+export function checkNvenc(ffmpeg: string): NvencCheck {
+  const t0 = performance.now()
+  const r = spawnSync(
+    ffmpeg,
+    [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'testsrc=size=1280x720:rate=30',
+      '-t',
+      '1',
+      '-c:v',
+      'h264_nvenc',
+      '-f',
+      'null',
+      '-',
+    ],
+    { encoding: 'utf8', windowsHide: true, timeout: 30_000 },
+  )
+  const ms = performance.now() - t0
+  if (r.status === 0) return { available: true, testEncodeMs: Math.round(ms), error: null }
+  const lines = (r.stderr ?? '').trim().split(/\r?\n/)
+  return { available: false, testEncodeMs: null, error: lines[lines.length - 1] ?? 'unknown error' }
+}

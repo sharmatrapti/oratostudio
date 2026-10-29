@@ -66,6 +66,9 @@ export type HostMessage =
   | { type: 'frame'; index: number; byteLength: number }
   | { type: 'end'; frames: number; chunks: number }
 
+/** Messages the host sends back. `ack` confirms a raw frame reached ffmpeg (back-pressure). */
+export type PageMessage = { type: 'ack'; index: number }
+
 export interface ThrowawayRenderer {
   readonly size: { width: number; height: number }
   load(scene: ThrowawayScene, baseUrl: string): Promise<{ fonts: string[]; assets: number }>
