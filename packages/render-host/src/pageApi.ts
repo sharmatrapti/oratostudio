@@ -7,6 +7,7 @@ export type {
   ContactSheetOptions,
   LoadOptions,
   OverlayOptions,
+  PreviewOptions,
   LoadResult,
   PageMessage,
   ProbeResult as PageProbeResult,

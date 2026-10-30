@@ -1,7 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { z } from 'zod'
-import { resolveAtSizeWithPage, type Renderer, type RenderSession } from '@oratostudio/render-host'
+import { previewFrame, previewSheet, type RenderSession } from '@oratostudio/render-host'
 import {
   lint,
   lintScene,
@@ -18,9 +18,10 @@ import { guarded, ok, ToolError } from '../errors.js'
 import { knownId } from '../words.js'
 
 // layout_report, render_frame and render_contact_sheet (spec 6.1, 5.3). The report needs no
-// render; the two previews draw with the warm page at preview size and return PNG image
-// content beside a text summary. A page failure discards the warm page so the next call
-// relaunches (spec 6.4).
+// render; the two previews draw the scene at the project size in the warm page, scaled down to
+// the preview width (WP 1.7), and return PNG image content beside a text summary. The page
+// keeps the scene between previews until it changes. A page failure discards the warm page so
+// the next call relaunches (spec 6.4).
 
 export const layoutReportInput = {
   t: z.number().optional().describe('Seconds: one moment.'),
@@ -40,9 +41,6 @@ export const contactSheetInput = {
   width: z.number().int().optional().describe('Tile width in px, default 320.'),
 }
 
-/** The page global, for the functions run inside the page by `page.evaluate`. */
-declare const window: { renderer: Renderer }
-
 const r3 = (n: number) => Math.round(n * 1000) / 1000
 
 function checkTime(t: number, r: ResolvedScene): number {
@@ -60,11 +58,6 @@ function inRange(field: string, v: number, min: number, max: number): number {
     throw new ToolError(`${field}: ${v} is outside ${min} to ${max}. Nearest: ${near}.`)
   }
   return v
-}
-
-function previewSize(r: ResolvedScene, width: number): { width: number; height: number } {
-  const height = Math.max(2, Math.round((width * r.settings.height) / r.settings.width / 2) * 2)
-  return { width, height }
 }
 
 async function withPage<T>(
@@ -143,36 +136,27 @@ export function registerPreviewTools(server: McpServer, ctx: Context): void {
         const project = requireProject(ctx)
         const full = await ctx.host.resolve(project.scene, project.dir)
         const t = checkTime(args.t, full)
-        const size = previewSize(full, inRange('width', args.width ?? 960, 64, 3840))
+        const width = inRange('width', args.width ?? 960, 64, 3840)
         const report = lint(full, t)
-        const data = await withPage(ctx, project.dir, 'render_frame', async (session) => {
-          const { resolved } = await resolveAtSizeWithPage(
-            session,
-            project.scene,
-            size.width,
-            size.height,
-          )
-          await session.load(resolved)
-          const highlight = [
-            ...new Set(report.issues.flatMap((i) => (i.kind === 'overlap' ? [i.a, i.b] : [i.id]))),
-          ]
-          return session.page.evaluate(
-            async ([time, overlay, hl]) => {
-              await window.renderer.seek(time)
-              if (overlay) window.renderer.overlay({ highlight: hl })
-              return window.renderer.captureBase64()
-            },
-            [t, args.overlay ?? false, highlight] as const,
-          )
-        })
-        return image(data, {
+        const highlight = [
+          ...new Set(report.issues.flatMap((i) => (i.kind === 'overlap' ? [i.a, i.b] : [i.id]))),
+        ]
+        const shot = await withPage(ctx, project.dir, 'render_frame', (session) =>
+          previewFrame(session, full, {
+            t,
+            width,
+            overlay: args.overlay ? { highlight } : false,
+          }),
+        )
+        return image(shot.data, {
           t,
           scene: report.sceneId,
-          width: size.width,
-          height: size.height,
+          width: shot.width,
+          height: shot.height,
           overlay: args.overlay ?? false,
           issues: report.issues,
           summary: report.summary,
+          ms: shot.timing.totalMs,
         })
       }),
   )
@@ -189,7 +173,7 @@ export function registerPreviewTools(server: McpServer, ctx: Context): void {
         const project = requireProject(ctx)
         const full = await ctx.host.resolve(project.scene, project.dir)
         const count = inRange('count', args.count ?? 12, 1, 48)
-        const tile = previewSize(full, inRange('width', args.width ?? 320, 64, 960))
+        const tileWidth = inRange('width', args.width ?? 320, 64, 960)
         let from = 0
         let to = full.duration
         let sceneId: string | undefined
@@ -208,27 +192,22 @@ export function registerPreviewTools(server: McpServer, ctx: Context): void {
         const times = Array.from({ length: count }, (_, i) => r3(from + (i + 0.5) * step))
         const labels = times.map((t) => `${sectionAt(full, t)?.id ?? ''} · ${t.toFixed(2)} s`)
         const columns = count <= 3 ? count : count <= 16 ? 4 : 6
-        const data = await withPage(ctx, project.dir, 'render_contact_sheet', async (session) => {
-          const { resolved } = await resolveAtSizeWithPage(
-            session,
-            project.scene,
-            tile.width,
-            tile.height,
-          )
-          await session.load(resolved)
-          return session.page.evaluate((o) => window.renderer.contactSheet(o), {
+        const sheet = await withPage(ctx, project.dir, 'render_contact_sheet', (session) =>
+          previewSheet(session, full, {
             times,
             labels,
             columns,
+            tileWidth,
             overlay: args.overlay ?? false,
-          })
-        })
-        return image(data, {
+          }),
+        )
+        return image(sheet.data, {
           ...(sceneId ? { scene: sceneId } : {}),
           count,
           columns,
-          tile,
+          tile: sheet.tile,
           frames: times.map((t, i) => ({ t, label: labels[i] })),
+          ms: sheet.timing.totalMs,
         })
       }),
   )

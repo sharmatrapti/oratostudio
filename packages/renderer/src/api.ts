@@ -89,6 +89,16 @@ export interface OverlayOptions {
   boxes?: boolean
   /** Element ids drawn in the warning colour (linter issues). */
   highlight?: string[]
+  /** Shown size over stage size, below 1 for a preview; keeps lines at least 1 px. */
+  scale?: number
+}
+
+/** One frame scaled down from the stage (spec 6.1 render_frame, WP 1.7). */
+export interface PreviewOptions {
+  t: number
+  width: number
+  height: number
+  overlay?: boolean | OverlayOptions
 }
 
 export interface ContactSheetOptions {
@@ -97,6 +107,8 @@ export interface ContactSheetOptions {
   /** Stamp per tile, e.g. "s1 · 2.50 s". */
   labels: string[]
   columns: number
+  /** Tile size; the stage is scaled into it. Default the stage size. */
+  tile?: { width: number; height: number }
   /** Guides on every tile. */
   overlay?: boolean | OverlayOptions
 }
@@ -149,6 +161,8 @@ export interface Renderer {
   measureText(specs: MeasureSpec[], baseUrl: string): Promise<TextMetrics[]>
   /** Draw layout guides over the current frame (WP 1.4); the next seek erases them. */
   overlay(opts?: OverlayOptions): void
+  /** The frame at `t` scaled to the preview size as a PNG, base64 (WP 1.7). */
+  preview(opts: PreviewOptions): Promise<string>
   /** Frames at the given times as one PNG sheet, base64 (WP 1.6). */
   contactSheet(opts: ContactSheetOptions): Promise<string>
   capture(kind: 'png' | 'rgba'): Promise<Uint8Array>

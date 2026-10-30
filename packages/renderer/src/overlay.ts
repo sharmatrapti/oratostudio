@@ -21,6 +21,8 @@ export function drawOverlay(graph: SceneGraph, opts: OverlayOptions): void {
   const ctx = graph.element.getContext('2d')!
   const u = h / 1080
   const highlight = new Set(opts.highlight ?? [])
+  // Thinnest line: one pixel of the image as shown, so guides survive a scaled-down preview.
+  const px = 1 / (opts.scale ?? 1)
   ctx.save()
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.globalAlpha = 1
@@ -30,7 +32,7 @@ export function drawOverlay(graph: SceneGraph, opts: OverlayOptions): void {
 
   if (opts.thirds !== false) {
     ctx.strokeStyle = GUIDE
-    ctx.lineWidth = Math.max(1, u)
+    ctx.lineWidth = Math.max(px, u)
     ctx.setLineDash([8 * u, 8 * u])
     ctx.beginPath()
     for (const f of [1 / 3, 2 / 3]) {
@@ -44,7 +46,7 @@ export function drawOverlay(graph: SceneGraph, opts: OverlayOptions): void {
   }
 
   if (opts.safe !== false) {
-    ctx.lineWidth = Math.max(1, 2 * u)
+    ctx.lineWidth = Math.max(px, 2 * u)
     for (const [pct, colour] of [
       [SAFE_PCT, SAFE],
       [TITLE_SAFE_PCT, TITLE_SAFE],
@@ -59,7 +61,7 @@ export function drawOverlay(graph: SceneGraph, opts: OverlayOptions): void {
   if (opts.slots !== false) {
     ctx.strokeStyle = SLOT
     ctx.fillStyle = SLOT
-    ctx.lineWidth = Math.max(1, u)
+    ctx.lineWidth = Math.max(px, u)
     ctx.setLineDash([4 * u, 4 * u])
     for (const [name, s] of Object.entries(scene.slots)) {
       if (name === 'full-bleed') continue
@@ -70,7 +72,7 @@ export function drawOverlay(graph: SceneGraph, opts: OverlayOptions): void {
   }
 
   if (opts.boxes !== false) {
-    ctx.lineWidth = Math.max(1, 2 * u)
+    ctx.lineWidth = Math.max(px, 2 * u)
     // The resolver's boxes (what the linter checks), for the elements visible at this seek.
     const visible = new Set(
       graph

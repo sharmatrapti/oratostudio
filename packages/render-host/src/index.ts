@@ -35,6 +35,8 @@ export type { DemoSceneOptions } from './demoScene.js'
 export { bitrateFor, outputSize, renderVideo, resolveAtSize } from './renderVideo.js'
 export { measureInPage, measureKey, resolveAtSizeWithPage, resolveWithPage } from './measure.js'
 export type { PageResolve } from './measure.js'
+export { previewFrame, previewSheet, previewSize } from './preview.js'
+export type { FrameOptions, PreviewResult, PreviewTiming, SheetOptions } from './preview.js'
 export type { RenderQuality, RenderVideoOptions, RenderVideoResult } from './renderVideo.js'
 export type * from './pageApi.js'
 export {

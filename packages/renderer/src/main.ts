@@ -1,7 +1,7 @@
 // Render page entry (spec 07, section 7). Exposes window.renderer to the render host.
 import type { LoadOptions, ProbeResult, Renderer, ResolvedScene } from './api.js'
 import { loadBundledFonts } from './fonts.js'
-import { contactSheet } from './contactSheet.js'
+import { contactSheet, preview } from './contactSheet.js'
 import { measureTexts } from './measure.js'
 import { drawOverlay } from './overlay.js'
 import { capturePng, captureRgba, toBase64 } from './capture.js'
@@ -36,6 +36,7 @@ const renderer: Renderer = {
   overlay(opts = {}) {
     drawOverlay(graph, opts)
   },
+  preview: (opts) => preview(graph, opts),
   contactSheet: (opts) => contactSheet(graph, opts),
   async capture(kind) {
     return kind === 'png' ? capturePng(graph.element) : captureRgba(graph.element)
