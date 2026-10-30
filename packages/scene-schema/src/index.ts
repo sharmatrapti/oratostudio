@@ -92,7 +92,42 @@ export type {
   TransitionPresetT,
 } from './presets.js'
 export { sceneJsonSchema, elementJsonSchema } from './jsonSchema.js'
-export { mockMeasure, glyphFactor } from './measure.js'
+export { mockMeasure } from './measure.js'
+export {
+  fitText,
+  fitLadder,
+  tableMeasure,
+  textHeight,
+  FABRIC_FONT_SIZE_MULT,
+} from './layout/fit.js'
+export type { FitInput, FitResult } from './layout/fit.js'
+export {
+  lint,
+  lintScene,
+  sampleTimes,
+  sectionAt,
+  uniqueIssues,
+  describeIssue,
+  summarize,
+  contrastRatio,
+} from './layout/lint.js'
+export type { LayoutIssue, LayoutReport, Side } from './layout/lint.js'
+export {
+  OpError,
+  findElement,
+  mergePatch,
+  patchElement,
+  addElement,
+  removeElement,
+  setSettings,
+  resize,
+  nudge,
+  moveTo,
+  alignTo,
+  stack,
+  GAP_WORDS,
+} from './layout/ops.js'
+export type { SizeChange, GapWord } from './layout/ops.js'
 export type { MeasureFn, MeasureSpec, TextMetrics } from './measure.js'
 export { resolveScene, ResolveError } from './resolve.js'
 export type {

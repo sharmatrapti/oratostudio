@@ -1,5 +1,8 @@
 // Render page entry (spec 07, section 7). Exposes window.renderer to the render host.
 import type { LoadOptions, ProbeResult, Renderer, ResolvedScene } from './api.js'
+import { loadBundledFonts } from './fonts.js'
+import { measureTexts } from './measure.js'
+import { drawOverlay } from './overlay.js'
 import { capturePng, captureRgba, toBase64 } from './capture.js'
 import { RawStreamer, WebCodecsEncoder, type Stage } from './encode.js'
 import { probe } from './probe.js'
@@ -25,6 +28,13 @@ const renderer: Renderer = {
     graph.load(scene, baseUrl, opts),
   seek: (t) => graph.seek(t),
   elements: () => graph.elements(),
+  async measureText(specs, baseUrl) {
+    await loadBundledFonts(new Set(specs.map((s) => s.font)), baseUrl)
+    return measureTexts(specs)
+  },
+  overlay(opts = {}) {
+    drawOverlay(graph, opts)
+  },
   async capture(kind) {
     return kind === 'png' ? capturePng(graph.element) : captureRgba(graph.element)
   },

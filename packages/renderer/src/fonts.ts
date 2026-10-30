@@ -47,6 +47,16 @@ export async function loadSceneFonts(scene: ResolvedScene, baseUrl: string): Pro
   return [...loaded]
 }
 
+/** Load bundled families by name (text measurement before any scene is loaded). */
+export async function loadBundledFonts(families: Iterable<string>, baseUrl: string): Promise<void> {
+  for (const family of families) {
+    if (loaded.has(family)) continue
+    const bundled = BUNDLED_FONTS[family]
+    if (bundled)
+      await loadFace(family, `${baseUrl}/${ASSETS_MOUNT}/${bundled.file}`, bundled.weight)
+  }
+}
+
 export function loadedFonts(): string[] {
   return [...loaded]
 }

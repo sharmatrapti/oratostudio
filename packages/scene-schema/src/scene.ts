@@ -18,6 +18,7 @@ import {
   SLOT_NAMES,
   TEXT_ROLES,
   TRANSITIONS,
+  ALIGN_SIDES,
 } from './vocabulary.js'
 
 // One zod schema is the single source of truth for scene.json (spec 07, section 3). Every enum
@@ -73,6 +74,11 @@ export const Placement = z
     fit: wordEnum(FITS, 'fit').optional(),
     nudge: z.object({ x: Pct.optional(), y: Pct.optional() }).optional(),
     scale: z.number().positive().optional(),
+    /**
+     * Line one side of this element up with the same side of another element, or of the
+     * frame's 5% safe area (`to: 'frame'`). Persisted so a re-layout keeps the intent (5.1).
+     */
+    alignTo: z.object({ to: z.string().min(1), side: wordEnum(ALIGN_SIDES, 'side') }).optional(),
     /** Lay these elements under this one, top to bottom, inside the same slot. */
     stack: z.object({ with: z.array(Id).min(1), gap: Pct.default('2%') }).optional(),
     // Escape hatch (D5): pixel or percent coordinates.

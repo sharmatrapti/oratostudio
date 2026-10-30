@@ -49,6 +49,7 @@ export function splitTextbox(box: Textbox, by: 'word' | 'letter'): FabricText[] 
           charSpacing: box.charSpacing,
           fill: box.fill,
           textBackgroundColor: box.textBackgroundColor,
+          strokeWidth: box.strokeWidth,
           objectCaching: false,
           selectable: false,
           evented: false,

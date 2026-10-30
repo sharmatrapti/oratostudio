@@ -1,9 +1,9 @@
 // Contract between the render page and the render host (spec 07, section 7).
 // WP 1.0: the scene graph is a Fabric StaticCanvas built from a ResolvedScene; text only.
 // Image, shape, video and audio elements came in WP 1.1, animation presets in WP 1.2.
-import type { ResolvedScene } from '@oratostudio/scene-schema'
+import type { MeasureSpec, ResolvedScene, TextMetrics } from '@oratostudio/scene-schema'
 
-export type { ResolvedScene }
+export type { MeasureSpec, ResolvedScene, TextMetrics }
 
 export interface ProbeResult {
   userAgent: string
@@ -78,6 +78,19 @@ export interface LoadResult {
   warnings: string[]
 }
 
+export interface OverlayOptions {
+  /** Rule-of-thirds lines. Default true. */
+  thirds?: boolean
+  /** 5% safe and 10% title-safe rectangles. Default true. */
+  safe?: boolean
+  /** Slot outlines with their names. Default true. */
+  slots?: boolean
+  /** Boxes and ids of the visible elements. Default true. */
+  boxes?: boolean
+  /** Element ids drawn in the warning colour (linter issues). */
+  highlight?: string[]
+}
+
 export interface LoadOptions {
   /** `prefer-2d` draws every transition that has a 2D equivalent in 2D (tests). */
   transitions?: 'auto' | 'prefer-2d'
@@ -119,6 +132,13 @@ export interface Renderer {
   seek(t: number): Promise<void>
   /** The Fabric objects' geometry as of the last seek. */
   elements(): ElementInfo[]
+  /**
+   * Lay each string out in the Fabric Textbox the render uses (spec 5.1, WP 1.4). Bundled
+   * font families are loaded first; a scene's font assets need that scene loaded.
+   */
+  measureText(specs: MeasureSpec[], baseUrl: string): Promise<TextMetrics[]>
+  /** Draw layout guides over the current frame (WP 1.4); the next seek erases them. */
+  overlay(opts?: OverlayOptions): void
   capture(kind: 'png' | 'rgba'): Promise<Uint8Array>
   /** Same as `capture('png')` but base64, for Playwright `evaluate` round trips. */
   captureBase64(): Promise<string>

@@ -7,3 +7,4 @@ fixtures/media/
 fixtures/out/
 renders/
 packages/assets/fonts/
+packages/scene-schema/src/layout/inter-metrics.json

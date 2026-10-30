@@ -1,13 +1,13 @@
 import { Textbox } from 'fabric'
 import type { ResolvedElement, ResolvedScene } from '@oratostudio/scene-schema'
 import { splitTextbox } from '../animation/split.js'
-import { anchoredPosition, nudgePx, splitAnchor, type SceneElement } from './base.js'
+import { splitAnchor, type SceneElement } from './base.js'
 
 /**
  * Text as a Fabric Textbox as wide as its slot frame, wrapped by Fabric with the real font,
  * aligned inside the frame by the resolved anchor. Font size, weight, family and colour come
- * from the resolver (spec 5.1); the line count the resolver guessed is not used here, the
- * page's own wrap is the source of truth and WP 1.4 feeds it back through measureText.
+ * from the resolver (spec 5.1), which measured the text with this page's measureText (the
+ * render host) or the Fabric-faithful table mock, so the box and the drawn glyphs agree.
  * When an animation asks for a split, the drawn objects are one text per word or letter
  * (spec 3.3); the first split found applies to every animation of the element.
  */
@@ -36,18 +36,26 @@ export function createText(el: ResolvedElement, scene: ResolvedScene): SceneElem
     ...(el.textBackground ? { textBackgroundColor: el.textBackground } : {}),
     scaleX: scale,
     scaleY: scale,
+    // Fabric's default 1 px stroke offsets the glyphs by half a pixel and widens the box;
+    // text has no stroke, so the object box is exactly the resolver's (WP 1.4).
+    strokeWidth: 0,
     objectCaching: false,
     selectable: false,
     evented: false,
     visible: false,
   })
-  const pos = anchoredPosition(
-    el,
-    box.getScaledWidth(),
-    box.getScaledHeight(),
-    nudgePx(el, scene.settings.width, scene.settings.height),
-  )
-  box.set(pos)
+  // The resolver's box is the glyph block after anchor, scale, alignTo, nudge and stack
+  // (spec 5.1). The Textbox is as wide as the frame and aligns its lines by textAlign, so its
+  // left edge is placed where that alignment puts the block on the box.
+  const tbW = box.getScaledWidth()
+  const align = box.textAlign
+  const left =
+    align === 'center'
+      ? el.box.x + el.box.w / 2 - tbW / 2
+      : align === 'right'
+        ? el.box.x + el.box.w - tbW
+        : el.box.x
+  box.set({ left, top: el.box.y })
   box.setCoords()
 
   const out: SceneElement = {

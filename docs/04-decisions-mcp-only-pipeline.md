@@ -261,9 +261,22 @@ Seek plus draw per 1920x1080 frame, each frame forced to finish with a one-pixel
 
 On the real GPU a transition frame costs about twice a plain frame (two scene draws plus a composite) and stays far below the 9 ms Playwright round trip, so transitions do not slow a render. On SwiftShader the 2D fallbacks keep a transition at about 4x a plain frame, while the 40-tap `crosszoom` shader costs 358 ms a frame, about 11 s for a 1 s transition at 30 fps. That is why software WebGL takes the 2D equivalent where one exists and warns on `crosszoom` rather than refusing it.
 
+## 2026-10-30, dev laptop, WP 1.4 layout
+
+Text measurement in the page and the resolve that uses it, from `layout.browser.test.ts`:
+
+| Measure | Result |
+|---|---|
+| Table mock vs page, 69 measure specs (every fixture string, every fitter size, 16:9, 9:16, 1:1) | line counts equal on all; widest width difference 2.7% (characters outside the table) |
+| `resolveWithPage` after an edit that adds or resizes text | 5 to 6 ms, one page round trip, 10 strings measured (the shrink ladder) |
+| After the aspect change to 9:16 (every text re-fitted) | 13 ms, one round trip, 40 strings |
+| An edit that changes no text, or a warm resolve | 0.1 ms, no round trip |
+
+The section 11 target of 200 ms for an edit's layout check is met with a wide margin on a warm page, so the host does not pre-measure fonts at startup as 5.3 suggested; the shrink-ladder prefetch makes one round trip enough. The page bundle grew from 547 to 630 KB because the schema package now carries the 89 KB Inter table; still under the 1 MB check.
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. Next: WP 1.4 (layout fit, ops, linter, overlay). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. Next: WP 1.5 (audio graph and final mux). Nikki's design brief when Stage 2 opens.
 
 **Decided 2026-10-29: video render speed.** A full-frame 1080p clip renders at 0.56x real time because `<video>` seeks on every frame (measured above). Frame accuracy is fine, so WP 1.1 closed without the `VideoDecoder` path. Decision: build the in-page WebCodecs `VideoDecoder` element behind the same element interface in WP 2.x alongside the character element, which needs forward decode most; until then video-heavy scenes render below real time and that is accepted. Not open.
 

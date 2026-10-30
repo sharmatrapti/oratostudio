@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { resolveScene, type ResolvedScene, type Scene } from '@oratostudio/scene-schema'
+import { resolveAtSizeWithPage } from './measure.js'
 import type { RenderOutcome } from './encode/rung1-webcodecs.js'
 import { renderWithLadder } from './ladder.js'
 import type { HostProbeResult } from './probe.js'
@@ -65,10 +66,8 @@ export async function renderVideo(
 ): Promise<RenderVideoResult> {
   const full = resolveScene(opts.scene)
   const size = outputSize(full.settings.width, full.settings.height, opts.quality)
-  const resolved =
-    size.width === full.settings.width && size.height === full.settings.height
-      ? full
-      : resolveAtSize(opts.scene, size.width, size.height)
+  // Text is fitted with the page's own measurements (spec 5.1, WP 1.4).
+  const { resolved } = await resolveAtSizeWithPage(session, opts.scene, size.width, size.height)
   const fps = resolved.settings.fps
   const duration = resolved.duration
   if (duration <= 0) throw new Error('the scene has no length; give a scene a duration')

@@ -1,8 +1,16 @@
 import { resolveColor, type Palette } from './colors.js'
+import { fitText } from './layout/fit.js'
 import { mockMeasure, type MeasureFn } from './measure.js'
 import { nearest } from './nearest.js'
 import type { AssetT, AudioElementT, DrawnElementT, ElementT, Scene } from './scene.js'
-import { FRAME_SIZES, slotTableFor, slotToPx, type PxBox, type SlotTable } from './slots.js'
+import {
+  FRAME_SIZES,
+  SAFE_PCT,
+  slotTableFor,
+  slotToPx,
+  type PxBox,
+  type SlotTable,
+} from './slots.js'
 import { describeTiming, parseTiming, type TimingRef } from './timing.js'
 import { SIZE_STEPS, TYPE_SCALE, type Anchor, type Aspect, type SlotName } from './vocabulary.js'
 
@@ -24,6 +32,8 @@ export interface TextLayout {
   lines: number
   /** true when even the role's minimum size does not fit the slot (spec 5.1: never clip silently). */
   overflow: boolean
+  /** Lines that fit the frame (and maxLines) at the size used; `lines` > this when overflowing. */
+  linesAllowed: number
 }
 
 export interface ResolvedElement {
@@ -336,29 +346,34 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
     const weight = el.weight ?? role.weight
     const lineHeight = el.lineHeight ?? 1.2
     const font = el.font ?? defaultFont
-    let fontSize =
+    const fontSize =
       typeof el.size === 'number'
         ? el.size * scaleH
         : role.base * scaleH * (el.size ? SIZE_STEPS[el.size] : 1)
-    const min = Math.min(fontSize, role.min * scaleH)
-    let m = measure({ text: el.text, font, fontSize, weight, maxWidth, lineHeight })
-    const fits = () =>
-      m.height <= maxHeight &&
-      (el.maxLines === undefined || m.lines <= el.maxLines) &&
-      m.width <= maxWidth
-    while (!fits() && fontSize > min) {
-      fontSize = Math.max(min, fontSize * 0.92)
-      m = measure({ text: el.text, font, fontSize, weight, maxWidth, lineHeight })
-    }
+    const fit = fitText(
+      {
+        text: el.text,
+        font,
+        weight,
+        lineHeight,
+        fontSize,
+        minFontSize: role.min * scaleH,
+        maxWidth,
+        maxHeight,
+        ...(el.maxLines !== undefined ? { maxLines: el.maxLines } : {}),
+      },
+      measure,
+    )
     return {
       font,
-      fontSize: r3(fontSize),
+      fontSize: r3(fit.fontSize),
       weight,
       lineHeight,
-      lines: m.lines,
-      overflow: !fits(),
-      w: Math.min(m.width, maxWidth),
-      h: m.height,
+      lines: fit.lines,
+      overflow: fit.overflow,
+      linesAllowed: fit.linesAllowed,
+      w: Math.min(fit.width, maxWidth),
+      h: fit.height,
     }
   }
 
@@ -391,6 +406,24 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
   }
 
   const placed = new Map<string, ResolvedElement>()
+
+  /**
+   * A stack is anchored as one block (5.1): once its last child is placed, the parent and its
+   * children move together so the block, not the parent alone, sits at the parent's vertical
+   * anchor in its frame. A parent aligned vertically with alignTo keeps its own y.
+   */
+  const anchorStack = (parent: ResolvedElement) => {
+    const side = parent.source.placement.alignTo?.side
+    if (side === 'top' || side === 'bottom' || side === 'middle') return
+    const members = [parent, ...(parent.stackChildren ?? []).map((id) => placed.get(id)!)]
+    const last = members.at(-1)!
+    const blockH = last.box.y + last.box.h - parent.box.y
+    const [v] = parent.anchor === 'center' ? ['center'] : parent.anchor.split('-')
+    const factor = v === 'top' ? 0 : v === 'bottom' ? 1 : 0.5
+    const dy = factor * (parent.box.h - blockH)
+    if (dy === 0) return
+    for (const m of members) m.box = roundBox({ ...m.box, y: m.box.y + dy })
+  }
 
   const place = (
     el: DrawnElementT,
@@ -425,6 +458,25 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
       w = box.w * p.scale
       h = box.h * p.scale
       box = anchorIn(frame, w, h, anchor)
+    }
+    if (p.alignTo) {
+      const t = p.alignTo
+      let target: PxBox
+      if (t.to === 'frame') {
+        const mx = (W * SAFE_PCT) / 100
+        const my = (H * SAFE_PCT) / 100
+        target = { x: mx, y: my, w: W - 2 * mx, h: H - 2 * my }
+      } else {
+        const other = placed.get(t.to)
+        if (!other) throw new ResolveError(`"${el.id}" aligns to "${t.to}", which is not placed`)
+        target = other.box
+      }
+      if (t.side === 'left') box.x = target.x
+      else if (t.side === 'right') box.x = target.x + target.w - box.w
+      else if (t.side === 'center') box.x = target.x + (target.w - box.w) / 2
+      else if (t.side === 'top') box.y = target.y
+      else if (t.side === 'bottom') box.y = target.y + target.h - box.h
+      else box.y = target.y + (target.h - box.h) / 2
     }
     if (p.nudge) {
       box.x += p.nudge.x ? pctOrPx(p.nudge.x, W) : 0
@@ -483,14 +535,14 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
     const drawn = sec.elements.filter(
       (e): e is DrawnElementT => e.type !== 'audio' && e.type !== 'captions',
     )
-    // Parents before their stack children.
-    const ordered = [...drawn].sort(
-      (a, b) => (stackParent.has(a.id) ? 1 : 0) - (stackParent.has(b.id) ? 1 : 0),
-    )
+    const ordered = placementOrder(drawn, stackParent, sec.id, allIds)
     for (const el of ordered) {
       const res = place(el, sec.id, elStart(el.id), elEnd(el.id))
       res.localStart = r3(res.start - start)
       placed.set(el.id, res)
+      const parentId = stackParent.get(el.id)
+      const parent = parentId ? placed.get(parentId) : undefined
+      if (parent && parent.stackChildren?.at(-1) === el.id) anchorStack(parent)
     }
     return {
       id: sec.id,
@@ -529,4 +581,70 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
     audio,
     slots: slotsPx,
   }
+}
+
+/**
+ * Placement order inside one scene: an element after its stack parent and after the element
+ * it aligns to. A cycle, a reference to an unknown id, or to an element of another scene is
+ * an error naming the ids (spec 3.1, FR-13).
+ */
+function placementOrder(
+  drawn: DrawnElementT[],
+  stackParent: Map<string, string>,
+  sceneId: string,
+  allIds: string[],
+): DrawnElementT[] {
+  const byId = new Map(drawn.map((e) => [e.id, e]))
+  const deps = (e: DrawnElementT): string[] => {
+    const out: string[] = []
+    // A stack child follows its parent and the sibling above it.
+    const parent = stackParent.get(e.id)
+    if (parent) {
+      out.push(parent)
+      const siblings = byId.get(parent)?.placement.stack?.with ?? []
+      const prev = siblings[siblings.indexOf(e.id) - 1]
+      if (prev) out.push(prev)
+    }
+    // Aligning to any member of a stack waits for the whole stack (it moves as a block).
+    const stackOf = (id: string): string[] => {
+      const root = stackParent.get(id) ?? id
+      return [root, ...(byId.get(root)?.placement.stack?.with ?? [])]
+    }
+    const to = e.placement.alignTo?.to
+    if (to && to !== 'frame') {
+      if (!byId.has(to)) {
+        const known = allIds.includes(to)
+        const hint = known ? null : nearest(to, [...byId.keys(), 'frame'], {})
+        throw new ResolveError(
+          known
+            ? `"${e.id}" aligns to "${to}", which is in another scene; align to an element of scene "${sceneId}" or to "frame"`
+            : `"${e.id}" aligns to unknown id "${to}"${hint ? `; did you mean "${hint.value}"?` : ''}`,
+          [e.id, to],
+        )
+      }
+      out.push(...stackOf(to))
+    }
+    return out.filter((d) => byId.has(d) && d !== e.id)
+  }
+  const done = new Set<string>()
+  const visiting: string[] = []
+  const out: DrawnElementT[] = []
+  const visit = (e: DrawnElementT) => {
+    if (done.has(e.id)) return
+    const at = visiting.indexOf(e.id)
+    if (at >= 0) {
+      const ids = visiting.slice(at)
+      throw new ResolveError(
+        `placement cycle between ${ids.map((i) => `"${i}"`).join(' and ')} (stack or alignTo)`,
+        ids,
+      )
+    }
+    visiting.push(e.id)
+    for (const d of deps(e)) visit(byId.get(d)!)
+    visiting.pop()
+    done.add(e.id)
+    out.push(e)
+  }
+  for (const e of drawn) visit(e)
+  return out
 }

@@ -37,6 +37,10 @@ export type Anchor = (typeof ANCHORS)[number]
 export const ALIGNS = ['left', 'center', 'right'] as const
 export type Align = (typeof ALIGNS)[number]
 
+/** Sides for `placement.alignTo` (FR-13): `center` is horizontal, `middle` vertical. */
+export const ALIGN_SIDES = ['left', 'right', 'top', 'bottom', 'center', 'middle'] as const
+export type AlignSide = (typeof ALIGN_SIDES)[number]
+
 export const FITS = ['cover', 'contain'] as const
 export type Fit = (typeof FITS)[number]
 

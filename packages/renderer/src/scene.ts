@@ -62,6 +62,33 @@ export class SceneGraph {
     return this.time
   }
 
+  /** The resolved scene the page holds, or null before the first load. */
+  get resolved(): ResolvedScene | null {
+    return this.scene
+  }
+
+  /** Bounding boxes of the visible elements as drawn at the last seek (overlay). */
+  visibleBoxes(): { id: string; x: number; y: number; w: number; h: number }[] {
+    const out: { id: string; x: number; y: number; w: number; h: number }[] = []
+    for (const el of this.elements_) {
+      if (!el.visible) continue
+      let x0 = Infinity
+      let y0 = Infinity
+      let x1 = -Infinity
+      let y1 = -Infinity
+      for (const o of drawnObjects(el)) {
+        o.setCoords()
+        const r = o.getBoundingRect()
+        x0 = Math.min(x0, r.left)
+        y0 = Math.min(y0, r.top)
+        x1 = Math.max(x1, r.left + r.width)
+        y1 = Math.max(y1, r.top + r.height)
+      }
+      out.push({ id: el.id, x: x0, y: y0, w: x1 - x0, h: y1 - y0 })
+    }
+    return out
+  }
+
   elements(): ElementInfo[] {
     return this.elements_.map((el) => {
       const o = el.object as FabricObject & { cropX?: number; cropY?: number }
