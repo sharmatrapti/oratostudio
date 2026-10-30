@@ -1,5 +1,5 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { ResolveError, SceneValidationError } from '@oratostudio/scene-schema'
+import { OpError, ResolveError, SceneValidationError } from '@oratostudio/scene-schema'
 
 // Spec 6.4: every tool error is `isError: true` with text of the form
 // `<field>: <problem>. <nearest valid values or fix>.` and never a stack trace.
@@ -23,6 +23,7 @@ export function fail(message: string): CallToolResult {
 export function describeError(e: unknown): string {
   if (e instanceof SceneValidationError) return e.errors.join('\n')
   if (e instanceof ResolveError) return e.message
+  if (e instanceof OpError) return e.message
   if (e instanceof ToolError) return e.message
   if (e instanceof Error) return e.message
   return String(e)

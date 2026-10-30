@@ -42,15 +42,21 @@ export function nearest(
   if (syn && options.includes(syn)) return { value: syn, distance: 0, synonym: true }
 
   let best: Nearest | null = null
+  let bestRaw = Infinity
   for (const opt of options) {
-    let d = editDistance(w, opt)
+    const raw = editDistance(w, opt)
+    let d = raw
     const o = opt.toLowerCase()
     // A word that is a prefix or part of an option counts as one step away, but only when the
     // shared part is long enough to mean something (`corner` -> `corner-tl`, not `l` for `xxxl`).
     if (Math.min(w.length, o.length) >= 3 && (o.startsWith(w) || o.includes(w) || w.includes(o))) {
       d = Math.min(d, 1)
     }
-    if (!best || d < best.distance) best = { value: opt, distance: d, synonym: false }
+    // Ties on the score go to the plain edit distance: `crosfade` -> `crossfade`, not `fade`.
+    if (!best || d < best.distance || (d === best.distance && raw < bestRaw)) {
+      best = { value: opt, distance: d, synonym: false }
+      bestRaw = raw
+    }
   }
   // A misspelt synonym (`botom`) still beats a far-away option when it is within two edits.
   for (const [key, target] of Object.entries(synonyms)) {

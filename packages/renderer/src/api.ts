@@ -91,6 +91,16 @@ export interface OverlayOptions {
   highlight?: string[]
 }
 
+export interface ContactSheetOptions {
+  /** Global seconds, one tile each. */
+  times: number[]
+  /** Stamp per tile, e.g. "s1 · 2.50 s". */
+  labels: string[]
+  columns: number
+  /** Guides on every tile. */
+  overlay?: boolean | OverlayOptions
+}
+
 export interface LoadOptions {
   /** `prefer-2d` draws every transition that has a 2D equivalent in 2D (tests). */
   transitions?: 'auto' | 'prefer-2d'
@@ -139,6 +149,8 @@ export interface Renderer {
   measureText(specs: MeasureSpec[], baseUrl: string): Promise<TextMetrics[]>
   /** Draw layout guides over the current frame (WP 1.4); the next seek erases them. */
   overlay(opts?: OverlayOptions): void
+  /** Frames at the given times as one PNG sheet, base64 (WP 1.6). */
+  contactSheet(opts: ContactSheetOptions): Promise<string>
   capture(kind: 'png' | 'rgba'): Promise<Uint8Array>
   /** Same as `capture('png')` but base64, for Playwright `evaluate` round trips. */
   captureBase64(): Promise<string>

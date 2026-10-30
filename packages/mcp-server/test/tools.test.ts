@@ -1,14 +1,15 @@
 // Tool contracts (spec section 10) on the SDK's in-memory transport, no browser: project_open
 // creates and reopens; element_add accepts the description's examples and rejects malformed
 // calls with a message naming the field and a nearest value; render tools refuse without a
-// project. render_video and render_probe with a browser are in slice.e2e.test.ts.
+// project. render_video and render_probe with a browser are in slice.e2e.test.ts; the full
+// contract (every description example, malformed calls, history) is in contract.test.ts.
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { createServer, type OratostudioServer } from '../src/index.js'
+import { createServer, MockHost, type OratostudioServer } from '../src/index.js'
 
 let dir: string
 let srv: OratostudioServer
@@ -39,7 +40,7 @@ async function call(
 
 beforeAll(async () => {
   dir = mkdtempSync(join(tmpdir(), 'oratostudio-tools-'))
-  srv = createServer()
+  srv = createServer({ host: new MockHost() })
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
   await srv.server.connect(serverSide)
   client = new Client({ name: 'test', version: '0' })
@@ -53,10 +54,25 @@ afterAll(async () => {
 })
 
 describe('tool list', () => {
-  it('registers the four WP 1.0 tools with descriptions carrying examples', async () => {
+  it('registers the 14 M1 tools with descriptions carrying examples', async () => {
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name).sort()
-    expect(names).toEqual(['element_add', 'project_open', 'render_probe', 'render_video'])
+    expect(names).toEqual([
+      'element_add',
+      'element_edit',
+      'element_remove',
+      'history',
+      'layout_report',
+      'media_import',
+      'project_open',
+      'project_settings',
+      'render_contact_sheet',
+      'render_frame',
+      'render_probe',
+      'render_video',
+      'scene_add',
+      'scene_edit',
+    ])
     for (const t of tools) expect(t.description).toMatch(/User says: .* -> \w+ \{/)
   })
 })
@@ -95,7 +111,7 @@ describe('project_open', () => {
   it('rejects a bad aspect word with the nearest value', async () => {
     const r = await call('project_open', { path: join(dir, 'bad'), create: { aspect: '16x9' } })
     expect(r.ok).toBe(false)
-    expect(r.text).toMatch(/aspect "16x9" unknown; did you mean "16:9"/)
+    expect(r.text).toMatch(/create\.aspect: "16x9" is not an aspect\. Did you mean "16:9"/)
     expect(existsSync(join(dir, 'bad', 'scene.json'))).toBe(false)
   })
 })

@@ -19,7 +19,8 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "tools"
   ],
   "scripts": {
     "build": "tsup",

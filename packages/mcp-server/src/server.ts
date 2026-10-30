@@ -1,7 +1,14 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { Context } from './context.js'
-import { RenderHost } from './host.js'
+import { RenderHost, type Host } from './host.js'
+import { registerResources } from './resources.js'
 import { registerElementAdd } from './tools/element_add.js'
+import { registerElementTools } from './tools/elements.js'
+import { registerHistory } from './tools/history.js'
+import { registerMediaImport } from './tools/media_import.js'
+import { registerPreviewTools } from './tools/previews.js'
+import { registerProjectSettings } from './tools/project_settings.js'
+import { registerSceneTools } from './tools/scenes.js'
 import { registerProjectOpen } from './tools/project_open.js'
 import { registerRenderProbe } from './tools/render_probe.js'
 import { registerRenderVideo } from './tools/render_video.js'
@@ -15,14 +22,21 @@ export interface OratostudioServer {
   close(): Promise<void>
 }
 
-/** The MCP server with the WP 1.0 tools registered. Transport is the caller's choice. */
-export function createServer(opts: { host?: RenderHost } = {}): OratostudioServer {
+/** The MCP server with every M1 tool and resource (WP 1.6). Transport is the caller's choice. */
+export function createServer(opts: { host?: Host } = {}): OratostudioServer {
   const ctx: Context = { project: null, host: opts.host ?? new RenderHost() }
   const server = new McpServer({ name: serverName, version: serverVersion })
   registerProjectOpen(server, ctx)
+  registerProjectSettings(server, ctx)
+  registerSceneTools(server, ctx)
   registerElementAdd(server, ctx)
+  registerElementTools(server, ctx)
+  registerMediaImport(server, ctx)
+  registerPreviewTools(server, ctx)
   registerRenderVideo(server, ctx)
   registerRenderProbe(server, ctx)
+  registerHistory(server, ctx)
+  registerResources(server, ctx)
   return {
     server,
     ctx,

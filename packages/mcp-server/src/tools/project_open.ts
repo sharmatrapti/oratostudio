@@ -2,9 +2,11 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { ASPECTS } from '@oratostudio/scene-schema'
 import type { Context } from '../context.js'
+import { description } from '../descriptions.js'
 import { guarded, ok } from '../errors.js'
-import { snapshot } from '../history.js'
-import { createProject, hasProject, openProject, summarize } from '../project.js'
+import { ensureBaseline, snapshot } from '../history.js'
+import { word } from '../words.js'
+import { createProject, hasProject, openProject, summarize, writeScene } from '../project.js'
 
 export const projectOpenInput = {
   path: z
@@ -35,18 +37,12 @@ export const projectOpenInput = {
     .describe('Start a new project in the folder when it has no scene.json yet.'),
 }
 
-export const projectOpenDescription = `Open a project folder, or create one. The server keeps one project open at a time; every other tool works on it.
-Examples:
-  User says: start a new video called Launch -> project_open {path: "videos/launch", create: {name: "Launch"}}
-  User says: make it vertical for Shorts -> project_open {path: "videos/launch", create: {name: "Launch", aspect: "9:16"}}
-  User says: open the launch video again -> project_open {path: "videos/launch"}`
-
 export function registerProjectOpen(server: McpServer, ctx: Context): void {
   server.registerTool(
     'project_open',
     {
       title: 'Open or create a project',
-      description: projectOpenDescription,
+      description: description('project_open'),
       inputSchema: projectOpenInput,
     },
     (args) =>
@@ -54,6 +50,9 @@ export function registerProjectOpen(server: McpServer, ctx: Context): void {
         let created = false
         let project
         if (!hasProject(args.path) && args.create) {
+          if (args.create.aspect !== undefined) {
+            word('create.aspect', args.create.aspect, ASPECTS, 'aspect')
+          }
           project = createProject(args.path, args.create)
           snapshot(project.dir, project.scene, {
             tool: 'project_open',
@@ -63,6 +62,10 @@ export function registerProjectOpen(server: McpServer, ctx: Context): void {
           created = true
         } else {
           project = openProject(args.path)
+          // The scene as opened is the first snapshot, so the first edit can be undone.
+          // A hand-written scene.json is rewritten once in canonical form (defaults filled),
+          // so scene.json and snapshot 1 are the same bytes.
+          if (ensureBaseline(project.dir, project.scene)) writeScene(project.dir, project.scene)
         }
         ctx.project = project
         return ok({ created, ...summarize(project) })

@@ -204,7 +204,8 @@ describe('render_video with audio', () => {
     console.log('durations: video', v[0]!.duration, 'audio', a[0]!.duration)
     expect(Math.abs(Number(v[0]!.duration) - Number(a[0]!.duration))).toBeLessThanOrEqual(frame)
     expect(Math.abs(Number(v[0]!.duration) - 4)).toBeLessThanOrEqual(frame)
-    expect(existsSync(out.replace('.mp4', '.noaudio.mp4'))).toBe(false)
+    expect(existsSync(out.replace('.mp4', '.noaudio.part.mp4'))).toBe(false)
+    expect(existsSync(out.replace('.mp4', '.part.mp4'))).toBe(false)
   })
 
   it('the next render reuses every stem; a draft is not normalised', async () => {

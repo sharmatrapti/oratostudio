@@ -101,7 +101,9 @@ export async function renderVideo(
 
   // Audio job, started before the frame loop and awaited after it (spec 8.4).
   const audioJob = startAudio(resolved, opts, warnings)
-  const videoOut = audioJob ? withSuffix(opts.out, '.noaudio') : opts.out
+  // Spec 6.4: everything is written under .part names and renamed only on success.
+  const partOut = withSuffix(opts.out, '.part')
+  const videoOut = audioJob ? withSuffix(opts.out, '.noaudio.part') : partOut
 
   await session.load(resolved)
   // Degradations the page reported for this scene, e.g. a transition on software WebGL.
@@ -131,20 +133,25 @@ export async function renderVideo(
     if (outcome.ok) {
       if (mixed.ok) {
         try {
-          await muxAudio(findFfmpeg().path, videoOut, mixed.file, opts.out)
+          await muxAudio(findFfmpeg().path, videoOut, mixed.file, partOut)
           audio = mixed.report
         } catch (e) {
           warnings.push(`audio mux failed, the video has no sound: ${message(e)}`)
-          renameSync(videoOut, opts.out)
+          renameSync(videoOut, partOut)
         }
       } else {
         warnings.push(`audio failed, the video has no sound: ${mixed.error}`)
-        renameSync(videoOut, opts.out)
+        renameSync(videoOut, partOut)
       }
-      outcome = { ...outcome, file: opts.out }
     }
-    if (existsSync(videoOut)) rmSync(videoOut, { force: true })
+    if (videoOut !== partOut && existsSync(videoOut)) rmSync(videoOut, { force: true })
     if (mixed.ok) rmSync(mixed.file, { force: true })
+  }
+  if (outcome.ok) {
+    renameSync(partOut, opts.out)
+    outcome = { ...outcome, file: opts.out }
+  } else if (existsSync(partOut)) {
+    rmSync(partOut, { force: true })
   }
 
   return {

@@ -353,6 +353,22 @@ Settled in WP 1.0 (2026-10-29), the first four tools:
 - `render_probe`: the 6.1 shape plus `mode` (`headless` or `headed-offscreen`), `nvenc`, `notes` (the rung notes) and `file`; cached per server process and written to `renders/probe.json` of the open project.
 - Errors: every tool body runs guarded; `SceneValidationError`, `ResolveError` and `ToolError` become `isError` text without a stack. A render or probe failure discards the warm page and the next call relaunches it.
 
+Settled in WP 1.6 (2026-10-30), the other ten tools:
+
+- Every edit goes through one path: the new scene is resolved first (page-measured text through the host, so a bad timing reference or a placement cycle fails before anything is written), then `scene.json` is written atomically and snapshotted. Results of element tools carry the element's resolved box, text fit and the layout issues that name it.
+- `project_settings`: any of `aspect width height fps background transparent palette`; a new aspect drops an explicit width and height and the result carries the whole-project layout report.
+- `scene_add`: `id` assigned as the first free `sN`; default duration 5; `after` inserts. `scene_edit`: `name`, `duration`, `transitionIn` and `background` (null clears), `move: {after: id | 'start'}`, `remove: true` (refused for the last scene, and while elements elsewhere are timed off its elements).
+- `element_edit`: ops apply in the order patch, moveTo, size, nudge, alignTo, stack, zOrder. `moveTo` accepts the vocabulary's synonyms (`bottom` is `lower-third`). `stack: {under}` appends the element to `under`'s stack (gap words `none small medium large`, or a percentage). `zOrder`: `front`, `back`, `above:id`, `below:id` inside the element's scene. Patch errors are reported under `patch.<field>`.
+- `element_remove` also removes a project audio track by id; it is refused, with the dependent timing named, while another element is timed off the id.
+- `media_import`: `path` (relative paths try the project folder, then the working directory; a missing file names the nearest file in that folder) or `url` (http or https). The file is copied to `media/<id>.<ext>`; `id` defaults to the file name, made unique. ffprobe decides the kind (fonts by extension; a single picture is an image; a timed video stream is a video, with `hasAudio`; else audio) and the meta (`width height duration hasAlpha hasAudio`; alpha from an alpha pixel format or the WebM `alpha_mode` tag). Probes are cached in `media/index.json` by file name, size and mtime.
+- `layout_report`: `t` (one moment), `scene` (its sample times), or nothing (the whole video); 5.3 output, issues merged across sample times.
+- `render_frame`: `t` in `[0, duration)` (outside, the error names the nearest valid time), `overlay`, `width` 64 to 3840 (default 960). The scene is resolved and fitted again at the preview size, drawn, and returned as PNG image content beside a text summary of the moment's layout; with `overlay` the elements with issues are drawn in red. WP 1.7 replaces the re-resolve with a CSS-scaled preview of the full-size canvas.
+- `render_contact_sheet`: `count` 1 to 48 (default 12), evenly spaced over the video or one `scene`, `overlay`, tile `width` (default 320); tiles composed in the page (`renderer.contactSheet`) on a second canvas, four columns up to 16 tiles, six above, each stamped `<scene> · <t> s`.
+- `history`: `list` (entries with the current one marked), `undo` and `redo` with `steps`. `history/cursor.json` holds the snapshot `scene.json` equals; undo and redo write that snapshot's exact bytes back. An edit after an undo deletes the snapshots after the cursor. Opening a project with no history records the opened scene as snapshot 1 and rewrites `scene.json` once in canonical form, so the first edit can be undone exactly.
+- Not yet: `render_video`'s `range` and `scene` inputs (renders are whole-video until a later WP).
+- Descriptions (6.3) come from `packages/mcp-server/tools/<tool>.md` (shipped with the package): the heading is dropped, `{{slots}}`-style placeholders are filled from the schema, and examples are `- User says: ... -> tool {strict JSON}` lines that the contract tests parse and run against an example project (the ten-edit start scene plus an outro scene).
+- Word arguments are plain strings in the SDK schemas and validated by the tool, so a wrong word gets the 6.4 message with the nearest value instead of the SDK's enum error. The nearest-value search now breaks score ties on edit distance (`crosfade` suggests `crossfade`, not `fade`).
+
 ### 6.2 Resources
 
 | URI | Content | Stage |
@@ -364,13 +380,15 @@ Settled in WP 1.0 (2026-10-29), the first four tools:
 | `presets://animations`, `presets://transitions` | names, defaults, one-line descriptions | M1 |
 | `assets://characters`, `templates://scenes`, `styles://list` | catalogs | M2, S5 |
 
+*Settled in WP 1.6:* `scene://current` is the open project's `scene.json`, `scene://resolved` the page-measured resolve, `style://guide` a markdown page generated from the vocabulary, the type scale, the slot names and the presets, `slots://<aspect>` the slot table JSON, and `presets://animations` and `presets://transitions` the catalogues read from `packages/assets/presets`. Without an open project the scene resources answer `{error}`.
+
 ### 6.3 Tool description contract
 
 Every tool description has: one sentence of purpose, the vocabulary it accepts, and two or three examples of the form `"User says: make the title bigger -> element_edit {id:'t1', size:'larger'}"`. Descriptions are generated from a `tools/*.md` source so examples stay next to the schema and are tested (section 10).
 
 ### 6.4 Errors
 
-All tool errors are `isError: true` with text of the form `<field>: <problem>. <nearest valid values or fix>.` Examples: `placement.slot: "bottom" is not a slot. Did you mean "lower-third"? Slots: title-top, title-center, ...`. Internal failures (browser crash, ffmpeg non-zero exit) are reported with the rung and the last 20 lines of the child's stderr, never a stack trace. After a browser or page crash the host discards the warm page, relaunches on the next call that needs it, and the failed tool call returns an error that says so; one crash never takes the server down. Output files are written as `.part` and renamed on success, so a failed render leaves no half file under its final name.
+All tool errors are `isError: true` with text of the form `<field>: <problem>. <nearest valid values or fix>.` Examples: `placement.slot: "bottom" is not a slot. Did you mean "lower-third"? Slots: title-top, title-center, ...`. Internal failures (browser crash, ffmpeg non-zero exit) are reported with the rung and the last 20 lines of the child's stderr, never a stack trace. After a browser or page crash the host discards the warm page, relaunches on the next call that needs it, and the failed tool call returns an error that says so; one crash never takes the server down. Output files are written as `.part` and renamed on success, so a failed render leaves no half file under its final name. *Settled in WP 1.6:* page work in a tool is raced against the page's `crash` and `close` events and the browser's `disconnected` event, so a crash fails the call at once instead of hanging it; a crashed session is marked dead, and `host.session()` replaces any dead session before the next call. The render writes `<name>.part.<ext>` (and `<name>.noaudio.part.<ext>` while audio is muxed) and renames on success.
 
 ## 7. Renderer page (`packages/renderer`)
 

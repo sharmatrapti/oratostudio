@@ -1,8 +1,10 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { renderVideo, type RenderQuality } from '@oratostudio/render-host'
-import { nearest } from '@oratostudio/scene-schema'
 import { requireProject, type Context } from '../context.js'
+import { untilCrash } from '../host.js'
+import { word } from '../words.js'
+import { description } from '../descriptions.js'
 import { guarded, ok, ToolError } from '../errors.js'
 import { nextRenderPath, writeMeta } from '../project.js'
 
@@ -24,43 +26,39 @@ export const renderVideoInput = {
     ),
 }
 
-export const renderVideoDescription = `Render the open project to an MP4 under renders/. Draft is the quick check (480p); final is the deliverable. Returns the file path, the rung used, timings and an audio summary. Audio from audio elements, project tracks and videos with sound is mixed in; final renders are loudness-normalised to -23 LUFS, drafts are not.
-Examples:
-  User says: show me a quick render -> render_video {quality: "draft"}
-  User says: export the final video -> render_video {quality: "final"}`
-
 export function registerRenderVideo(server: McpServer, ctx: Context): void {
   server.registerTool(
     'render_video',
     {
       title: 'Render the video',
-      description: renderVideoDescription,
+      description: description('render_video'),
       inputSchema: renderVideoInput,
     },
     (args) =>
       guarded(async () => {
         const project = requireProject(ctx)
-        const q = args.quality ?? 'draft'
-        if (!(QUALITIES as readonly string[]).includes(q)) {
-          const hint = nearest(q, QUALITIES, {})
-          throw new ToolError(
-            `quality: "${q}" is not a quality${hint ? `. Did you mean "${hint.value}"?` : '.'} Qualities: draft, final.`,
-          )
-        }
-        const quality = q as RenderQuality
+        const quality = word(
+          'quality',
+          args.quality ?? 'draft',
+          QUALITIES,
+          'quality',
+        ) as RenderQuality
         const out = nextRenderPath(project.dir, quality)
         let result
         try {
           const session = await ctx.host.session(project.dir)
           const probe = await ctx.host.probe(project.dir)
-          result = await renderVideo(session, {
-            scene: project.scene,
-            out,
-            quality,
-            probe,
-            projectDir: project.dir,
-            ...(args.rung !== undefined ? { rung: args.rung as 1 | 2 | 3 } : {}),
-          })
+          result = await untilCrash(
+            session,
+            renderVideo(session, {
+              scene: project.scene,
+              out,
+              quality,
+              probe,
+              projectDir: project.dir,
+              ...(args.rung !== undefined ? { rung: args.rung as 1 | 2 | 3 } : {}),
+            }),
+          )
         } catch (e) {
           // The page or browser may be gone; relaunch on the next call (spec 6.4).
           await ctx.host.discard()

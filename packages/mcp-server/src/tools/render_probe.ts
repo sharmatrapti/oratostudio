@@ -2,12 +2,9 @@ import { join } from 'node:path'
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { writeProbe, type HostProbeResult } from '@oratostudio/render-host'
 import type { Context } from '../context.js'
+import { description } from '../descriptions.js'
 import { guarded, ok, ToolError } from '../errors.js'
 import { FILES } from '../project.js'
-
-export const renderProbeDescription = `Report what this machine can render with: the GPU behind headless Chrome, whether WebGL is hardware or software, whether hardware H.264 encode is available, the default rung of the encode ladder, draw speed, Chrome and ffmpeg versions. Run it once per machine or when renders look slow. Writes renders/probe.json in the open project.
-Examples:
-  User says: can this laptop render on the GPU? -> render_probe {}`
 
 /** The spec 6.1 shape of render_probe, from the host's full probe. */
 export function probeSummary(p: HostProbeResult): Record<string, unknown> {
@@ -28,7 +25,11 @@ export function probeSummary(p: HostProbeResult): Record<string, unknown> {
 export function registerRenderProbe(server: McpServer, ctx: Context): void {
   server.registerTool(
     'render_probe',
-    { title: 'Probe the render machine', description: renderProbeDescription, inputSchema: {} },
+    {
+      title: 'Probe the render machine',
+      description: description('render_probe'),
+      inputSchema: {},
+    },
     () =>
       guarded(async () => {
         let probe: HostProbeResult

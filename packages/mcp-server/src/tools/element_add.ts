@@ -12,8 +12,8 @@ import {
 } from '@oratostudio/scene-schema'
 import { requireProject, type Context } from '../context.js'
 import { guarded, ok, ToolError } from '../errors.js'
-import { snapshot } from '../history.js'
-import { writeScene } from '../project.js'
+import { description } from '../descriptions.js'
+import { commit, elementSummary } from '../mutate.js'
 
 export const elementAddInput = {
   scene: z.string().optional().describe('Scene id. Default: the first scene.'),
@@ -29,12 +29,6 @@ export const elementAddInput = {
         'Image and video: asset, fit (cover, contain). Shape: shape (rect, rounded), fill. Audio: asset, volume, fadeIn, fadeOut.',
     ),
 }
-
-export const elementAddDescription = `Add one element to a scene. Words are first-class: slots (${SLOT_NAMES.join(', ')}), size words, colour tokens (brand, accent, fg, bg, muted) and timing words ("after t1", "with t1 +0.5", "until end"). Pixels are an escape hatch.
-Examples:
-  User says: add a title saying Hello in the centre -> element_add {element: {type: "text", text: "Hello", role: "title", placement: {slot: "title-center"}}}
-  User says: put a subtitle under it, muted, from 1 s -> element_add {element: {type: "text", text: "A small studio", role: "subtitle", color: "muted", timeline: {start: 1}, placement: {slot: "lower-third"}}}
-  User says: logo top left -> element_add {element: {type: "image", asset: "logo", placement: {slot: "corner-tl"}}}`
 
 const ID_PREFIX: Record<string, string> = {
   text: 't',
@@ -123,42 +117,25 @@ export function addElement(
 export function registerElementAdd(server: McpServer, ctx: Context): void {
   server.registerTool(
     'element_add',
-    { title: 'Add an element', description: elementAddDescription, inputSchema: elementAddInput },
+    {
+      title: 'Add an element',
+      description: description('element_add'),
+      inputSchema: elementAddInput,
+    },
     (args) =>
       guarded(async () => {
         const project = requireProject(ctx)
         const { scene, id, sceneId } = addElement(project.scene, args.scene, args.element)
-        writeScene(project.dir, scene)
-        project.scene = scene
-        const n = snapshot(project.dir, scene, {
+        const { resolved, history } = await commit(ctx, project, scene, {
           tool: 'element_add',
           args,
           summary: `added ${args.element.type} "${id}" to ${sceneId}`,
         })
-        const resolved = resolveScene(scene)
-        const el = resolved.scenes.flatMap((s) => s.elements).find((e) => e.id === id)
         return ok({
-          id,
+          ...elementSummary(resolved, id),
           scene: sceneId,
           type: args.element.type,
-          ...(el
-            ? {
-                slot: el.slot,
-                box: el.box,
-                start: el.start,
-                end: el.end,
-                ...(el.text
-                  ? {
-                      text: {
-                        fontSize: el.text.fontSize,
-                        lines: el.text.lines,
-                        overflow: el.text.overflow,
-                      },
-                    }
-                  : {}),
-              }
-            : {}),
-          history: n,
+          history,
         })
       }),
   )
