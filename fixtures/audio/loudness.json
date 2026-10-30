@@ -1,0 +1,13 @@
+{
+  "note": "audio.e2e.test.ts mix fixture, ffmpeg ebur128",
+  "draft": {
+    "integrated": -28.5,
+    "range": 1.2,
+    "truePeak": -22.4
+  },
+  "final": {
+    "integrated": -23.1,
+    "range": 1.2,
+    "truePeak": -17
+  }
+}

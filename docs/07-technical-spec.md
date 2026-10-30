@@ -105,7 +105,7 @@ Transition = { name: TransitionName, duration: number }
 
 The global time of an element is `sceneStart + element.timeline.start`. Scene starts are the running sum of durations minus overlapping transition durations. Resolution of `'auto'`, relative timings and slots happens in a pure `resolveScene(scene): ResolvedScene` function used by both the server (for `layout_report`) and the renderer page, so both see the same numbers. Relative timings form a dependency graph; a cycle (`t1 after t2`, `t2 after t1`) or a reference to an unknown id is a validation error naming both ids.
 
-Audio has two homes, by one rule: project-level `audio[]` is for tracks that span scenes (voice-over, music) and is timed on the global timeline; a `type: 'audio'` element inside a scene is for sound tied to that scene (a sting, a sound effect) and is timed relative to the scene, so it moves with the scene when scenes are reordered. `match <audioId>` may reference either.
+Audio has two homes, by one rule (both are mixed; `ResolvedScene.audio` lists them together since WP 1.5): project-level `audio[]` is for tracks that span scenes (voice-over, music) and is timed on the global timeline; a `type: 'audio'` element inside a scene is for sound tied to that scene (a sting, a sound effect) and is timed relative to the scene, so it moves with the scene when scenes are reordered. `match <audioId>` may reference either.
 
 ### 3.2 Elements
 
@@ -349,7 +349,7 @@ Settled in WP 1.0 (2026-10-29), the first four tools:
 
 - `project_open`: `create` also takes `duration` (seconds of the first scene `s1`, default 5) so a fresh project can render at once; when the folder already has a `scene.json`, `create` is ignored and the project is opened (`created: false` in the result). The result is the project summary with the resolved settings (pixels, palette), the scene list with element ids, assets, audio ids and `lastRender`.
 - `element_add`: `scene` defaults to the first scene; `element.id` is assigned when omitted (`t1`, `img1`, `sh1`, `v1`, `a1`, `c1`, `cap1`, the first free number per type); `timeline` defaults to `{start: 0, duration: 'until end'}`; `placement` is required for drawn elements and the error lists the slots. The tool's SDK input schema is deliberately loose (`type` plus any fields) so that validation runs through the scene schema and every error carries the field path and a nearest value in the 6.4 form, rewritten from `scenes[i].elements[j].x` to `element.x`. The scene is also resolved before it is written, so a timing reference to an unknown id fails at the edit, not at render. Result: id, scene, slot, resolved pixel box, global start and end, and for text the font size, line count and overflow flag.
-- `render_video`: `quality` defaults to `draft`; draft resolves the scene again with the short side scaled to 480 (854x480, 480x854, 480x480) at 2 Mbit and with `p1`/`ultrafast` on rung 3; final keeps the project size at the bitrate for its height. An optional `rung` forces one rung (debugging). Output `renders/<quality>-NNNN.mp4`, numbered per quality; `project.json.lastRender` is updated. Until WP 1.5 the result carries a warning when the scene has audio.
+- `render_video`: `quality` defaults to `draft`; draft resolves the scene again with the short side scaled to 480 (854x480, 480x854, 480x480) at 2 Mbit and with `p1`/`ultrafast` on rung 3; final keeps the project size at the bitrate for its height. An optional `rung` forces one rung (debugging). Output `renders/<quality>-NNNN.mp4`, numbered per quality; `project.json.lastRender` is updated. Since WP 1.5 the result carries `audio: {sources, cachedStems, normalized, ms}` (null for a silent scene).
 - `render_probe`: the 6.1 shape plus `mode` (`headless` or `headed-offscreen`), `nvenc`, `notes` (the rung notes) and `file`; cached per server process and written to `renders/probe.json` of the open project.
 - Errors: every tool body runs guarded; `SceneValidationError`, `ResolveError` and `ToolError` become `isError` text without a stack. A render or probe failure discards the warm page and the next call relaunches it.
 
@@ -447,6 +447,14 @@ Ported from doc 03 section 2.6:
 2. Mix: inputs with `adelay=<startMs>|<startMs>`, `amix=inputs=N:duration=longest:normalize=0`, then `loudnorm=I=-23:TP=-2:LRA=7` on final only, `-ar 48000`.
 3. Mux: `ffmpeg -i video -i mix.flac -c:v copy -c:a aac -b:a 256k -shortest out.mp4` (for WebM alpha: `-c:a libopus`).
 Audio runs in parallel with the frame loop.
+
+*Settled in WP 1.5 (2026-10-30), `render-host/src/audio/{stems,mix,mux,run}.ts`:*
+- Sources: project `audio[]`, scene-level audio elements (the resolver now lists both in `ResolvedScene.audio`, scene ones with their `sceneId` and global times), and video elements whose file has an audio stream (checked with ffprobe, cached by path, size and mtime) unless `volume: 0`. `assets://` sources resolve to `packages/assets`, the rest to the project folder.
+- Stem: `atrim` (trim) > `asetpts` > `aresample=48000` > `atempo` (chained halves below 0.5) > `aloop` for looping video > `volume` > `apad` + `atrim` to exactly the element's window > `afade` in at 0 and out ending at the window's end; stereo 48 kHz FLAC in `renders/stems/<key>.flac`, the key a hash of the file (path, size, mtime) and every one of those parameters, not of the element id or position, so moving an element in time reuses its stem.
+- Mix: `adelay=delays=<ms>:all=1` per stem, `amix=...:normalize=0`, then `apad` + `atrim` to exactly the scene duration, `loudnorm=I=-23:TP=-2:LRA=7` on final only (single pass), `aresample=48000`.
+- Mux: video stream copied, AAC 256k with `+faststart` into MP4, Opus 192k into WebM; no `-shortest`, because the mix is already the video's length and `-shortest` can drop a frame to AAC packet rounding. The frame loop writes `<out>.noaudio.<ext>`; the mux writes `<out>` and the temporary files are removed.
+- The audio job starts before the frame loop and is awaited after it. If it fails, the render keeps the video without sound and says so in `warnings`; a scene with nothing to hear produces a video-only file and `audio: null`.
+- Transparent (WebM alpha) renders are not wired into `render_video` yet; the WebM mux path is tested on its own.
 
 ### 8.5 Previews
 

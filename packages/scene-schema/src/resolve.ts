@@ -67,6 +67,8 @@ export interface ResolvedElement {
 
 export interface ResolvedAudio {
   id: string
+  /** The scene of a scene-level audio element; null for project-level `audio[]` (3.1). */
+  sceneId: string | null
   start: number
   end: number
   asset: string
@@ -556,8 +558,18 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
     }
   })
 
-  const audio: ResolvedAudio[] = scene.audio.map((a) => ({
+  // Project-level tracks, then scene-level audio elements (spec 3.1: two homes, one mix).
+  const sceneAudio = scene.scenes.flatMap((sec) =>
+    sec.elements
+      .filter((e): e is AudioElementT => e.type === 'audio')
+      .map((a) => ({ a, sceneId: sec.id as string | null })),
+  )
+  const audio: ResolvedAudio[] = [
+    ...scene.audio.map((a) => ({ a, sceneId: null as string | null })),
+    ...sceneAudio,
+  ].map(({ a, sceneId }) => ({
     id: a.id,
+    sceneId,
     start: r3(elStart(a.id)),
     end: r3(elEnd(a.id)),
     asset: a.asset,

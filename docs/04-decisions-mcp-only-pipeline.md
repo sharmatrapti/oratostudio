@@ -274,9 +274,22 @@ Text measurement in the page and the resolve that uses it, from `layout.browser.
 
 The section 11 target of 200 ms for an edit's layout check is met with a wide margin on a warm page, so the host does not pre-measure fonts at startup as 5.3 suggested; the shrink-ladder prefetch makes one round trip enough. The page bundle grew from 547 to 630 KB because the schema package now carries the 89 KB Inter table; still under the 1 MB check.
 
+## 2026-10-30, dev laptop, WP 1.5 audio
+
+From `audio.e2e.test.ts` (ffmpeg 8.1, ebur128):
+
+| Measure | Result |
+|---|---|
+| Two overlapping tones with fades, raw mix (draft) | -28.5 LUFS integrated, LRA 1.2 LU, true peak -22.4 dBTP |
+| Same mix with `loudnorm` (final) | -23.1 LUFS, LRA 1.2 LU, true peak -17.0 dBTP |
+| Final MP4 after AAC 256k | -23.4 LUFS |
+| Final render, 4 s at 640x360: video and audio stream durations | 4.000000 s and 4.000000 s |
+
+Single-pass `loudnorm` lands within 0.1 LU of the target on this fixture, so the two-pass form (measure, then apply with the measured values) is not needed for M1; revisit if long voice-overs drift. Stems are reused on the next render (three of three).
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. Next: WP 1.5 (audio graph and final mux). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. WP 1.5 the same day: the audio graph (stems, mix, R128 loudness on final) and the mux. Next: WP 1.6 (the full MCP tool set and resources). Nikki's design brief when Stage 2 opens.
 
 **Decided 2026-10-29: video render speed.** A full-frame 1080p clip renders at 0.56x real time because `<video>` seeks on every frame (measured above). Frame accuracy is fine, so WP 1.1 closed without the `VideoDecoder` path. Decision: build the in-page WebCodecs `VideoDecoder` element behind the same element interface in WP 2.x alongside the character element, which needs forward decode most; until then video-heavy scenes render below real time and that is accepted. Not open.
 

@@ -106,3 +106,63 @@ export function ensureGeneratedClips(genDir) {
   if (!files.every((f) => existsSync(f))) makeGeneratedClips(genDir)
   return genDir
 }
+
+/** Audio fixtures for WP 1.5: two sine tones and a short clip with a sound track. */
+export const AUDIO_FIXTURES = {
+  tone440: { file: 'tone440.wav', frequency: 440, seconds: 3 },
+  tone660: { file: 'tone660.wav', frequency: 660, seconds: 3 },
+  /** 2 s of solid colour at 30 fps with an 880 Hz tone. */
+  clipWithSound: { file: 'beep.mp4', frequency: 880, seconds: 2 },
+}
+
+export function makeAudioFixtures(genDir) {
+  mkdirSync(genDir, { recursive: true })
+  for (const t of [AUDIO_FIXTURES.tone440, AUDIO_FIXTURES.tone660]) {
+    run('ffmpeg', [
+      '-y',
+      '-loglevel',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      `sine=frequency=${t.frequency}:sample_rate=48000:duration=${t.seconds}`,
+      '-ac',
+      '1',
+      '-c:a',
+      'pcm_s16le',
+      join(genDir, t.file),
+    ])
+  }
+  const c = AUDIO_FIXTURES.clipWithSound
+  run('ffmpeg', [
+    '-y',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    `color=c=0x2E7D32:s=640x360:r=30:d=${c.seconds}`,
+    '-f',
+    'lavfi',
+    '-i',
+    `sine=frequency=${c.frequency}:sample_rate=48000:duration=${c.seconds}`,
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    '-g',
+    '30',
+    '-c:a',
+    'aac',
+    '-b:a',
+    '128k',
+    '-shortest',
+    join(genDir, c.file),
+  ])
+}
+
+export function ensureAudioFixtures(genDir) {
+  const files = Object.values(AUDIO_FIXTURES).map((f) => join(genDir, f.file))
+  if (!files.every((f) => existsSync(f))) makeAudioFixtures(genDir)
+  return genDir
+}

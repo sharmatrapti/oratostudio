@@ -24,7 +24,7 @@ export const renderVideoInput = {
     ),
 }
 
-export const renderVideoDescription = `Render the open project to an MP4 under renders/. Draft is the quick check (480p); final is the deliverable. Returns the file path, the rung used and timings. Video only until WP 1.5 adds the audio mix.
+export const renderVideoDescription = `Render the open project to an MP4 under renders/. Draft is the quick check (480p); final is the deliverable. Returns the file path, the rung used, timings and an audio summary. Audio from audio elements, project tracks and videos with sound is mixed in; final renders are loudness-normalised to -23 LUFS, drafts are not.
 Examples:
   User says: show me a quick render -> render_video {quality: "draft"}
   User says: export the final video -> render_video {quality: "final"}`
@@ -58,6 +58,7 @@ export function registerRenderVideo(server: McpServer, ctx: Context): void {
             out,
             quality,
             probe,
+            projectDir: project.dir,
             ...(args.rung !== undefined ? { rung: args.rung as 1 | 2 | 3 } : {}),
           })
         } catch (e) {
@@ -73,14 +74,14 @@ export function registerRenderVideo(server: McpServer, ctx: Context): void {
         }
         const renderSeconds = Math.round(outcome.ms) / 1000
         project.meta.lastRender = {
-          path: outcome.file,
+          path: result.file,
           quality,
           durationSeconds: result.duration,
           at: new Date().toISOString(),
         }
         writeMeta(project.dir, project.meta)
         return ok({
-          path: outcome.file,
+          path: result.file,
           quality,
           width: result.width,
           height: result.height,
@@ -91,6 +92,7 @@ export function registerRenderVideo(server: McpServer, ctx: Context): void {
           realtimeFactor: Number((result.duration / renderSeconds).toFixed(2)),
           rung: outcome.rung,
           detail: outcome.detail,
+          audio: result.audio,
           warnings: result.warnings,
         })
       }),

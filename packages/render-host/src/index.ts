@@ -1,6 +1,6 @@
 // @oratostudio/render-host
 // Playwright launch, probe, asset server, encode ladder (WP 0.4), scene loading and
-// render_video (WP 1.0). Audio graph arrives in WP 1.5.
+// render_video (WP 1.0), with the audio graph and final mux since WP 1.5.
 
 export const packageName = '@oratostudio/render-host'
 
@@ -37,3 +37,17 @@ export { measureInPage, measureKey, resolveAtSizeWithPage, resolveWithPage } fro
 export type { PageResolve } from './measure.js'
 export type { RenderQuality, RenderVideoOptions, RenderVideoResult } from './renderVideo.js'
 export type * from './pageApi.js'
+export {
+  assetFile,
+  audioSources,
+  ensureStem,
+  stemArgs,
+  stemKey,
+  SAMPLE_RATE,
+} from './audio/stems.js'
+export type { AudioSource, Stem } from './audio/stems.js'
+export { LOUDNORM, measureLoudness, mixArgs, mixStems } from './audio/mix.js'
+export type { Loudness } from './audio/mix.js'
+export { muxArgs, muxAudio } from './audio/mux.js'
+export { hasAudioStream } from './mediaInfo.js'
+export type { AudioReport } from './renderVideo.js'

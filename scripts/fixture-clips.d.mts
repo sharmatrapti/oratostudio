@@ -17,3 +17,10 @@ export const ALPHABOX: {
 }
 export function makeGeneratedClips(genDir: string): void
 export function ensureGeneratedClips(genDir: string): string
+export const AUDIO_FIXTURES: {
+  tone440: { file: string; frequency: number; seconds: number }
+  tone660: { file: string; frequency: number; seconds: number }
+  clipWithSound: { file: string; frequency: number; seconds: number }
+}
+export function makeAudioFixtures(genDir: string): void
+export function ensureAudioFixtures(genDir: string): string

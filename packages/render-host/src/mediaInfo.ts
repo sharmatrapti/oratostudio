@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process'
+import { statSync } from 'node:fs'
 
 export interface VideoStreamInfo {
   codec: string
@@ -72,4 +73,37 @@ export function probeMedia(ffprobe: string, file: string): MediaInfo {
     audioStreams: json.streams?.filter((s) => s.codec_type === 'audio').length ?? 0,
     durationSeconds: Number(json.format?.duration ?? 0),
   }
+}
+
+const audioStreamCache = new Map<string, boolean>()
+
+/** True when the file has an audio stream (cached per path, size and mtime). */
+export function hasAudioStream(ffprobe: string, file: string): boolean {
+  let key: string
+  try {
+    const st = statSync(file)
+    key = `${file}:${st.size}:${st.mtimeMs}`
+  } catch {
+    return false
+  }
+  const hit = audioStreamCache.get(key)
+  if (hit !== undefined) return hit
+  const r = spawnSync(
+    ffprobe,
+    [
+      '-v',
+      'error',
+      '-select_streams',
+      'a',
+      '-show_entries',
+      'stream=index',
+      '-of',
+      'csv=p=0',
+      file,
+    ],
+    { encoding: 'utf8', windowsHide: true },
+  )
+  const has = r.status === 0 && r.stdout.trim().length > 0
+  audioStreamCache.set(key, has)
+  return has
 }
