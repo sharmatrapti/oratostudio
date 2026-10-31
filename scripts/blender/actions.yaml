@@ -1,0 +1,33 @@
+# Nikki's actions (spec 07, 9.1). Pre-filled from the brief's target times; change the frame
+# numbers to what you animate. Frames are Blender frames at 30 fps, both ends included.
+#
+#   frames  the whole action: the intro, the loop, the exit, in that order
+#   loop    the part that repeats to fill time; its last frame must flow into its first
+#
+# Every action starts and ends on the idle home pose (the first frame of idle), with the feet
+# on the ground line, so any cut on a loop boundary is seamless. pack-character checks both.
+# Each action keeps one line, so export_character.py can read this file without PyYAML.
+
+name: nikki
+fps: 30
+size: 2160 # square render, px
+facing: right # the side she faces as rendered; the right slot mirrors her
+groundY: 2074 # ground line in px from the top: setup_scene.py puts it 4% above the bottom
+seatY: 1500 # where a prop lines up under sit
+tint: {mask: mask, default: "#3B6EA8"} # the jacket; the mask file is high.mask.webm
+encode: {crf: 24, keyframes: 30} # VP9 CRF and frames between keyframes (WP 2.4 measured)
+
+actions:
+  idle:      {frames: [1, 120], loop: [1, 120], default: true} # 4.0 s loop. Light sway, blink, an occasional small bounce or curl flick. Smiling.
+  talk:      {frames: [201, 308], loop: [210, 299]} # 0.3 + 3.0 + 0.3 s. Mouth flaps baked in, hand beats, brow pops.
+  listen:    {frames: [401, 514], loop: [413, 502]} # 0.4 + 3.0 + 0.4 s. Nods, mm-hm smile, head tilt.
+  point:     {frames: [601, 675], loop: [616, 660]} # 0.5 + 1.5 + 0.5 s. Arm aims inward and up about 30 degrees, where a title usually sits.
+  present:   {frames: [801, 875], loop: [816, 860]} # 0.5 + 1.5 + 0.5 s. Two open palms toward the content area.
+  wave:      {frames: [1001, 1060], loop: [1013, 1048]} # 0.4 + 1.2 + 0.4 s. Big friendly wave; the curls bounce.
+  thumbs-up: {frames: [1201, 1269], loop: [1213, 1257]} # 0.4 + 1.5 + 0.4 s. A wink on the intro.
+  clap:      {frames: [1401, 1463], loop: [1410, 1454]} # 0.3 + 1.5 + 0.3 s. Joyful quick claps, on her toes.
+  celebrate: {frames: [1601, 1672], loop: [1613, 1657]} # 0.4 + 1.5 + 0.5 s. Fist pump; the hop is in the intro, the loop is the pumping.
+  shrug:     {frames: [1801, 1854], loop: [1813, 1842]} # 0.4 + 1.0 + 0.4 s. Palms up, brows up, lopsided grin.
+  think:     {frames: [2001, 2090], loop: [2016, 2075]} # 0.5 + 2.0 + 0.5 s. Hand on chin, eyes up and to the side.
+  walk:      {frames: [2201, 2260], loop: [2216, 2245]} # 0.5 + 1.0 + 0.5 s. Bouncy in-place walk cycle toward screen right.
+  sit:       {frames: [2401, 2550], loop: [2431, 2520]} # 1.0 + 3.0 + 1.0 s. Perched pose with nothing under her; seatY lines up a prop.

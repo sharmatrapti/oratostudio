@@ -335,9 +335,41 @@ From `packages/render-host/test/character.browser.test.ts` (headless Chrome on t
 
 The mask's second decode is free at this size because every character's seeks run in parallel and `<video>` seek latency, not decode work, is the cost (same picture as the 55 ms per 1080p H.264 frame measured in WP 1.1). Option (b) of spec 9.1, packing the mask side by side with the beauty frame, is therefore not needed on this evidence; WP 2.4 re-measures with Nikki's 2160-square files, where decode work is 16 times larger. Frame identity was exact at every boundary tried (the bit boxes read 120, 135, 150, 164, 135, 136 where the timeline says so), so the `<video>` path stays for characters as for videos, and the `VideoDecoder` lever (open point below) remains the speed lever, not a correctness one.
 
+## 2026-10-31, dev laptop, WP 2.4 character packing
+
+From `node scripts/measure-character.ts` (the synthetic character at 2160 px with soft gradient shading, 108 frames, packed by `scripts/pack-character.ts`; results in `fixtures/out/measure-character/measure.json`). The render was cut off by a session end on the first run and repeated with `--render-only`; the two runs agree within 1 ms.
+
+**CRF sweep** (high only, keyframe every 30 frames; SSIM and PSNR of the decoded video against the source PNGs):
+
+| CRF | high.webm MB/min | mask MB/min | SSIM | PSNR dB | encode s |
+|---|---|---|---|---|---|
+| 16 | 1.3 | 0.3 | 0.99975 | 48.23 | 12.1 |
+| 20 | 1.1 | 0.3 | 0.99973 | 48.22 | 10.4 |
+| 24 | 1.0 | 0.3 | 0.99971 | 48.21 | 10.8 |
+| 28 | 0.8 | 0.3 | 0.99968 | 48.20 | 10.5 |
+| 32 | 0.7 | 0.3 | 0.99962 | 48.18 | 9.4 |
+
+These sizes say nothing about Nikki: the synthetic character holds still between its few pose changes, so VP9 spends almost nothing on it, and SSIM barely moves across the range. **CRF 24 stays the default** (the template's `encode.crf`); the real choice is made on Nikki's packed `idle` and `talk` (art track), comparing CRF 20, 24 and 28 by eye on the jacket and face gradients with the packer's MB per minute beside them. Not decided by this measurement.
+
+**Render cost at 1920x1080** (the character in `character-left`, 60 consecutive frames through `renderer.seek`, ms per frame including the Playwright round trip of about 9 ms):
+
+| Character file | Mask | Keyframe interval | ms per frame |
+|---|---|---|---|
+| high, 2160 px | yes | 30 frames | 246.8 |
+| high, 2160 px | no | 30 frames | 134.7 |
+| high, 2160 px | yes | 150 frames | 394.4 (high.webm 0.5 MB/min against 1.0) |
+| mid, 1080 px | yes | 30 frames | 64.6 |
+| mid, 1080 px | no | 30 frames | 35.4 |
+
+Decisions:
+- **Decode at the output size.** At 2160 the decode, not the seek round trip, is the cost: four times the pixels cost four times the time, and a full-size character renders at 4 fps. The character slot is about 700 px tall in a 1080p frame, so the 1080 px `mid` file carries all the detail a 1080p render can show. The renderer will pick the smallest of `high`, `mid`, `low` that is at least the drawn size (crops scaled from `info.json`'s source pixels to the chosen file): added to WP 2.5, where Nikki's 2160 px files arrive. Until then a character renders from whatever `src` names, and the catalogue points at `high`.
+- **The mask stays a separate file (option a).** It costs one extra decode of the same size: 29 ms per frame at 1080, 112 ms at 2160. Packing it side by side (option b) decodes the same pixels in one wider frame and saves only the second seek; it is not built, because decoding at the output size saves four times more and applies to the mask as well. Revisit if a mid-size render with the mask is still too slow once the size choice is in.
+- **Keyframe every 30 frames (1 s)** stays the default: a 5 s interval halves the file but makes each seek 60% slower, because `<video>` decodes from the last keyframe on every seek (WP 1.1). The size is cheap; render time is not.
+- WP 2.2's finding that the mask was free stands for its 540 px fixture, where decode is small next to the round trip; it does not carry to full-size characters.
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. WP 1.5 the same day: the audio graph (stems, mix, R128 loudness on final) and the mux. WP 1.6 the same day: all 14 M1 tools and 8 resources, with contract tests for every description example and crash recovery. WP 1.7 the same day: previews drawn from the warm full-size stage, warm frame about 30 ms and a 12-tile sheet about 0.2 s. WP 1.8 on 2026-10-31: the Milestone 1 acceptance list is checked by script (M0 through the server, the ten edits, the 10 s render), with final loudness moved to two passes, and the same prompts typed into Claude Code the same day (`docs/acceptance/m1/transcript.md`): Milestone 1 is accepted. Stage 2 opened the same day with Nikki's brief (D13); WP 2.1 (schema, `info.json` loader, sprite timeline) and WP 2.2 (the renderer element, proven on a synthetic character with goldens, a seam check at the loop wrap, tint, ground line and mirror) landed on 2026-10-31. Next: WP 2.3, `character_add` and `assets://characters`.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. WP 1.5 the same day: the audio graph (stems, mix, R128 loudness on final) and the mux. WP 1.6 the same day: all 14 M1 tools and 8 resources, with contract tests for every description example and crash recovery. WP 1.7 the same day: previews drawn from the warm full-size stage, warm frame about 30 ms and a 12-tile sheet about 0.2 s. WP 1.8 on 2026-10-31: the Milestone 1 acceptance list is checked by script (M0 through the server, the ten edits, the 10 s render), with final loudness moved to two passes, and the same prompts typed into Claude Code the same day (`docs/acceptance/m1/transcript.md`): Milestone 1 is accepted. Stage 2 opened the same day with Nikki's brief (D13); WP 2.1 (schema, `info.json` loader, sprite timeline) and WP 2.2 (the renderer element, proven on a synthetic character with goldens, a seam check at the loop wrap, tint, ground line and mirror), WP 2.3 (`character_add`, `assets://characters`, character folders through `media_import`) and WP 2.4 (the Blender scripts, the packer with its validation pass, the packing measurements above) landed on 2026-10-31. Next: WP 2.5, Nikki integrated, with the renderer choosing the character file by output size.
 
 **Decided 2026-10-29: video render speed.** A full-frame 1080p clip renders at 0.56x real time because `<video>` seeks on every frame (measured above). Frame accuracy is fine, so WP 1.1 closed without the `VideoDecoder` path. Decision: build the in-page WebCodecs `VideoDecoder` element behind the same element interface in WP 2.x alongside the character element, which needs forward decode most; until then video-heavy scenes render below real time and that is accepted. Not open.
 

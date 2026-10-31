@@ -1,0 +1,755 @@
+#!/usr/bin/env node
+// pack-character (spec 07, 9.1; WP 2.4): turn a character's PNG sequences into the folder the
+// renderer plays. Input is a source folder:
+//
+//   <src>/actions.yaml                         the action map in Blender frames (template in
+//                                              scripts/blender/actions.yaml)
+//   <src>/render/beauty/<action>/<frame>.png   straight-alpha RGBA, one folder per action
+//   <src>/render/mask/<action>/<frame>.png     the tint zone (white with alpha, or opaque
+//                                              greyscale), only when actions.yaml has a tint
+//   <src>/LICENSE                              copied into the package
+//
+// Output is the character folder: info.json, high/mid/low.webm (VP9 with alpha), the matching
+// *.<mask>.webm when there is a tint, thumbnail.png, LICENSE and pack-report.json.
+//
+// Before anything is encoded a validation pass reads every frame: each action must start and
+// end on the home pose (the first frame of the default action) with the feet on the ground
+// line, loops must wrap without a jump, and the feet must not jump between frames. Errors stop
+// the pack (unless --force); warnings are reported. The report gives file sizes.
+//
+//   node scripts/pack-character.ts <src> [--out <folder>] [--sizes high,mid,low] [--crf 24]
+//                                  [--keyframes 30] [--check] [--force]
+import { spawnSync } from 'node:child_process'
+import {
+  copyFileSync,
+  existsSync,
+  linkSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
+import { basename, join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import pixelmatch from 'pixelmatch'
+import { PNG } from 'pngjs'
+import { parse as parseYaml } from 'yaml'
+import { z } from 'zod'
+import { findFfmpeg } from '@oratostudio/render-host'
+import { parseCharacterInfo, type CharacterInfoT } from '@oratostudio/scene-schema'
+
+// Plain class fields: Node runs this file by stripping types, which has no parameter properties.
+export class PackError extends Error {
+  readonly report: PackReport | undefined
+  constructor(message: string, report?: PackReport) {
+    super(message)
+    this.name = 'PackError'
+    this.report = report
+  }
+}
+
+// ---- actions.yaml
+
+const FrameRange = z
+  .tuple([z.number().int().min(0), z.number().int().min(0)])
+  .refine(([a, b]) => b >= a, { message: 'the last frame must not come before the first' })
+
+const ActionEntry = z
+  .object({
+    frames: FrameRange,
+    loop: FrameRange.optional(),
+    default: z.boolean().optional(),
+    crop: z
+      .object({
+        x: z.number().min(0),
+        y: z.number().min(0),
+        width: z.number().positive(),
+        height: z.number().positive(),
+      })
+      .optional(),
+  })
+  .strict()
+  .superRefine((a, ctx) => {
+    if (a.loop && (a.loop[0] < a.frames[0] || a.loop[1] > a.frames[1])) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['loop'],
+        message: `loop ${a.loop[0]}..${a.loop[1]} must lie inside frames ${a.frames[0]}..${a.frames[1]}`,
+      })
+    }
+  })
+
+export const ActionsFile = z
+  .object({
+    name: z.string().regex(/^[a-z][a-z0-9-]*$/, 'lower case letters, digits and dashes'),
+    fps: z.number().int().positive(),
+    size: z.union([
+      z.number().int().positive(),
+      z.object({ width: z.number().int().positive(), height: z.number().int().positive() }),
+    ]),
+    facing: z.enum(['left', 'right']).optional(),
+    groundY: z.number().min(0).optional(),
+    seatY: z.number().min(0).optional(),
+    tint: z.object({ mask: z.string().regex(/^[a-z0-9-]+$/), default: z.string() }).optional(),
+    encode: z
+      .object({
+        crf: z.number().int().min(0).max(63).optional(),
+        keyframes: z.number().int().positive().optional(),
+      })
+      .strict()
+      .optional(),
+    actions: z
+      .record(ActionEntry)
+      .refine((a) => Object.keys(a).length > 0, 'a character needs at least one action'),
+  })
+  .strict()
+
+export type ActionsFileT = z.infer<typeof ActionsFile>
+
+function issues(e: z.ZodError): string[] {
+  return e.issues.map((i) => {
+    const path = i.path.map((p) => (typeof p === 'number' ? `[${p}]` : p)).join('.')
+    return path ? `${path}: ${i.message}` : i.message
+  })
+}
+
+/** Read and check actions.yaml; messages name the field (`actions.wave.loop: ...`). */
+export function readActionsFile(file: string): ActionsFileT {
+  let raw: unknown
+  try {
+    raw = parseYaml(readFileSync(file, 'utf8'))
+  } catch (e) {
+    throw new PackError(`${basename(file)}: not valid YAML: ${(e as Error).message}`)
+  }
+  const r = ActionsFile.safeParse(raw)
+  if (!r.success) throw new PackError(`${basename(file)}:\n  ${issues(r.error).join('\n  ')}`)
+  return r.data
+}
+
+// ---- plan: Blender frames to video seconds
+
+export interface PlannedAction {
+  name: string
+  /** Blender frames, both ends included. */
+  frames: [number, number]
+  loop: [number, number]
+  count: number
+  /** First frame of this action in the packed video. */
+  offset: number
+  default: boolean
+}
+
+export interface PackPlan {
+  file: ActionsFileT
+  width: number
+  height: number
+  actions: PlannedAction[]
+  totalFrames: number
+  info: CharacterInfoT
+}
+
+const r6 = (n: number) => Math.round(n * 1e6) / 1e6
+
+/** Lay the actions end to end in file order and build the info.json they make. */
+export function planPack(file: ActionsFileT): PackPlan {
+  const width = typeof file.size === 'number' ? file.size : file.size.width
+  const height = typeof file.size === 'number' ? file.size : file.size.height
+  const names = Object.keys(file.actions)
+  const marked = names.filter((n) => file.actions[n]!.default)
+  if (marked.length > 1) {
+    throw new PackError(`actions: only one action can be the default; found ${marked.join(', ')}`)
+  }
+  const def = marked[0] ?? names[0]!
+  let offset = 0
+  const actions: PlannedAction[] = names.map((name) => {
+    const a = file.actions[name]!
+    const count = a.frames[1] - a.frames[0] + 1
+    const p: PlannedAction = {
+      name,
+      frames: a.frames,
+      loop: a.loop ?? a.frames,
+      count,
+      offset,
+      default: name === def,
+    }
+    offset += count
+    return p
+  })
+  const fps = file.fps
+  const sec = (f: number) => r6(f / fps)
+  const info: CharacterInfoT = {
+    name: file.name,
+    fps,
+    size: { width, height },
+    ...(file.facing ? { facing: file.facing } : {}),
+    ...(file.groundY !== undefined ? { groundY: file.groundY } : {}),
+    ...(file.seatY !== undefined ? { seatY: file.seatY } : {}),
+    ...(file.tint ? { tint: file.tint } : {}),
+    actions: Object.fromEntries(
+      actions.map((p) => {
+        const a = file.actions[p.name]!
+        const loopStart = p.offset + (p.loop[0] - p.frames[0])
+        const loopEnd = p.offset + (p.loop[1] - p.frames[0]) + 1
+        return [
+          p.name,
+          {
+            start: sec(p.offset),
+            end: sec(p.offset + p.count),
+            loop: { start: sec(loopStart), end: sec(loopEnd) },
+            ...(a.crop ? { crop: a.crop } : {}),
+            ...(p.default ? { default: true } : {}),
+          },
+        ]
+      }),
+    ),
+  }
+  const checked = parseCharacterInfo(info)
+  if (!checked.ok)
+    throw new PackError(`info.json would be invalid:\n  ${checked.errors.join('\n  ')}`)
+  return { file, width, height, actions, totalFrames: offset, info: checked.info }
+}
+
+// ---- frames on disk
+
+export type Layer = 'beauty' | 'mask'
+
+/** The PNGs of one action, in frame order; the folder must hold exactly frames[0]..frames[1]. */
+export function listFrames(renderDir: string, layer: Layer, a: PlannedAction): string[] {
+  const dir = join(renderDir, layer, a.name)
+  if (!existsSync(dir)) {
+    throw new PackError(`${layer}/${a.name}: no folder at ${dir}`)
+  }
+  const pngs = readdirSync(dir)
+    .filter((f) => /^\d+\.png$/i.test(f))
+    .map((f) => ({ f, n: parseInt(f, 10) }))
+    .sort((x, y) => x.n - y.n)
+  const want: number[] = []
+  for (let n = a.frames[0]; n <= a.frames[1]; n++) want.push(n)
+  const have = new Set(pngs.map((p) => p.n))
+  const missing = want.filter((n) => !have.has(n))
+  if (missing.length > 0) {
+    const shown = missing.slice(0, 5).join(', ') + (missing.length > 5 ? ', ...' : '')
+    throw new PackError(
+      `${layer}/${a.name}: ${missing.length} of ${a.count} frames missing (${shown}); actions.yaml says frames ${a.frames[0]}..${a.frames[1]}`,
+    )
+  }
+  return want.map((n) => join(dir, pngs.find((p) => p.n === n)!.f))
+}
+
+// ---- validation pass
+
+export interface ValidateOptions {
+  /**
+   * Share of the character (the home pose's opaque pixels) that may differ from the home pose
+   * at an action's ends. Default 0.25%: a mouth left open on a full-body character is more.
+   */
+  homeTolerance?: number
+  /** Feet off the ground line at an action's ends, px. Default max(2, 0.4% of the height). */
+  groundTolerance?: number
+  /** A move of the feet between two frames counted as a jump, px. Default 2% of the height. */
+  jumpTolerance?: number
+}
+
+export interface Problem {
+  action: string
+  /** Blender frame(s) the problem is at. */
+  frames: number[]
+  message: string
+}
+
+export interface ValidationResult {
+  errors: Problem[]
+  warnings: Problem[]
+  /** Lowest opaque row of the home pose, px from the top. */
+  homeGround: number | null
+  /** Opaque pixels of the home pose; differences are shares of this area. */
+  homeArea: number
+  /** Per action: difference from the home pose at the first and last frame, and at the loop wrap. */
+  actions: { name: string; startDiff: number; endDiff: number; loopSeam: number }[]
+}
+
+const COMPARE_MAX = 540
+
+interface Frame {
+  png: PNG
+  small: Uint8Array
+  sw: number
+  sh: number
+  area: number
+  ground: number | null
+}
+
+/**
+ * Box-filter an RGBA frame down to at most COMPARE_MAX on its long side, composited on grey so
+ * transparent and black differ. Also counts the opaque pixels at that size.
+ */
+function downsample(png: PNG): { data: Uint8Array; w: number; h: number; area: number } {
+  const k = Math.max(1, Math.ceil(Math.max(png.width, png.height) / COMPARE_MAX))
+  const w = Math.floor(png.width / k)
+  const h = Math.floor(png.height / k)
+  const out = new Uint8Array(w * h * 4)
+  const src = png.data
+  let area = 0
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      let r = 0
+      let g = 0
+      let b = 0
+      let a = 0
+      for (let dy = 0; dy < k; dy++) {
+        let i = ((y * k + dy) * png.width + x * k) * 4
+        for (let dx = 0; dx < k; dx++, i += 4) {
+          const al = src[i + 3]!
+          r += src[i]! * al
+          g += src[i + 1]! * al
+          b += src[i + 2]! * al
+          a += al
+        }
+      }
+      const o = (y * w + x) * 4
+      const n = k * k
+      // Composite on mid grey so a transparent pixel and a black one differ.
+      out[o] = Math.round((r / 255 + (128 * (n * 255 - a)) / 255) / n)
+      out[o + 1] = Math.round((g / 255 + (128 * (n * 255 - a)) / 255) / n)
+      out[o + 2] = Math.round((b / 255 + (128 * (n * 255 - a)) / 255) / n)
+      out[o + 3] = 255
+      if (a >= 128 * n) area++
+    }
+  }
+  return { data: out, w, h, area }
+}
+
+/** The lowest row with an opaque pixel (alpha >= 128): where the feet are. */
+function lowestOpaqueRow(png: PNG): number | null {
+  const { width, height, data } = png
+  for (let y = height - 1; y >= 0; y--) {
+    let i = y * width * 4 + 3
+    for (let x = 0; x < width; x++, i += 4) if (data[i]! >= 128) return y
+  }
+  return null
+}
+
+function load(file: string, width: number, height: number): Frame {
+  let png: PNG
+  try {
+    png = PNG.sync.read(readFileSync(file))
+  } catch (e) {
+    throw new PackError(`${file}: not a readable PNG (${(e as Error).message})`)
+  }
+  if (png.width !== width || png.height !== height) {
+    throw new PackError(
+      `${file}: ${png.width}x${png.height}, but actions.yaml says ${width}x${height}`,
+    )
+  }
+  const s = downsample(png)
+  return { png, small: s.data, sw: s.w, sh: s.h, area: s.area, ground: lowestOpaqueRow(png) }
+}
+
+/** Pixels that differ between two frames, as a share of `area` (the character's size). */
+function diffRatio(a: Frame, b: Frame, area: number): number {
+  const n = pixelmatch(a.small, b.small, undefined, a.sw, a.sh, { threshold: 0.1 })
+  return n / Math.max(1, area)
+}
+
+const pct = (r: number) => `${(r * 100).toFixed(2)}%`
+
+/**
+ * Read every beauty frame once and check the rules of spec 9.1: every action starts and ends
+ * on the home pose with the feet on the ground line; a loop's last frame flows into its first;
+ * the feet do not jump between frames.
+ */
+export function validateFrames(
+  plan: PackPlan,
+  frames: Map<string, string[]>,
+  opts: ValidateOptions = {},
+): ValidationResult {
+  const { width, height } = plan
+  const homeTol = opts.homeTolerance ?? 0.0025
+  const groundTol = opts.groundTolerance ?? Math.max(2, Math.round(height * 0.004))
+  const jumpTol = opts.jumpTolerance ?? Math.round(height * 0.02)
+  const errors: Problem[] = []
+  const warnings: Problem[] = []
+  const def = plan.actions.find((a) => a.default)!
+  const home = load(frames.get(def.name)![0]!, width, height)
+  const area = home.area
+  const ground = plan.file.groundY ?? home.ground
+  const groundLabel = plan.file.groundY !== undefined ? 'the ground line' : "the home pose's feet"
+  const perAction: ValidationResult['actions'] = []
+
+  if (home.ground === null) {
+    errors.push({ action: def.name, frames: [def.frames[0]], message: 'the home pose is empty' })
+  }
+
+  for (const a of plan.actions) {
+    const files = frames.get(a.name)!
+    let prev: Frame | null = null
+    let first: Frame | null = null
+    let loopFirst: Frame | null = null
+    const loopSteps: number[] = []
+    let loopSeam = 0
+    let startDiff = 0
+    let endDiff = 0
+    for (let i = 0; i < files.length; i++) {
+      const frameNo = a.frames[0] + i
+      const f = i === 0 && a.default ? home : load(files[i]!, width, height)
+      if (i === 0) first = f
+      const inLoop = frameNo >= a.loop[0] && frameNo <= a.loop[1]
+      if (frameNo === a.loop[0]) loopFirst = f
+      if (prev && inLoop && frameNo > a.loop[0]) loopSteps.push(diffRatio(prev, f, area))
+      if (frameNo === a.loop[1] && loopFirst && a.loop[1] > a.loop[0]) {
+        loopSeam = diffRatio(f, loopFirst, area)
+      }
+      if (prev && prev.ground !== null && f.ground !== null) {
+        const jump = Math.abs(f.ground - prev.ground)
+        if (jump > jumpTol) {
+          warnings.push({
+            action: a.name,
+            frames: [frameNo - 1, frameNo],
+            message: `the feet jump ${jump} px between frames ${frameNo - 1} and ${frameNo}`,
+          })
+        }
+      }
+      if (i === files.length - 1) {
+        startDiff = diffRatio(first!, home, area)
+        endDiff = diffRatio(f, home, area)
+        for (const [which, fr, no, d] of [
+          ['starts', first!, a.frames[0], startDiff],
+          ['ends', f, a.frames[1], endDiff],
+        ] as const) {
+          if (d > homeTol) {
+            errors.push({
+              action: a.name,
+              frames: [no],
+              message: `${a.name} ${which} ${pct(d)} of the character away from the home pose (frame ${no}; allowed ${pct(homeTol)}): a cut on a loop boundary would show a seam`,
+            })
+          }
+          if (ground !== null && fr.ground !== null && Math.abs(fr.ground - ground) > groundTol) {
+            errors.push({
+              action: a.name,
+              frames: [no],
+              message: `${a.name} ${which} with the feet at row ${fr.ground}, ${Math.abs(fr.ground - ground)} px from ${groundLabel} (${ground})`,
+            })
+          }
+        }
+      }
+      prev = f
+    }
+    if (loopSteps.length > 0) {
+      const sorted = [...loopSteps].sort((x, y) => x - y)
+      const median = sorted[Math.floor(sorted.length / 2)]!
+      const allowed = Math.max(4 * median, homeTol)
+      if (loopSeam > allowed) {
+        warnings.push({
+          action: a.name,
+          frames: [a.loop[1], a.loop[0]],
+          message: `${a.name}'s loop wraps with a ${pct(loopSeam)} change (frame ${a.loop[1]} back to ${a.loop[0]}), where ${pct(allowed)} is allowed (four times its usual frame-to-frame change, at least ${pct(homeTol)}): the loop will visibly jump`,
+        })
+      }
+    }
+    perAction.push({ name: a.name, startDiff, endDiff, loopSeam })
+  }
+  return { errors, warnings, homeGround: home.ground, homeArea: area, actions: perAction }
+}
+
+// ---- encode
+
+export type SizeName = 'high' | 'mid' | 'low'
+const SIZE_DIVISOR: Record<SizeName, number> = { high: 1, mid: 2, low: 4 }
+
+export interface PackOptions extends ValidateOptions {
+  out?: string
+  sizes?: SizeName[]
+  crf?: number
+  keyframes?: number
+  /** Validate only; encode nothing. */
+  check?: boolean
+  /** Encode even when the validation pass found errors. */
+  force?: boolean
+  renderDir?: string
+  ffmpeg?: string
+}
+
+export interface PackedFile {
+  file: string
+  bytes: number
+  /** Megabytes per minute of character video. */
+  mbPerMinute: number
+  encodeSeconds: number
+}
+
+export interface PackReport {
+  name: string
+  out: string | null
+  frames: number
+  seconds: number
+  crf: number
+  keyframes: number
+  files: PackedFile[]
+  totalBytes: number
+  errors: Problem[]
+  warnings: Problem[]
+  validation: ValidationResult['actions']
+  info: CharacterInfoT
+}
+
+function run(cmd: string, args: string[]): void {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 26 })
+  if (r.error) throw r.error
+  if (r.status !== 0) {
+    const tail = (r.stderr ?? '').trim().split(/\r?\n/).slice(-20).join('\n')
+    throw new PackError(`${basename(cmd)} exited ${r.status}:\n${tail}`)
+  }
+}
+
+/** Number the action frames 000000.png onward in one folder, by hard link where possible. */
+function sequence(dir: string, files: string[]): void {
+  rmSync(dir, { recursive: true, force: true })
+  mkdirSync(dir, { recursive: true })
+  files.forEach((f, i) => {
+    const to = join(dir, `${String(i).padStart(6, '0')}.png`)
+    try {
+      linkSync(f, to)
+    } catch {
+      copyFileSync(f, to)
+    }
+  })
+}
+
+/** True when every pixel of the PNG is opaque: a greyscale mask whose brightness is its alpha. */
+function isOpaque(file: string): boolean {
+  const png = PNG.sync.read(readFileSync(file))
+  for (let i = 3; i < png.data.length; i += 4) if (png.data[i]! < 255) return false
+  return true
+}
+
+function even(n: number): number {
+  return Math.max(2, Math.round(n / 2) * 2)
+}
+
+function encode(
+  ffmpeg: string,
+  seqDir: string,
+  outFile: string,
+  o: {
+    fps: number
+    width: number
+    height: number
+    seconds: number
+    crf: number
+    keyframes: number
+    lumaAlpha: boolean
+  },
+): number {
+  const t0 = performance.now()
+  const scale = `scale=${o.width}:${o.height}:flags=lanczos`
+  // A greyscale mask becomes white with its brightness as alpha, like a rendered one.
+  const vf = o.lumaAlpha
+    ? `[0:v]format=gray,${scale}[a];color=c=white:s=${o.width}x${o.height}:r=${o.fps}:d=${o.seconds}[w];[w][a]alphamerge,format=yuva420p[v]`
+    : `[0:v]${scale},format=yuva420p[v]`
+  const part = `${outFile}.part`
+  run(ffmpeg, [
+    '-y',
+    '-loglevel',
+    'error',
+    '-framerate',
+    String(o.fps),
+    '-i',
+    join(seqDir, '%06d.png'),
+    '-filter_complex',
+    vf,
+    '-map',
+    '[v]',
+    '-shortest',
+    '-c:v',
+    'libvpx-vp9',
+    '-pix_fmt',
+    'yuva420p',
+    '-b:v',
+    '0',
+    '-crf',
+    String(o.crf),
+    '-auto-alt-ref',
+    '0',
+    '-g',
+    String(o.keyframes),
+    '-row-mt',
+    '1',
+    '-f',
+    'webm',
+    part,
+  ])
+  renameSync(part, outFile)
+  return (performance.now() - t0) / 1000
+}
+
+/** Validate a source folder and, unless told otherwise, encode the character folder. */
+export function packCharacter(src: string, opts: PackOptions = {}): PackReport {
+  const file = readActionsFile(join(src, 'actions.yaml'))
+  const plan = planPack(file)
+  const renderDir = opts.renderDir ?? join(src, 'render')
+  const beauty = new Map(plan.actions.map((a) => [a.name, listFrames(renderDir, 'beauty', a)]))
+  const mask = file.tint
+    ? new Map(plan.actions.map((a) => [a.name, listFrames(renderDir, 'mask', a)]))
+    : null
+  const v = validateFrames(plan, beauty, opts)
+  const crf = opts.crf ?? file.encode?.crf ?? 24
+  const keyframes = opts.keyframes ?? file.encode?.keyframes ?? file.fps
+  const out = opts.out ?? join(src, 'packed', file.name)
+  const warnings = [...v.warnings]
+  if (!existsSync(join(src, 'LICENSE'))) {
+    warnings.push({
+      action: '',
+      frames: [],
+      message: 'no LICENSE in the source folder; the package needs one stating ownership (9.1)',
+    })
+  }
+  const report: PackReport = {
+    name: file.name,
+    out: null,
+    frames: plan.totalFrames,
+    seconds: r6(plan.totalFrames / file.fps),
+    crf,
+    keyframes,
+    files: [],
+    totalBytes: 0,
+    errors: v.errors,
+    warnings,
+    validation: v.actions,
+    info: plan.info,
+  }
+  if (opts.check) return report
+  if (v.errors.length > 0 && !opts.force) {
+    throw new PackError(
+      `validation found ${v.errors.length} error(s); nothing was encoded (--force encodes anyway):\n  ${v.errors.map((e) => e.message).join('\n  ')}`,
+      report,
+    )
+  }
+
+  const ffmpeg = opts.ffmpeg ?? findFfmpeg().path
+  mkdirSync(out, { recursive: true })
+  const work = join(out, '.seq')
+  const order = plan.actions.map((a) => a.name)
+  const sizes = opts.sizes ?? ['high', 'mid', 'low']
+  const minutes = plan.totalFrames / file.fps / 60
+  try {
+    const layers: [Layer, Map<string, string[]>, string][] = [['beauty', beauty, '']]
+    if (mask && file.tint) layers.push(['mask', mask, `.${file.tint.mask}`])
+    for (const [layer, map, suffix] of layers) {
+      const seqDir = join(work, layer)
+      sequence(
+        seqDir,
+        order.flatMap((n) => map.get(n)!),
+      )
+      const lumaAlpha = layer === 'mask' && isOpaque(map.get(order[0]!)![0]!)
+      for (const size of sizes) {
+        const d = SIZE_DIVISOR[size]
+        const name = `${size}${suffix}.webm`
+        const seconds = encode(ffmpeg, seqDir, join(out, name), {
+          fps: file.fps,
+          width: even(plan.width / d),
+          height: even(plan.height / d),
+          seconds: plan.totalFrames / file.fps,
+          crf,
+          keyframes,
+          lumaAlpha,
+        })
+        const bytes = statSync(join(out, name)).size
+        report.files.push({
+          file: name,
+          bytes,
+          mbPerMinute: Math.round((bytes / 1e6 / minutes) * 10) / 10,
+          encodeSeconds: Math.round(seconds * 10) / 10,
+        })
+      }
+    }
+  } finally {
+    rmSync(work, { recursive: true, force: true })
+  }
+
+  // The home pose, 512 px wide, as the catalogue thumbnail.
+  const def = plan.actions.find((a) => a.default)!
+  run(ffmpeg, [
+    '-y',
+    '-loglevel',
+    'error',
+    '-i',
+    beauty.get(def.name)![0]!,
+    '-vf',
+    'scale=512:-2:flags=lanczos',
+    join(out, 'thumbnail.png'),
+  ])
+  if (existsSync(join(src, 'LICENSE'))) copyFileSync(join(src, 'LICENSE'), join(out, 'LICENSE'))
+  writeFileSync(join(out, 'info.json'), JSON.stringify(plan.info, null, 2) + '\n')
+  report.out = resolve(out)
+  report.totalBytes = report.files.reduce((s, f) => s + f.bytes, 0)
+  writeFileSync(join(out, 'pack-report.json'), JSON.stringify(report, null, 2) + '\n')
+  return report
+}
+
+// ---- command line
+
+function printReport(r: PackReport): void {
+  const lines = [`${r.name}: ${r.frames} frames, ${r.seconds} s`]
+  for (const f of r.files) {
+    lines.push(
+      `  ${f.file.padEnd(18)} ${(f.bytes / 1e6).toFixed(2).padStart(8)} MB  ${String(f.mbPerMinute).padStart(6)} MB/min  ${f.encodeSeconds} s`,
+    )
+  }
+  for (const e of r.errors) lines.push(`  error: ${e.message}`)
+  for (const w of r.warnings) lines.push(`  warning: ${w.message}`)
+  if (r.out) lines.push(`  -> ${r.out}`)
+  process.stdout.write(lines.join('\n') + '\n')
+}
+
+export function main(argv: string[]): number {
+  const args = [...argv]
+  const flag = (name: string) => {
+    const i = args.indexOf(name)
+    if (i < 0) return undefined
+    const v = args[i + 1]
+    args.splice(i, 2)
+    return v
+  }
+  const bool = (name: string) => {
+    const i = args.indexOf(name)
+    if (i >= 0) args.splice(i, 1)
+    return i >= 0
+  }
+  const opts: PackOptions = {}
+  const out = flag('--out')
+  const sizes = flag('--sizes')
+  const crf = flag('--crf')
+  const keyframes = flag('--keyframes')
+  if (out) opts.out = out
+  if (sizes) opts.sizes = sizes.split(',') as SizeName[]
+  if (crf) opts.crf = Number(crf)
+  if (keyframes) opts.keyframes = Number(keyframes)
+  opts.check = bool('--check')
+  opts.force = bool('--force')
+  const src = args[0]
+  if (!src) {
+    process.stderr.write(
+      'usage: node scripts/pack-character.ts <src> [--out dir] [--sizes high,mid,low] [--crf 24] [--keyframes 30] [--check] [--force]\n',
+    )
+    return 2
+  }
+  try {
+    const r = packCharacter(src, opts)
+    printReport(r)
+    return r.errors.length > 0 ? 1 : 0
+  } catch (e) {
+    if (e instanceof PackError) {
+      if (e.report) printReport(e.report)
+      process.stderr.write(`${e.message}\n`)
+      return 1
+    }
+    throw e
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  process.exitCode = main(process.argv.slice(2))
+}

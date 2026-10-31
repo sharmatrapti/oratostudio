@@ -12,3 +12,4 @@ Thumbs.db
 *.tsbuildinfo
 fixtures/media/gen/
 videos/
+__pycache__/

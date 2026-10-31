@@ -147,3 +147,130 @@ export function ensureCharacterFixture(genDir) {
   if (!files.every((f) => existsSync(f))) makeCharacterFixture(genDir)
   return genDir
 }
+
+// ---- WP 2.4: the same character as PNG sequences, the input of scripts/pack-character.ts.
+//
+// makeCharacterSource(dir, opts) writes dir/actions.yaml and dir/render/{beauty,mask}/<action>/
+// <frame>.png in Blender's layout. Every action starts and ends on the home pose (green body,
+// white jacket, yellow nose, feet on the ground line); in between, wave raises a red arm and
+// talk shows a blue mouth. Options plant the faults the packer's validation pass must catch:
+//   seam  talk's last frame keeps the mouth open (does not return to the home pose)
+//   jump  one frame in wave's loop lifts the whole character by 8% of the height
+//   loop  wave's last loop frame drops the arm, so the loop wraps with a jump
+// `soft: true` shades the body with gradients, for measuring VP9 banding and size.
+import { writeFileSync as writeFile } from 'node:fs'
+import { PNG } from 'pngjs'
+
+export const SOURCE = {
+  base: 540,
+  groundY: 500,
+  actions: {
+    idle: { frames: [1, 30], loop: [1, 30], default: true },
+    wave: { frames: [101, 136], loop: [107, 130] },
+    talk: { frames: [201, 242], loop: [210, 233] },
+  },
+  arm: { x: 370, y: 120, w: 40, h: 120 },
+  mouth: { x: 300, y: 180, w: 50, h: 20 },
+  colors: { arm: [0xd9, 0x3a, 0x3a], mouth: [0x2f, 0x5f, 0xd9] },
+}
+
+function fill(png, box, k, rgba, shade) {
+  const x0 = Math.round(box.x * k)
+  const y0 = Math.round(box.y * k)
+  const x1 = Math.min(png.width, Math.round((box.x + box.w) * k))
+  const y1 = Math.min(png.height, Math.round((box.y + box.h) * k))
+  for (let y = Math.max(0, y0); y < y1; y++) {
+    for (let x = Math.max(0, x0); x < x1; x++) {
+      const i = (y * png.width + x) * 4
+      const s = shade ? shade((x - x0) / (x1 - x0), (y - y0) / (y1 - y0)) : 1
+      png.data[i] = Math.min(255, Math.round(rgba[0] * s))
+      png.data[i + 1] = Math.min(255, Math.round(rgba[1] * s))
+      png.data[i + 2] = Math.min(255, Math.round(rgba[2] * s))
+      png.data[i + 3] = rgba[3] ?? 255
+    }
+  }
+}
+
+/** Soft key light from the top left with a rim on the right: smooth gradients that band. */
+const softShade = (u, v) =>
+  0.62 + 0.38 * Math.cos(Math.hypot(u - 0.3, v - 0.25) * 1.9) + (u > 0.9 ? 0.15 : 0)
+
+function drawFrame(size, state, layer, soft) {
+  const png = new PNG({ width: size, height: size })
+  const k = size / SOURCE.base
+  const lift = state.lift ?? 0
+  const at = (b) => ({ ...b, y: b.y - lift })
+  const c = CHARACTER
+  if (layer === 'beauty') {
+    fill(png, at(c.body), k, [...c.colors.idle, 255], soft ? softShade : null)
+    fill(
+      png,
+      at(c.jacket),
+      k,
+      [...c.colors.jacket, 255],
+      soft ? (u, v) => 0.85 + 0.15 * (1 - v) : null,
+    )
+    fill(png, at(c.nose), k, [...c.colors.nose, 255])
+    if (state.arm)
+      fill(png, at(SOURCE.arm), k, [...SOURCE.colors.arm, 255], soft ? softShade : null)
+    if (state.mouth) fill(png, at(SOURCE.mouth), k, [...SOURCE.colors.mouth, 255])
+  } else {
+    // The tint zone: white with alpha, as export_character.py renders it.
+    fill(png, at(c.jacket), k, [255, 255, 255, 255])
+  }
+  return PNG.sync.write(png, { deflateLevel: soft ? 6 : 1 })
+}
+
+/** What the character does at a Blender frame of an action. */
+function stateAt(name, n, plant) {
+  const a = SOURCE.actions[name]
+  const inside = n > a.frames[0] + 1 && n < a.frames[1] - 1
+  const state = {
+    arm: name === 'wave' && inside,
+    mouth: name === 'talk' && inside,
+    lift: 0,
+  }
+  if (plant === 'seam' && name === 'talk' && n === a.frames[1]) state.mouth = true
+  if (plant === 'jump' && name === 'wave' && n === 118) state.lift = 0.08 * SOURCE.base
+  if (plant === 'loop' && name === 'wave' && n === a.loop[1]) state.arm = false
+  return state
+}
+
+export function sourceActionsYaml(size, name = 'synth') {
+  const k = size / SOURCE.base
+  const lines = [
+    `# Synthetic test character (scripts/fixture-character.mjs), ${size} px.`,
+    `name: ${name}`,
+    'fps: 30',
+    `size: ${size}`,
+    'facing: right',
+    `groundY: ${Math.round(SOURCE.groundY * k) - 1}`,
+    'tint: {mask: mask, default: "#3B6EA8"}',
+    'encode: {crf: 24, keyframes: 30}',
+    'actions:',
+  ]
+  for (const [n, a] of Object.entries(SOURCE.actions)) {
+    lines.push(
+      `  ${n}: {frames: [${a.frames.join(', ')}], loop: [${a.loop.join(', ')}]${a.default ? ', default: true' : ''}}`,
+    )
+  }
+  return lines.join('\n') + '\n'
+}
+
+/** Write the PNG source of the synthetic character. Returns the folder. */
+export function makeCharacterSource(dir, { size = SOURCE.base, plant = null, soft = false } = {}) {
+  mkdirSync(dir, { recursive: true })
+  writeFile(join(dir, 'actions.yaml'), sourceActionsYaml(size))
+  writeFile(join(dir, 'LICENSE'), 'Synthetic test character, generated. CC0.\n')
+  for (const [name, a] of Object.entries(SOURCE.actions)) {
+    for (const layer of ['beauty', 'mask']) {
+      const out = join(dir, 'render', layer, name)
+      mkdirSync(out, { recursive: true })
+      for (let n = a.frames[0]; n <= a.frames[1]; n++) {
+        const file = join(out, `${String(n).padStart(4, '0')}.png`)
+        writeFile(file, drawFrame(size, stateAt(name, n, plant), layer, soft))
+      }
+    }
+  }
+  return dir
+}

@@ -44,3 +44,16 @@ export const CHARACTER: {
 }
 export function makeCharacterFixture(genDir: string): void
 export function ensureCharacterFixture(genDir: string): string
+export const SOURCE: {
+  base: number
+  groundY: number
+  actions: Record<string, { frames: [number, number]; loop: [number, number]; default?: boolean }>
+  arm: FixtureBox
+  mouth: FixtureBox
+  colors: { arm: [number, number, number]; mouth: [number, number, number] }
+}
+export function sourceActionsYaml(size: number, name?: string): string
+export function makeCharacterSource(
+  dir: string,
+  opts?: { size?: number; plant?: 'seam' | 'jump' | 'loop' | null; soft?: boolean },
+): string

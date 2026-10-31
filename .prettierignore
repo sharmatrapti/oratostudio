@@ -8,3 +8,5 @@ fixtures/out/
 renders/
 packages/assets/fonts/
 packages/scene-schema/src/layout/inter-metrics.json
+# The artist-facing template keeps one aligned line per action (export_character.py reads it).
+scripts/blender/actions.yaml
