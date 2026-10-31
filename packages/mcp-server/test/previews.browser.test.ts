@@ -119,7 +119,7 @@ describe('previews (WP 1.7)', () => {
       return window.renderer.captureBase64()
     })
     const ref = png(stage)
-    const diff = pixelmatch(shot.data, ref.data, null, 1920, 1080, { threshold: 0 })
+    const diff = pixelmatch(shot.data, ref.data, undefined, 1920, 1080, { threshold: 0 })
     expect(diff).toBe(0)
   })
 })

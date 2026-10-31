@@ -22,6 +22,7 @@ import {
   Preset,
   TransitionPresets,
 } from '@oratostudio/scene-schema'
+import { catalogueSummary, listCharacters } from './characters.js'
 import { requireProject, type Context } from './context.js'
 import { describeError } from './errors.js'
 
@@ -110,6 +111,9 @@ Scene-level audio and elements are timed from their scene's start; project audio
 
 ## Layout ops (element_edit)
 size, moveTo a slot, nudge {x, y} in percent, alignTo {target, edge: ${ALIGN_SIDES.join(', ')}}, stack {under, gap: ${Object.keys(GAP_WORDS).join(', ')}}, zOrder front, back, above:id, below:id.
+
+## Characters
+character_add {asset, slot, actions, tint?, mirror?}: asset is a name from \`assets://characters\` (added to the project on first use) or a project character imported with media_import from a folder holding info.json and an alpha WebM; slot character-left or character-right; actions in order, a name alone for one pass or {name, duration} in seconds (snapped to whole loops, so cuts land on loop boundaries; the last action fills the element). tint (${COLOR_TOKENS.join(', ')} or hex, default brand) recolours the character's tint zone when it has one. A character made for one side is mirrored automatically in the other slot; mirror: true flips that. Change a placed character with element_edit patch {actions, tint, mirror} or moveTo.
 
 ## Conventions
 - ids are short and stable: t1, logo, vo; the server assigns them when omitted
@@ -200,5 +204,15 @@ export function registerResources(server: McpServer, ctx: Context): void {
       mimeType: 'application/json',
     },
     async (uri) => json(uri.href, transitionPresets()),
+  )
+  server.registerResource(
+    'assets-characters',
+    'assets://characters',
+    {
+      title: 'Characters',
+      description: 'The character catalogue: names, actions with lengths, tint, files',
+      mimeType: 'application/json',
+    },
+    async (uri) => json(uri.href, catalogueSummary(listCharacters(ctx.charactersDir))),
   )
 }

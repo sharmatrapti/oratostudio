@@ -1,7 +1,9 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { Context } from './context.js'
 import { RenderHost, type Host } from './host.js'
+import { charactersDir } from './characters.js'
 import { registerResources } from './resources.js'
+import { registerCharacterAdd } from './tools/character_add.js'
 import { registerElementAdd } from './tools/element_add.js'
 import { registerElementTools } from './tools/elements.js'
 import { registerHistory } from './tools/history.js'
@@ -22,14 +24,24 @@ export interface OratostudioServer {
   close(): Promise<void>
 }
 
-/** The MCP server with every M1 tool and resource (WP 1.6). Transport is the caller's choice. */
-export function createServer(opts: { host?: Host } = {}): OratostudioServer {
-  const ctx: Context = { project: null, host: opts.host ?? new RenderHost() }
+/**
+ * The MCP server with every M1 tool and resource (WP 1.6) and the M2 character tools
+ * (WP 2.3). Transport is the caller's choice; `charactersDir` overrides the catalogue folder.
+ */
+export function createServer(
+  opts: { host?: Host; charactersDir?: string } = {},
+): OratostudioServer {
+  const ctx: Context = {
+    project: null,
+    host: opts.host ?? new RenderHost(),
+    charactersDir: opts.charactersDir ?? charactersDir(),
+  }
   const server = new McpServer({ name: serverName, version: serverVersion })
   registerProjectOpen(server, ctx)
   registerProjectSettings(server, ctx)
   registerSceneTools(server, ctx)
   registerElementAdd(server, ctx)
+  registerCharacterAdd(server, ctx)
   registerElementTools(server, ctx)
   registerMediaImport(server, ctx)
   registerPreviewTools(server, ctx)

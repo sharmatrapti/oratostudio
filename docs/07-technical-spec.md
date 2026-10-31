@@ -194,6 +194,7 @@ Every enum has a `nearest(word)` helper (Levenshtein on the enum plus a synonym 
   scene.json                 current scene
   project.json               { name, createdAt, schemaVersion, lastRender }
   media/                     imported files, named <id>.<ext>; probe results cached in media/index.json
+    <id>/                    an imported character: info.json, its WebMs and mask, thumbnail, licence (WP 2.3)
   renders/
     draft-0001.mp4           drafts and finals numbered
     final-0001.mp4
@@ -369,6 +370,12 @@ Settled in WP 1.6 (2026-10-30), the other ten tools:
 - Descriptions (6.3) come from `packages/mcp-server/tools/<tool>.md` (shipped with the package): the heading is dropped, `{{slots}}`-style placeholders are filled from the schema, and examples are `- User says: ... -> tool {strict JSON}` lines that the contract tests parse and run against an example project (the ten-edit start scene plus an outro scene).
 - Word arguments are plain strings in the SDK schemas and validated by the tool, so a wrong word gets the 6.4 message with the nearest value instead of the SDK's enum error. The nearest-value search now breaks score ties on edit distance (`crosfade` suggests `crossfade`, not `fade`).
 
+Settled in WP 2.3 (2026-10-31), characters:
+
+- `character_add`: `scene?`, `asset`, `slot` (default `character-left`, synonyms accepted), `actions` as names or `{name, duration}` (a name alone is one pass), `mirror?`, `lipsync?`, `tint?`, `timeline?`, `id?`. `asset` is a project `character2d` asset, or a name from `assets://characters`: the catalogue asset (`src: assets://characters/<name>/<video>`, `meta` from its `info.json`) is added to the project on first use and reused after. The element goes through `element_add`'s core, so an unknown action is answered under `actions[i].name` with the nearest action, an unknown character under `asset` with the nearest project or catalogue character, and a non-character asset by its kind. Element summaries of characters (this tool and `element_edit`) carry `character: {asset, actions, mirror, tint}`, where `actions` are the placed actions of the sprite timeline (`from`, `to`, `loops`, `truncated`).
+- `media_import` of a character folder: `path` to a folder holding `info.json` (or to that file) copies `info.json`, every WebM, `thumbnail.png` and the licence to `media/<id>/` (`id` defaults to the character's name), probes the best video (`high.webm`, then `mid`, `low`, else the first non-mask WebM) and adds a `character2d` asset whose `meta` is the `info.json` fields with the probe's size, duration and alpha. A declared tint mask that is not in the folder is an error naming the file. This is how a CreateStudio alpha export reaches a project (D8, Stage 2 gate).
+- Character edits are `element_edit` with `patch` (`actions`, `tint`, `mirror`, `lipsync`, validated like any patch) or `moveTo`; moving to the other character slot mirrors automatically (9.1). No `character_act` tool: the roadmap's "or the equivalent `element_edit` form" is this.
+
 ### 6.2 Resources
 
 | URI | Content | Stage |
@@ -381,6 +388,8 @@ Settled in WP 1.6 (2026-10-30), the other ten tools:
 | `assets://characters`, `templates://scenes`, `styles://list` | catalogs | M2, S5 |
 
 *Settled in WP 1.6:* `scene://current` is the open project's `scene.json`, `scene://resolved` the page-measured resolve, `style://guide` a markdown page generated from the vocabulary, the type scale, the slot names and the presets, `slots://<aspect>` the slot table JSON, and `presets://animations` and `presets://transitions` the catalogues read from `packages/assets/presets`. Without an open project the scene resources answer `{error}`.
+
+*Settled in WP 2.3:* `assets://characters` lists every folder under `packages/assets/characters/` (the server's `charactersDir`, overridable for tests): name, `src`, size, fps, facing, ground line, tint (default colour and mask file), each action's length and loop length with the default marked, and the files present. A folder whose `info.json` is invalid, has no video or lacks its declared mask is listed with `errors` rather than hidden. The style guide gained a Characters section.
 
 ### 6.3 Tool description contract
 

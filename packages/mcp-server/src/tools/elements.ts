@@ -71,7 +71,7 @@ function elementIds(scene: Scene): string[] {
 }
 
 /** Slot word, with the vocabulary's synonyms (bottom -> lower-third). */
-function slotWord(field: string, value: string): (typeof SLOT_NAMES)[number] {
+export function slotWord(field: string, value: string): (typeof SLOT_NAMES)[number] {
   const syn = SYNONYMS[value.trim().toLowerCase()]
   if (syn && (SLOT_WORDS as string[]).includes(syn)) return syn as (typeof SLOT_NAMES)[number]
   return word(field, value, SLOT_NAMES, 'slot')

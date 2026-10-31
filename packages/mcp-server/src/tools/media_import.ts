@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import {
   copyFileSync,
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
   statSync,
@@ -12,6 +13,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { findFfprobe } from '@oratostudio/render-host'
 import { nearest, validateScene, type AssetT } from '@oratostudio/scene-schema'
+import { characterMeta, readCharacterFolder } from '../characters.js'
 import { requireProject, type Context } from '../context.js'
 import { description } from '../descriptions.js'
 import { guarded, ok, ToolError } from '../errors.js'
@@ -21,13 +23,17 @@ import { allIds } from './element_add.js'
 
 // media_import (spec 6.1, 4): copy a file into media/<id>.<ext>, probe it with ffprobe, add
 // it to the scene's assets. Probe results are cached in media/index.json by file, size and
-// mtime, so re-imports and later tools do not probe again.
+// mtime, so re-imports and later tools do not probe again. A character folder (info.json plus
+// an alpha WebM, WP 2.3) is copied whole to media/<id>/ and becomes a character2d asset with
+// the info.json fields in its meta (spec 3.1, 9.1).
 
 export const mediaImportInput = {
   path: z
     .string()
     .optional()
-    .describe('A file path; relative paths try the project folder, then the working directory.'),
+    .describe(
+      'A file path, or a character folder (info.json plus alpha WebM); relative paths try the project folder, then the working directory.',
+    ),
   url: z.string().optional().describe('An http(s) URL to download.'),
   id: z.string().optional().describe('Asset id. Default: from the file name.'),
 }
@@ -139,10 +145,25 @@ export function probeCached(projectDir: string, file: string): ProbedMedia {
   return probe
 }
 
-/** Find the file, or explain where it was looked for and name the nearest file there. */
-function locate(path: string, projectDir: string): string {
+type Located = { file: string } | { folder: string }
+
+/**
+ * Find the file, or a character folder (a folder holding info.json, or that info.json itself),
+ * or explain where it was looked for and name the nearest file there.
+ */
+function locate(path: string, projectDir: string): Located {
   const candidates = isAbsolute(path) ? [path] : [resolve(projectDir, path), resolve(path)]
-  for (const c of candidates) if (existsSync(c) && statSync(c).isFile()) return c
+  for (const c of candidates) {
+    if (!existsSync(c)) continue
+    const st = statSync(c)
+    if (st.isFile()) return basename(c) === 'info.json' ? { folder: dirname(c) } : { file: c }
+    if (st.isDirectory()) {
+      if (existsSync(join(c, 'info.json'))) return { folder: c }
+      throw new ToolError(
+        `path: ${c} is a folder without info.json. Give a media file, or a character folder holding info.json and its alpha WebM.`,
+      )
+    }
+  }
   const where = candidates[0]!
   const folder = dirname(where)
   const files = existsSync(folder) ? readdirSync(folder) : []
@@ -191,6 +212,43 @@ async function download(
   return file
 }
 
+/** Files of a character folder worth carrying into the project. */
+const CHARACTER_FILES = /\.webm$|^info\.json$|^thumbnail\.png$|^LICENSE/i
+
+/**
+ * Import a character folder: copy it to media/<id>/, probe its best video, and build the
+ * character2d asset with the info.json fields in meta.
+ */
+export function importCharacterFolder(
+  projectDir: string,
+  folder: string,
+  taken: Set<string>,
+  wantedId?: string,
+): AssetT {
+  const entry = readCharacterFolder(folder, basename(folder))
+  if (!('info' in entry)) {
+    throw new ToolError(`path: ${basename(folder)}: ${entry.errors.join('; ')}.`)
+  }
+  const id = wantedId ?? idFrom(entry.info.name, taken)
+  const dest = join(projectDir, FILES.media, id)
+  if (resolve(folder) !== resolve(dest)) {
+    mkdirSync(dest, { recursive: true })
+    for (const f of entry.files) {
+      if (CHARACTER_FILES.test(f)) copyFileSync(join(folder, f), join(dest, f))
+    }
+  }
+  const probe = probeFile(join(dest, entry.video))
+  if (probe.kind !== 'video') {
+    throw new ToolError(`path: ${entry.video} in ${basename(folder)} is not a video.`)
+  }
+  return {
+    id,
+    kind: 'character2d',
+    src: `${FILES.media}/${id}/${entry.video}`,
+    meta: characterMeta(entry.info, probe.meta),
+  }
+}
+
 export function registerMediaImport(server: McpServer, ctx: Context): void {
   server.registerTool(
     'media_import',
@@ -210,29 +268,31 @@ export function registerMediaImport(server: McpServer, ctx: Context): void {
             `id: "${args.id}" is already used in this project. Choose another id or omit it.`,
           )
         }
-        const src = args.path
+        const found: Located = args.path
           ? locate(args.path, project.dir)
-          : await download(args.url!, project.dir, taken, args.id)
-        const id = args.id ?? idFrom(src, taken)
-        const ext = extname(src).toLowerCase()
-        const target = join(project.dir, FILES.media, `${id}${ext}`)
-        if (resolve(src) !== resolve(target)) copyFileSync(src, target)
-        const probe = probeCached(project.dir, target)
-        const asset: AssetT = {
-          id,
-          kind: probe.kind,
-          src: `${FILES.media}/${id}${ext}`,
-          meta: probe.meta,
+          : { file: await download(args.url!, project.dir, taken, args.id) }
+        let asset: AssetT
+        if ('folder' in found) {
+          asset = importCharacterFolder(project.dir, found.folder, taken, args.id)
+        } else {
+          const src = found.file
+          const id = args.id ?? idFrom(src, taken)
+          const ext = extname(src).toLowerCase()
+          const target = join(project.dir, FILES.media, `${id}${ext}`)
+          if (resolve(src) !== resolve(target)) copyFileSync(src, target)
+          const probe = probeCached(project.dir, target)
+          asset = { id, kind: probe.kind, src: `${FILES.media}/${id}${ext}`, meta: probe.meta }
         }
         const next = structuredClone(project.scene)
         next.assets.push(asset)
         const scene = validateScene(next)
+        const actions = asset.meta.actions ? Object.keys(asset.meta.actions) : null
         const { history } = await commit(ctx, project, scene, {
           tool: 'media_import',
           args,
-          summary: `imported ${probe.kind} "${id}"`,
+          summary: `imported ${asset.kind} "${asset.id}"${actions ? ` (${actions.length} actions)` : ''}`,
         })
-        return ok({ asset, history })
+        return ok({ asset, ...(actions ? { actions } : {}), history })
       }),
   )
 }

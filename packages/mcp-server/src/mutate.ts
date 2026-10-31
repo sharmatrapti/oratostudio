@@ -53,6 +53,17 @@ export function elementSummary(r: ResolvedScene, id: string) {
     ...(el.text
       ? { text: { fontSize: el.text.fontSize, lines: el.text.lines, overflow: el.text.overflow } }
       : {}),
+    // A character: where each action landed (WP 2.1 timeline), and how it is drawn (WP 2.2).
+    ...(el.sprite
+      ? {
+          character: {
+            asset: el.asset,
+            actions: el.sprite.actions,
+            mirror: el.mirror ?? false,
+            tint: el.tint ?? null,
+          },
+        }
+      : {}),
     issues: issuesFor(r, id),
   }
 }

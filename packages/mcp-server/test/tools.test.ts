@@ -54,10 +54,11 @@ afterAll(async () => {
 })
 
 describe('tool list', () => {
-  it('registers the 14 M1 tools with descriptions carrying examples', async () => {
+  it('registers the 14 M1 tools and character_add with descriptions carrying examples', async () => {
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name).sort()
     expect(names).toEqual([
+      'character_add',
       'element_add',
       'element_edit',
       'element_remove',

@@ -19,6 +19,17 @@ export type { Context } from './context.js'
 export * from './project.js'
 export * from './history.js'
 export { addElement, nextId } from './tools/element_add.js'
+export { addCharacter } from './tools/character_add.js'
+export {
+  bestVideo,
+  catalogueAsset,
+  catalogueSummary,
+  characterMeta,
+  charactersDir,
+  listCharacters,
+  readCharacterFolder,
+} from './characters.js'
+export type { CatalogueEntry, CharacterFolder } from './characters.js'
 export { probeSummary } from './tools/render_probe.js'
 
 export async function main(): Promise<void> {

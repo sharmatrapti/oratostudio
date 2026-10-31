@@ -8,7 +8,7 @@ import { join } from 'node:path'
 import { validateScene } from '@oratostudio/scene-schema'
 import { afterEach, describe, expect, it } from 'vitest'
 import { description, examples, MockHost, snapshotPath, toolsDir } from '../src/index.js'
-import { connect, makeFixtureProject, type Harness } from './harness.js'
+import { catalogueDir, connect, makeFixtureProject, type Harness } from './harness.js'
 
 const TOOLS = readdirSync(toolsDir)
   .filter((f) => f.endsWith('.md'))
@@ -32,7 +32,7 @@ afterEach(async () => {
 
 async function openFixture(): Promise<{ h: Harness; dir: string }> {
   const dir = makeFixtureProject()
-  const harness = await connect(new MockHost())
+  const harness = await connect(new MockHost(), { charactersDir: catalogueDir(dir) })
   const r = await harness.call('project_open', { path: dir })
   expect(r.ok, r.text).toBe(true)
   h = harness
@@ -108,6 +108,10 @@ const MALFORMED: Record<string, [Record<string, unknown>, RegExp]> = {
   element_add: [
     { element: { type: 'txt', text: 'x' } },
     /element\.type: "txt" is not an element type\. Did you mean "text"/,
+  ],
+  character_add: [
+    { asset: 'niki', actions: ['wave'] },
+    /asset: "niki" is not a character\. Did you mean "nikki"\? Characters: synth \(project\), nikki \(catalogue\)/,
   ],
   element_edit: [
     { id: 'titel', size: 'larger' },
@@ -274,6 +278,7 @@ describe('resources (spec 6.2)', () => {
     const { resources } = await harness.client.listResources()
     expect(resources.map((r) => r.uri).sort()).toEqual(
       [
+        'assets://characters',
         'presets://animations',
         'presets://transitions',
         'scene://current',
@@ -308,5 +313,126 @@ describe('resources (spec 6.2)', () => {
     expect(JSON.parse(await text('slots://9:16')).slots['title-center']).toBeDefined()
     expect(JSON.parse(await text('presets://animations'))).toHaveLength(23)
     expect(JSON.parse(await text('presets://transitions'))).toHaveLength(8)
+    expect(guide).toContain('character_add')
+  })
+
+  it('assets://characters lists the catalogue with actions, lengths, tint and files', async () => {
+    const { h: harness } = await openFixture()
+    const r = await harness.client.readResource({ uri: 'assets://characters' })
+    const list = JSON.parse((r.contents[0] as { text: string }).text) as Record<string, unknown>[]
+    expect(list).toHaveLength(1)
+    expect(list[0]).toMatchObject({
+      name: 'nikki',
+      src: 'assets://characters/nikki/high.webm',
+      facing: 'right',
+      groundY: 2074,
+      tint: { default: '#3B6EA8', mask: 'high.mask.webm' },
+      actions: {
+        idle: { seconds: 4, loop: 4, default: true },
+        talk: { seconds: 3.6, loop: 3 },
+      },
+    })
+    expect((list[0]!.files as string[]).sort()).toEqual([
+      'high.mask.webm',
+      'high.webm',
+      'info.json',
+    ])
+  })
+})
+
+describe('character_add and character edits (WP 2.3)', () => {
+  it('a catalogue name adds the asset once and places the character with its actions', async () => {
+    const { h: harness, dir } = await openFixture()
+    let r = await harness.call('character_add', { asset: 'nikki', actions: ['wave', 'talk'] })
+    expect(r.ok, r.text).toBe(true)
+    expect(r.json).toMatchObject({
+      id: 'c2',
+      scene: 's1',
+      slot: 'character-left',
+      asset: 'nikki',
+      assetAdded: true,
+      character: {
+        asset: 'nikki',
+        mirror: false,
+        tint: '#1F6FEB',
+        actions: [
+          { name: 'wave', from: 0, to: 2, loops: 1 },
+          { name: 'talk', from: 2, loops: expect.any(Number) },
+        ],
+      },
+    })
+    let scene = sceneOnDisk(dir)
+    const asset = scene.assets.find((a) => a.id === 'nikki')
+    expect(asset).toMatchObject({
+      kind: 'character2d',
+      src: 'assets://characters/nikki/high.webm',
+      meta: { fps: 30, groundY: 2074, tint: { mask: 'mask' } },
+    })
+    // The second Nikki reuses the asset; the right slot mirrors her (she faces right).
+    r = await harness.call('character_add', {
+      asset: 'nikki',
+      slot: 'character-right',
+      actions: ['point'],
+      scene: 's2',
+    })
+    expect(r.ok, r.text).toBe(true)
+    expect(r.json).toMatchObject({ id: 'c3', scene: 's2', assetAdded: false })
+    expect((r.json!.character as { mirror: boolean }).mirror).toBe(true)
+    scene = sceneOnDisk(dir)
+    expect(scene.assets.filter((a) => a.id === 'nikki')).toHaveLength(1)
+  })
+
+  it('a wrong action names the nearest one under actions[i].name; a wrong slot names a slot', async () => {
+    const { h: harness, dir } = await openFixture()
+    const before = readFileSync(join(dir, 'scene.json'), 'utf8')
+    let r = await harness.call('character_add', { asset: 'synth', actions: ['idle', 'wav'] })
+    expect(r.ok).toBe(false)
+    expect(r.text).toMatch(
+      /^actions\[1\]\.name: action of "synth" "wav" unknown; did you mean "wave"\?/,
+    )
+    r = await harness.call('character_add', {
+      asset: 'synth',
+      actions: ['idle'],
+      slot: 'charcter-left',
+    })
+    expect(r.text).toMatch(/^slot: "charcter-left" is not a slot\. Did you mean "character-left"/)
+    r = await harness.call('character_add', { asset: 'logo', actions: ['idle'] })
+    expect(r.text).toMatch(/^asset: "logo" is an image, not a character\./)
+    r = await harness.call('character_add', { asset: 'synth', actions: ['idle'], tint: 'blu' })
+    expect(r.text).toMatch(/^tint: colour "blu" unknown/)
+    expect(readFileSync(join(dir, 'scene.json'), 'utf8')).toBe(before)
+  })
+
+  it('element_edit patches actions, tint and mirror, and moving to the right slot mirrors', async () => {
+    const { h: harness, dir } = await openFixture()
+    let r = await harness.call('element_edit', {
+      id: 'c1',
+      patch: { actions: [{ name: 'wave' }, { name: 'talk', duration: 2 }], tint: 'coral' },
+    })
+    expect(r.ok, r.text).toBe(true)
+    expect(r.json).toMatchObject({
+      character: {
+        tint: '#FF7F50',
+        mirror: false,
+        actions: [
+          { name: 'wave', from: 0, to: 2 },
+          { name: 'talk', from: 2, to: 3, truncated: false },
+        ],
+      },
+    })
+    r = await harness.call('element_edit', { id: 'c1', moveTo: 'character-right' })
+    expect(r.ok, r.text).toBe(true)
+    expect(r.json).toMatchObject({ slot: 'character-right', character: { mirror: true } })
+    r = await harness.call('element_edit', { id: 'c1', patch: { mirror: true } })
+    expect(r.json).toMatchObject({ character: { mirror: false } })
+    r = await harness.call('element_edit', { id: 'c1', patch: { actions: [{ name: 'tlk' }] } })
+    expect(r.ok).toBe(false)
+    expect(r.text).toMatch(/^patch\.actions\[0\]\.name: .*did you mean "talk"/)
+    const c1 = sceneOnDisk(dir).scenes[1]!.elements.find((e) => e.id === 'c1')
+    expect(c1).toMatchObject({
+      mirror: true,
+      tint: 'coral',
+      placement: { slot: 'character-right' },
+    })
   })
 })

@@ -6,6 +6,8 @@ import { ToolError } from './errors.js'
 export interface Context {
   project: OpenProject | null
   host: Host
+  /** The character catalogue folder (`packages/assets/characters`; tests point it elsewhere). */
+  charactersDir: string
 }
 
 export function requireProject(ctx: Context): OpenProject {
