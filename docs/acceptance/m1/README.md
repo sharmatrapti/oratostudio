@@ -7,7 +7,11 @@ transcript is saved here as `transcript.md`.
 
 ## Set up
 
+Run everything from the repo root. `.mcp.json` there is what registers the server, so `claude`
+started in another folder does not see it.
+
 ```
+cd <repo root>
 pnpm install && pnpm build
 node scripts/acceptance-m1.mjs      # copies the start project to fixtures/out/acceptance-m1
 claude                              # in the repo root; approve the oratostudio MCP server
