@@ -3,7 +3,7 @@ import { parseScene, sceneJsonSchema, validateScene, SceneValidationError } from
 import { invalidFixtureNames, loadFixture } from './fixtures.js'
 
 describe('valid fixtures', () => {
-  for (const name of ['m0.json', 'ten-edits-start.json']) {
+  for (const name of ['m0.json', 'ten-edits-start.json', 'm1-acceptance-start.json']) {
     it(`${name} parses and gets defaults`, () => {
       const r = parseScene(loadFixture(name))
       expect(r.ok, JSON.stringify(r)).toBe(true)

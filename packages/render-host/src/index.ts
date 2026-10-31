@@ -48,7 +48,15 @@ export {
   SAMPLE_RATE,
 } from './audio/stems.js'
 export type { AudioSource, Stem } from './audio/stems.js'
-export { LOUDNORM, measureLoudness, mixArgs, mixStems } from './audio/mix.js'
+export {
+  LOUDNORM,
+  loudnormPass2,
+  measureLoudness,
+  mixArgs,
+  mixStems,
+  parseLoudnorm,
+} from './audio/mix.js'
+export type { LoudnormMeasure } from './audio/mix.js'
 export type { Loudness } from './audio/mix.js'
 export { muxArgs, muxAudio } from './audio/mux.js'
 export { hasAudioStream } from './mediaInfo.js'

@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { resolveScene, validateScene } from '@oratostudio/scene-schema'
 import { describe, expect, it } from 'vitest'
-import { mixArgs } from './mix.js'
+import { loudnormPass2, mixArgs, parseLoudnorm } from './mix.js'
 import { muxArgs } from './mux.js'
 import { audioSources, stemArgs, stemKey, type AudioSource } from './stems.js'
 
@@ -71,16 +71,32 @@ describe('mix arguments', () => {
     { file: 'b.flac', start: 1.25 },
   ]
   it('delays every stem to its start and sums without normalising levels', () => {
-    const args = mixArgs(stems, 4, false, 'mix.flac')
+    const args = mixArgs(stems, 4, 'mix.flac')
     const graph = args[args.indexOf('-filter_complex') + 1]!
     expect(graph).toBe(
       '[0:a]adelay=delays=0:all=1[d0];[1:a]adelay=delays=1250:all=1[d1];' +
         '[d0][d1]amix=inputs=2:duration=longest:normalize=0,apad=whole_dur=4,atrim=end=4,aresample=48000[mix]',
     )
   })
-  it('final renders add EBU R128 loudnorm', () => {
-    const args = mixArgs(stems, 4, true, 'mix.flac')
-    expect(args[args.indexOf('-filter_complex') + 1]).toContain('loudnorm=I=-23:TP=-2:LRA=7')
+  it('final renders normalise in a second, linear loudnorm pass with the measured values', () => {
+    const m = parseLoudnorm(
+      [
+        'noise',
+        '[Parsed_loudnorm_0 @ 0x1]',
+        '{',
+        '\t"input_i" : "-31.40",',
+        '\t"input_tp" : "-9.10",',
+        '\t"input_lra" : "9.30",',
+        '\t"input_thresh" : "-42.00",',
+        '\t"target_offset" : "0.25"',
+        '}',
+      ].join('\n'),
+    )
+    expect(loudnormPass2(m)).toBe(
+      'loudnorm=I=-23:TP=-2:LRA=11:measured_I=-31.40:measured_TP=-9.10:measured_LRA=9.30:' +
+        'measured_thresh=-42.00:offset=0.25:linear=true',
+    )
+    expect(loudnormPass2({ ...m, input_lra: '3.0' })).toContain('LRA=7:')
   })
 })
 

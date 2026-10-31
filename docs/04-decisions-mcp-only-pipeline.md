@@ -148,9 +148,10 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 
 ## Milestone 1 acceptance
 
-- `render_probe` on the dev laptop reports a real GPU renderer and hardware H.264 encode; a 10 s 1080p30 render finishes faster than real time. If a rung of the ladder fails, the probe names it and the measured time is recorded here, not assumed.
-- Ten natural-language edits ("make the title bigger", "put the character on the right", "caption at the bottom", ...) each resolve in one tool call with no pixel numbers, and `layout_report` shows zero overlaps afterwards.
-- Doc 01's M0 test video renders end to end through the MCP server.
+- [x] `render_probe` on the dev laptop reports a real GPU renderer and hardware H.264 encode; a 10 s 1080p30 render finishes faster than real time. If a rung of the ladder fails, the probe names it and the measured time is recorded here, not assumed. *Checked 2026-10-31 through the MCP server (`fixtures/e2e/m0.e2e.test.ts`):* GTX 1650 Ti over ANGLE D3D11, WebGL hardware, hardware VideoEncoder and NVENC both available, rung 1 by default, no rung failed; 10 s of 1080p30 final in 5.67 s of tool-call wall time (1.76x real time).
+- [x] Ten natural-language edits ("make the title bigger", "put the character on the right", "caption at the bottom", ...) each resolve in one tool call with no pixel numbers, and `layout_report` shows zero overlaps afterwards. *Checked 2026-10-31, scripted (`fixtures/e2e/ten-edits.e2e.test.ts`):* the ten PRD section 7 edits, one call each, none with a pixel value, `layout_report` over the whole video with zero issues of any kind after each, "undo the last change" byte-exact; the 9:16 result renders. Edit 6 uses a colour start (decided 2026-10-31: the start scene `m1-acceptance-start.json` has a colour background, so "dark navy" is one `project_settings` call).
+- [x] Doc 01's M0 test video renders end to end through the MCP server. *Checked 2026-10-31:* built with tool calls only (import background, logo and voice; title, subtitle, logo, audio; scene length from the voice), final 1080p MP4 with H.264 and AAC, both streams 6.13 s, -22.7 LUFS, the video frame at 2 s equal to `render_frame` at 2 s within 0.03% of pixels.
+- [ ] Manual run of the ten prompts in Claude Code, transcript in `docs/acceptance/m1/transcript.md`, previews seen as images in the chat.
 
 ## Measurements
 
@@ -285,7 +286,7 @@ From `audio.e2e.test.ts` (ffmpeg 8.1, ebur128):
 | Final MP4 after AAC 256k | -23.4 LUFS |
 | Final render, 4 s at 640x360: video and audio stream durations | 4.000000 s and 4.000000 s |
 
-Single-pass `loudnorm` lands within 0.1 LU of the target on this fixture, so the two-pass form (measure, then apply with the measured values) is not needed for M1; revisit if long voice-overs drift. Stems are reused on the next render (three of three).
+Single-pass `loudnorm` lands within 0.1 LU of the target on this fixture, so the two-pass form (measure, then apply with the measured values) is not needed for M1; revisit if long voice-overs drift (revisited in WP 1.8: the M0 voice-over drifted to -22.0, so final renders now use two passes). Stems are reused on the next render (three of three).
 
 ## 2026-10-30, dev laptop, WP 1.7 previews
 
@@ -302,9 +303,26 @@ From `previews.browser.test.ts` (headless Chrome on the GTX 1650 Ti, in-process 
 
 Over the real stdio binary (`.mcp.json`, new 1920x1080 project with one title): first `render_frame` 738 ms, warm 27 ms, with overlay 42 ms, contact sheet 173 ms; each call returned `image/png` content plus a text summary. The frame at 1920 wide equals the stage capture with zero differing pixels.
 
+## 2026-10-31, dev laptop, WP 1.8 Milestone 1 acceptance
+
+From `fixtures/e2e/m0.e2e.test.ts` and `ten-edits.e2e.test.ts`, in-process MCP server, wall time per tool call:
+
+| Measure | Target | Result |
+|---|---|---|
+| `render_probe`, first call (page probe, test encodes, NVENC check) | none | 2.87 s, once per server process |
+| M0 final, 6.13 s at 1080p30 with voice (encode / whole call) | faster than real time | 2.83 s / 3.35 s (2.17x / 1.83x) |
+| 10 s 1080p30 final, M0 content (encode / whole call) | faster than real time | 5.20 s / 5.67 s (1.92x / 1.76x) |
+| M0 final loudness after AAC (two-pass loudnorm) | -23 LUFS | -22.7 LUFS, LRA 2.1, true peak -7.6 dBTP |
+| M0 stream durations | within one frame | video 6.133 s, audio 6.132 s |
+| M0 video frame at 2 s against `render_frame` at 2 s | same picture | 0.027% of pixels differ (H.264) |
+| Edit tool call, each of the ten edits | under 200 ms | 5 to 26 ms |
+| `layout_report` over the whole video after an edit | none | 1 to 2 ms |
+
+The first `render_video` of a server process runs the probe, so it costs about 2.9 s more than later renders. Seen in the 9:16 contact sheet after edit 10, not caught by the linter: the subtitle wraps to two lines with one word ("out") on the second, and the content sits in the upper half with the lower half empty. Both are taste, not layout faults, and are left for the style work.
+
 ## Open points
 
-As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. WP 1.5 the same day: the audio graph (stems, mix, R128 loudness on final) and the mux. WP 1.6 the same day: all 14 M1 tools and 8 resources, with contract tests for every description example and crash recovery. WP 1.7 the same day: previews drawn from the warm full-size stage, warm frame about 30 ms and a 12-tile sheet about 0.2 s. Next: WP 1.8 (Milestone 1 acceptance). Nikki's design brief when Stage 2 opens.
+As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. WP 1.5 the same day: the audio graph (stems, mix, R128 loudness on final) and the mux. WP 1.6 the same day: all 14 M1 tools and 8 resources, with contract tests for every description example and crash recovery. WP 1.7 the same day: previews drawn from the warm full-size stage, warm frame about 30 ms and a 12-tile sheet about 0.2 s. WP 1.8 on 2026-10-31: the Milestone 1 acceptance list is checked by script (M0 through the server, the ten edits, the 10 s render), with final loudness moved to two passes. Left: the manual run of the ten prompts in Claude Code (`docs/acceptance/m1/`), then Stage 2. Nikki's design brief when Stage 2 opens.
 
 **Decided 2026-10-29: video render speed.** A full-frame 1080p clip renders at 0.56x real time because `<video>` seeks on every frame (measured above). Frame accuracy is fine, so WP 1.1 closed without the `VideoDecoder` path. Decision: build the in-page WebCodecs `VideoDecoder` element behind the same element interface in WP 2.x alongside the character element, which needs forward decode most; until then video-heavy scenes render below real time and that is accepted. Not open.
 

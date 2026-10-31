@@ -11,6 +11,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.13.0)
+      '@oratostudio/render-host':
+        specifier: workspace:*
+        version: link:packages/render-host
       '@types/node':
         specifier: ^26.6.6
         version: 26.6.6
