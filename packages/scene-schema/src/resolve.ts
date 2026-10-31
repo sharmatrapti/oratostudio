@@ -70,6 +70,11 @@ export interface ResolvedElement {
   sprite?: SpriteTimeline
   /** Character: tint colour resolved; only when the asset has a tint mask. */
   tint?: string
+  /**
+   * Character: drawn flipped horizontally (9.1). A character facing `right` is mirrored in
+   * `character-right`, one facing `left` in `character-left`; the element's `mirror` flips that.
+   */
+  mirror?: boolean
   /** Children laid out under this element by `stack`. */
   stackChildren?: string[]
   source: DrawnElementT
@@ -492,6 +497,14 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
       h = box.h * p.scale
       box = anchorIn(frame, w, h, anchor)
     }
+    if (el.type === 'character2d' && anchor.startsWith('bottom')) {
+      // Bottom anchoring lands the ground line, not the source's bottom edge, on the frame
+      // bottom (9.1); the transparent rows under the feet hang below it.
+      const info = characterInfo(assets.get(el.asset))
+      if (info?.groundY !== undefined && info.size.height > 0) {
+        box.y += box.h * (1 - info.groundY / info.size.height)
+      }
+    }
     if (p.alignTo) {
       const t = p.alignTo
       let target: PxBox
@@ -564,6 +577,11 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
         out.sprite = buildSpriteTimeline(info, el.actions, end - start)
         if (info.tint) out.tint = color(el.tint ?? 'brand')
       }
+      // A character made for one side is mirrored in the other slot; `mirror` flips that.
+      const facesAway =
+        (info?.facing === 'right' && p.slot === 'character-right') ||
+        (info?.facing === 'left' && p.slot === 'character-left')
+      out.mirror = facesAway !== (el.mirror ?? false)
     }
     if (p.stack) out.stackChildren = [...p.stack.with]
     return out

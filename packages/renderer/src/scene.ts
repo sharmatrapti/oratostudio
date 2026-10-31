@@ -7,6 +7,7 @@ import { drawnObjects, type SceneElement } from './elements/base.js'
 import { createImage } from './elements/image.js'
 import { createShape } from './elements/shape.js'
 import { createText } from './elements/text.js'
+import { createCharacter } from './elements/character.js'
 import { createVideo } from './elements/video.js'
 import { loadSceneFonts } from './fonts.js'
 import { composite2d } from './transitions/fallback2d.js'
@@ -181,8 +182,10 @@ export class SceneGraph {
         return createShape(e, scene)
       case 'video':
         return createVideo(e, scene, baseUrl)
+      case 'character2d':
+        return createCharacter(e, scene, baseUrl)
       default:
-        // audio: never drawn (spec 3.2); character2d: Stage 2; captions: Stage 3.
+        // audio: never drawn (spec 3.2); captions: Stage 3.
         return null
     }
   }

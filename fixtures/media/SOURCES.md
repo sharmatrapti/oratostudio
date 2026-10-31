@@ -15,4 +15,4 @@ The images regenerate byte-identically on the same ffmpeg build. The voice line 
 
 Generated test media under `gen/` (gitignored, rebuilt by the tests from `scripts/fixture-clips.mjs`):
 `counter.mp4` and `alphabox.webm` (WP 1.1); `tone440.wav`, `tone660.wav` (3 s sine tones, 48 kHz) and
-`beep.mp4` (2 s green frame with an 880 Hz tone, AAC) for the audio mix (WP 1.5). All ours, CC0.
+`beep.mp4` (2 s green frame with an 880 Hz tone, AAC) for the audio mix (WP 1.5); `char.webm` and `char.mask.webm`, the synthetic test character and its tint mask from `scripts/fixture-character.mjs` (WP 2.2). All ours, CC0.

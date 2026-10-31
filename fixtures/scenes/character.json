@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "settings": { "aspect": "16:9", "background": "#0B1021" },
+  "assets": [
+    {
+      "id": "synth",
+      "kind": "character2d",
+      "src": "media/gen/char.webm",
+      "meta": {
+        "width": 540,
+        "height": 540,
+        "hasAlpha": true,
+        "fps": 30,
+        "facing": "right",
+        "groundY": 500,
+        "tint": { "mask": "mask", "default": "#3B6EA8" },
+        "actions": {
+          "idle": { "start": 0, "end": 2, "loop": { "start": 0, "end": 2 }, "default": true },
+          "wave": {
+            "start": 2,
+            "end": 4,
+            "loop": { "start": 2.5, "end": 3.5 },
+            "crop": { "x": 150, "y": 120, "width": 290, "height": 400 }
+          },
+          "talk": { "start": 4, "end": 6, "loop": { "start": 4.5, "end": 5.5 } }
+        }
+      }
+    },
+    {
+      "id": "synth-plain",
+      "kind": "character2d",
+      "src": "media/gen/char.webm",
+      "meta": {
+        "width": 540,
+        "height": 540,
+        "hasAlpha": true,
+        "fps": 30,
+        "actions": {
+          "idle": { "start": 0, "end": 2, "loop": { "start": 0, "end": 2 }, "default": true },
+          "wave": { "start": 2, "end": 4, "loop": { "start": 2.5, "end": 3.5 } },
+          "talk": { "start": 4, "end": 6, "loop": { "start": 4.5, "end": 5.5 } }
+        }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "Two characters: tinted and ground-anchored on the left, plain and mirrored on the right",
+      "duration": 7,
+      "elements": [
+        {
+          "id": "t1",
+          "type": "text",
+          "text": "Characters",
+          "role": "title",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "title-top" }
+        },
+        {
+          "id": "c1",
+          "type": "character2d",
+          "asset": "synth",
+          "actions": [{ "name": "idle" }, { "name": "wave", "duration": 2 }, { "name": "talk" }],
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "character-left" }
+        },
+        {
+          "id": "c2",
+          "type": "character2d",
+          "asset": "synth-plain",
+          "actions": [{ "name": "idle" }],
+          "mirror": true,
+          "tint": "coral",
+          "timeline": { "start": 0, "duration": "until end" },
+          "placement": { "slot": "character-right" }
+        }
+      ]
+    }
+  ]
+}

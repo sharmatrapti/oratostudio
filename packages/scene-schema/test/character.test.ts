@@ -313,3 +313,72 @@ describe('character2d in a scene', () => {
     if (!r.ok) expect(r.errors[0]).toMatch(/scenes\[0\]\.elements\[0\]\.tint: colour "blu" unknown/)
   })
 })
+
+describe('character placement (WP 2.2)', () => {
+  const info = loadInfo('nikki-shaped') as CharacterInfoT
+  const place = (
+    slot: 'character-left' | 'character-right',
+    extra: Record<string, unknown> = {},
+    meta: Partial<CharacterInfoT> = info,
+  ): SceneInput =>
+    ({
+      version: 1,
+      assets: [
+        {
+          id: 'nikki',
+          kind: 'character2d',
+          src: 'assets://characters/nikki',
+          meta: {
+            width: meta.size?.width,
+            height: meta.size?.height,
+            fps: meta.fps,
+            actions: meta.actions,
+            ...(meta.facing ? { facing: meta.facing } : {}),
+            ...(meta.groundY !== undefined ? { groundY: meta.groundY } : {}),
+          },
+        },
+      ],
+      scenes: [
+        {
+          id: 's1',
+          duration: 4,
+          elements: [
+            {
+              id: 'c1',
+              type: 'character2d',
+              asset: 'nikki',
+              actions: [{ name: 'idle' }],
+              timeline: { start: 0, duration: 'until end' },
+              placement: { slot },
+              ...extra,
+            },
+          ],
+        },
+      ],
+    }) as SceneInput
+  const first = (s: SceneInput) => resolveScene(validateScene(s)).scenes[0]!.elements[0]!
+  const plain: Partial<CharacterInfoT> = { fps: info.fps, size: info.size, actions: info.actions }
+
+  it('a character facing right is mirrored in character-right; `mirror` flips that', () => {
+    expect(first(place('character-left')).mirror).toBe(false)
+    expect(first(place('character-right')).mirror).toBe(true)
+    expect(first(place('character-right', { mirror: true })).mirror).toBe(false)
+    expect(first(place('character-left', { mirror: true })).mirror).toBe(true)
+  })
+
+  it('a vendor-shaped asset (no facing) is only mirrored when asked', () => {
+    expect(first(place('character-right', {}, plain)).mirror).toBe(false)
+    expect(first(place('character-right', { mirror: true }, plain)).mirror).toBe(true)
+  })
+
+  it('groundY lands the ground line on the slot bottom; without it the source bottom does', () => {
+    const r = resolveScene(validateScene(place('character-left')))
+    const c1 = r.scenes[0]!.elements[0]!
+    const slot = r.slots['character-left']
+    const ground = c1.box.y + c1.box.h * (info.groundY! / info.size.height)
+    expect(ground).toBeCloseTo(slot.y + slot.h, 0)
+    expect(c1.box.y + c1.box.h).toBeGreaterThan(slot.y + slot.h)
+    const v = first(place('character-left', {}, plain))
+    expect(v.box.y + v.box.h).toBeCloseTo(slot.y + slot.h, 3)
+  })
+})
