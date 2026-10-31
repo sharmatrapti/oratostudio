@@ -140,7 +140,7 @@ Per type:
 | `shape` | `shape: 'rect'|'rounded'`, `fill`, `stroke?`, `radius?` | M1: rect and rounded only (D12); `circle` and `line` are added when a real video needs them |
 | `video` | `asset`, `trim?: {start, end}`, `loop?`, `volume?`, `fit` | alpha WebM supported when `asset.meta.hasAlpha` |
 | `audio` | `asset`, `trim?`, `volume?`, `fadeIn?`, `fadeOut?`, `speed?` | audio elements are never drawn |
-| `character2d` | `asset`, `actions: [{name, duration?: number|'auto'}]`, `mirror?`, `lipsync?: audioId` | Stage 2; `auto` = one pass of the action, loops fill the remaining time |
+| `character2d` | `asset`, `actions: [{name, duration?: number|'auto'}]`, `mirror?`, `lipsync?: audioId`, `tint?: colour token or hex` | Stage 2; `auto` = one pass of the action, loops fill the remaining time; `tint` defaults to `brand` and applies only when the asset has a tint mask (9.1) |
 | `captions` | `source: audioId`, `style: CaptionStyleName`, `sentences: [{text, start, end, words: [{w, s, e}], emoji?}]`, `slot?` | Stage 3 |
 
 ### 3.3 Animations
@@ -338,7 +338,7 @@ Server name `oratostudio`. Transport: stdio (`@modelcontextprotocol/sdk`), one s
 | `render_video` | `quality: 'draft'|'final'`, `range?: {from,to}`, `scene?` | `{path, duration, renderSeconds, rung, warnings}` | M1 |
 | `render_probe` | none | `{gpu, webgl: 'hardware'|'software', hwEncode, rung, fps, chrome, ffmpeg}` | M1 |
 | `history` | `action: 'list'|'undo'|'redo'`, `steps?` | list of `{n, summary}` or restored scene summary | M1 |
-| `character_add` | `scene`, `asset`, `slot`, `actions`, `mirror?`, `lipsync?` | element summary | M2 |
+| `character_add` | `scene`, `asset`, `slot`, `actions`, `mirror?`, `lipsync?`, `tint?` | element summary | M2 |
 | `voice_generate` | `text`, `voice`, `provider?`, `id?` | asset record with duration | S4 |
 | `captions_generate` | `source: audioId`, `style`, `language?` | captions element summary | S3 |
 | `template_apply` | `template`, `after?`, `replace: {textId: newText}` | scene id | S5 |
@@ -484,19 +484,57 @@ Audio runs in parallel with the frame loop.
 
 ### 9.1 Characters (Stage 2)
 
-Folder `packages/assets/characters/<name>/` (first character: `nikki`): `info.json`, `high.webm` (2160 square), `mid.webm` (1080), `low.webm` (540), `thumbnail.png`, `LICENSE`. `info.json`:
+Folder `packages/assets/characters/<name>/` (first character: `nikki`): `info.json`, `high.webm` (2160 square), `mid.webm` (1080), `low.webm` (540), optional `high.mask.webm` / `mid.mask.webm` / `low.mask.webm` (tint mask, see below), `thumbnail.png`, `LICENSE`. `info.json`:
 
 ```json
 { "name": "nikki", "fps": 30, "size": {"width": 2160, "height": 2160},
+  "facing": "right", "groundY": 2074, "seatY": 1500,
+  "tint": {"mask": "mask", "default": "#3B6EA8"},
   "actions": {
     "idle":  {"start": 0.0,  "end": 4.0,  "loop": {"start": 0.0, "end": 4.0}, "default": true},
-    "talk":  {"start": 4.0,  "end": 9.0,  "loop": {"start": 4.5, "end": 8.5}},
-    "wave":  {"start": 9.0,  "end": 12.0, "loop": {"start": 10.0, "end": 11.5}},
-    "point": {"start": 12.0, "end": 15.0, "loop": {"start": 13.0, "end": 14.5}, "crop": {"x": 0, "y": 0, "width": 2160, "height": 2160}}
+    "talk":  {"start": 4.0,  "end": 7.6,  "loop": {"start": 4.3, "end": 7.3}},
+    "wave":  {"start": 7.6,  "end": 9.6,  "loop": {"start": 8.0, "end": 9.2}},
+    "point": {"start": 9.6,  "end": 12.1, "loop": {"start": 10.1, "end": 11.6}, "crop": {"x": 0, "y": 0, "width": 2160, "height": 2160}}
   } }
 ```
 
-Sequencing: for each `{name, duration}` the sprite timeline plays `start..loop.start` once, repeats `loop` to fill, then `loop.end..end` as the exit if the next action differs. Blender export script (`scripts/blender/export_character.py`) renders each action to PNG sequences and `scripts/pack-character.ts` encodes to VP9 alpha (`libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 24`) and writes `info.json` from a `actions.yaml` the artist fills in.
+`facing`, `groundY`, `seatY` and `tint` are optional; a CreateStudio alpha export carries only `name`, `fps`, `size` and `actions` and renders through the same element (D8). `groundY` is the ground line in source pixels, used for bottom anchoring; `seatY` is where a prop lines up under `sit`. `tint` names the mask file suffix and the colour used when a project has no `brand`.
+
+Sequencing: for each `{name, duration}` the sprite timeline plays `start..loop.start` once, repeats `loop` to fill, then `loop.end..end` as the exit if the next action differs. Blender export script (`scripts/blender/export_character.py`) renders each action to PNG sequences and `scripts/pack-character.ts` encodes to VP9 alpha (`libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 24`; CRF re-measured in WP 2.4 for soft-shaded gradients) and writes `info.json` from a `actions.yaml` the artist fills in.
+
+**Tint mask.** The renderer draws the beauty frame, then, when the asset has a tint and the element's `tint` resolves to a colour, multiplies that colour into the frame through the mask frame at the same time. The mask is a greyscale alpha video with the same timing as the beauty video (white where the colour goes). Packed as a separate `*.mask.webm` first (option a); packing it side by side in one double-width frame (option b) is tried in WP 2.4 if two decodes per frame cost too much, and the choice is recorded in `docs/04`.
+
+#### Nikki: character brief (settled 2026-10-31, D13)
+
+**Who she is.** The viewer's cheerleader friend. Late 20s, a young professional host for explainers, product promos and social clips. Jolly, happy, "you go girl" energy: she celebrates the viewer's wins, makes the hard part feel doable and lands a joke now and then; her wit is warm and never at the viewer's expense. A real smile is her resting face. Her idle is light (sway, blink, an occasional small bounce) so she stays bearable under long narration; the big energy lives in the actions.
+
+**Look.** Soft, stylised 3D (Pixar-like): head-to-body about 1 : 5.5, big round expressive eyes, soft key light with warm rim light, no hard outlines. Fair skin, dark brown voluminous curly bob with light secondary motion (jiggle bones or a simple spring), full brows that carry the wit, a wide smile with visible teeth when talking. Smart-casual outfit: cropped jacket over a cream top, warm-grey chinos, white sneakers. The jacket is the **tint zone** and takes the project's `brand` colour; default **denim blue**. No text, logos or one-sided details on the outfit, because she is mirrored for the right slot.
+
+**Framing.** Full body, head to sneakers, in the 2160 square, facing 3/4 toward screen right (made for `character-left`, mirrored in `character-right`). One fixed camera for every action, about 85 mm equivalent. Feet on one ground line about 4% above the bottom edge; headroom for a hop and a raised arm. Every action starts from the idle home pose and its exit returns to it, so any cut on a loop boundary is seamless (Stage 2 gate).
+
+**Actions.** All loops in place (walk is a treadmill cycle; the renderer moves the element). Times are targets; `actions.yaml` holds the real numbers.
+
+| Action | Intro | Loop | Exit | Notes |
+|---|---|---|---|---|
+| `idle` (default) | – | 4.0 s | – | Light sway, blink, occasional small bounce or curl flick. Smiling. |
+| `talk` | 0.3 s | 3.0 s | 0.3 s | Mouth flaps baked in, hand beats, brow pops. Stage 4 gates talk against idle by amplitude. |
+| `listen` | 0.4 s | 3.0 s | 0.4 s | Nods, "mm-hm" smile, head tilt. |
+| `point` | 0.5 s | 1.5 s | 0.5 s | Arm aims inward and up about 30°, where a title usually sits. |
+| `present` | 0.5 s | 1.5 s | 0.5 s | Two open palms, "ta-da", toward the content area. |
+| `wave` | 0.4 s | 1.2 s | 0.4 s | Big friendly wave; the curls bounce. |
+| `thumbs-up` | 0.4 s | 1.5 s | 0.4 s | A wink on the intro. |
+| `clap` | 0.3 s | 1.5 s | 0.3 s | Joyful quick claps, on her toes. |
+| `celebrate` | 0.4 s | 1.5 s | 0.5 s | Fist pump with a little hop; the hop is in the intro, the loop is the pumping. |
+| `shrug` | 0.4 s | 1.0 s | 0.4 s | Palms up, brows up, lopsided grin. |
+| `think` | 0.5 s | 2.0 s | 0.5 s | Hand on chin, eyes up and to the side. |
+| `walk` | 0.5 s | 1.0 s | 0.5 s | Bouncy in-place walk cycle toward screen right. |
+| `sit` | 1.0 s | 3.0 s | 1.0 s | Perched pose with nothing rendered under her; `seatY` lets a scene prop line up. |
+
+13 actions, about 60 s of video; `high.webm` is expected near 130 MB (the vendor's is 247 MB for 113 s), measured in WP 2.4.
+
+**Render and package.** 30 fps, AgX, film-transparent background, straight-alpha PNG sequences per action for beauty and mask. `high` 2160², `mid` 1080², `low` 540². Blender's render dither stays on; soft gradients band under VP9, so the CRF for `high` is measured, not assumed.
+
+**Art track.** Built by the owner in Blender; `LICENSE` states full ownership, with any third-party base mesh, hair or texture licence listed. The repo carries the work that is not modelling, rigging or acting: `scripts/blender/setup_scene.py` (camera, ground line, lights, AgX, transparent film, 30 fps, beauty and mask view layers), the pre-filled `actions.yaml` template, `export_character.py`, `pack-character.ts`, and a validation pass in the packer that checks every action starts and ends on the home pose, flags a jump in the feet or ground line, and reports file sizes. Order: turnaround and expression stills; model and rig (Rigify body, shape-key or bone face, curl springs last); `idle` and `talk`, packed and tried in a scene at once; `wave` and `point`, enough for the Stage 2 gate; the other nine, one re-pack each. The engine (WP 2.1 to 2.4) does not wait: it is built against a synthetic test character.
 
 ### 9.2 Captions (Stage 3)
 
@@ -543,6 +581,6 @@ Golden-frame thresholds are set on the hardware WebGL path. On software WebGL (S
 
 ## 13. Confirmed items
 
-Accepted on 2026-10-27 (`04-decisions` D12): tool names and count in 6.1 (14 for M1); slot values in 5.2; vocabulary in 3.4; `shape` limited to rect and rounded in Milestone 1; draft resolution 480p and preview width 960; edge-tts and faster-whisper first. The sections above are no longer marked proposed. First character: Nikki (D13); her brief is written into 9.1 when Stage 2 opens.
+Accepted on 2026-10-27 (`04-decisions` D12): tool names and count in 6.1 (14 for M1); slot values in 5.2; vocabulary in 3.4; `shape` limited to rect and rounded in Milestone 1; draft resolution 480p and preview width 960; edge-tts and faster-whisper first. The sections above are no longer marked proposed. First character: Nikki (D13); her brief was written into 9.1 on 2026-10-31 when Stage 2 opened.
 
 Revised later on 2026-10-27 after the plan audit: slot tables in 5.2 moved inside the safe areas and made disjoint for the pairs listed in 5.1 (the originals put `corner-tr` past the safe line and `character-left` over `split-right` in 9:16, which would have failed the ten-edit gate by construction); `palette` added to settings for M1 so `brand` resolves before styles exist; the audio two-homes rule in 3.1; text fit measured only by the page (5.1); forward-only video decode with a frame-accuracy check (7); crash recovery (6.4); Node 20, system ffmpeg first, vitest projects (2).

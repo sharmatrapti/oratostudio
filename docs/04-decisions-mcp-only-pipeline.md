@@ -131,6 +131,8 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 
 **Decision (2026-10-27):** The first character is named **Nikki**. Her look, personality, action list and render sizes are designed together when Stage 2 opens; the art track starts from that brief. Until then docs use `nikki` as the asset id.
 
+**Brief settled (2026-10-31),** written into spec 9.1. Jolly, happy "you go girl" host, late 20s, playful and witty; soft stylised 3D; fair skin, dark brown curly bob, big eyes; full body, 3/4 toward screen right, mirrored for the right slot; 13 actions (the required six plus walk, sit, present, clap, celebrate, shrug, think), every one starting and ending on the idle home pose; `sit` is a perched pose with nothing under her. Two consequences for the engine: the jacket is **recolourable** (a tint mask video, an optional `tint` in `info.json` and on the `character2d` element, default denim blue), added to WP 2.1, 2.2 and 2.4; and the soft shading means the VP9 CRF is measured in WP 2.4, not taken from the vendor's. The owner builds her in Blender; no commission. The repo carries `setup_scene.py`, the `actions.yaml` template and a packer validation pass so the Blender work is modelling, rigging and acting only. The engine is built against a synthetic test character and does not wait for her.
+
 ## D14. Stage 0 order and dev toolchain
 
 **Decision (2026-10-29):** The implementation plan is approved with two changes.

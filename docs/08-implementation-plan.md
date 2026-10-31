@@ -148,13 +148,13 @@ Nothing else is open. Work starts with WP 0.1.
 
 | WP | Scope | Proof |
 |---|---|---|
-| 2.1 | `character2d` schema, `info.json` loader, sprite timeline builder, action sequencing rules (spec 9.1) | unit tests on action to video-time mapping including loops and exits |
-| 2.2 | Renderer element: video seek into action ranges, crop, mirror, bottom anchoring in character slots | golden frames at action boundaries; no seam frame at a loop wrap |
-| 2.3 | `character_add` tool, `assets://characters` resource, character edits through `element_edit` | tool-contract tests |
-| 2.4 | `scripts/blender/export_character.py`, `scripts/pack-character.ts` (PNG sequence to VP9 alpha + `info.json` from `actions.yaml`) | a test character packaged from a tiny synthetic PNG sequence |
-| 2.5 | First real character integrated; CreateStudio alpha export dropped into `media/` renders through the same element | Stage 2 gate in the roadmap |
+| 2.1 | `character2d` schema with optional `tint`, `info.json` loader (optional `facing`, `groundY`, `seatY`, `tint`), sprite timeline builder, action sequencing rules (spec 9.1) | unit tests on action to video-time mapping including loops and exits; a vendor-shaped `info.json` without the optional fields loads |
+| 2.2 | Renderer element: video seek into action ranges, crop, mirror, bottom anchoring on `groundY` in character slots, tint through the mask video when present | golden frames at action boundaries; no seam frame at a loop wrap; one golden with tint, one without a mask |
+| 2.3 | `character_add` tool (with `tint`), `assets://characters` resource, character edits through `element_edit` | tool-contract tests |
+| 2.4 | `scripts/blender/setup_scene.py` (camera, ground line, lights, AgX, transparent film, 30 fps, beauty and mask view layers), `scripts/blender/export_character.py`, pre-filled `actions.yaml` template, `scripts/pack-character.ts` (PNG sequence to VP9 alpha + mask + `info.json`) with a validation pass (home pose at every action's start and end, ground-line jumps, file sizes); CRF and mask packing (separate file or side by side) measured into `docs/04` | a test character packaged from a tiny synthetic PNG sequence, with a mask, and the validation pass catches a planted seam |
+| 2.5 | Nikki integrated; CreateStudio alpha export dropped into `media/` renders through the same element | Stage 2 gate in the roadmap |
 
-Art track (parallel, starts on the brief): model and rig; idle; talk; listen; point; wave; thumbs-up; walk; sit; render; package with 2.4.
+Art track (parallel, owner in Blender, brief in spec 9.1): turnaround and expression stills; model and rig; `idle` and `talk`, packed and tried in a scene; `wave` and `point` (enough for the gate); the other nine one by one. Packaging with 2.4 as each lands.
 
 ## Stage 3: Captions
 
