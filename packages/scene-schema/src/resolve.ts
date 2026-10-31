@@ -1,3 +1,9 @@
+import {
+  buildSpriteTimeline,
+  onePassDuration,
+  type CharacterInfoT,
+  type SpriteTimeline,
+} from './character.js'
 import { resolveColor, type Palette } from './colors.js'
 import { fitText } from './layout/fit.js'
 import { mockMeasure, type MeasureFn } from './measure.js'
@@ -60,9 +66,29 @@ export interface ResolvedElement {
   /** Text background colour resolved (padding and radius stay on `source`). */
   textBackground?: string
   asset?: string
+  /** Character: the action list as video seeks over the element's span (9.1). */
+  sprite?: SpriteTimeline
+  /** Character: tint colour resolved; only when the asset has a tint mask. */
+  tint?: string
   /** Children laid out under this element by `stack`. */
   stackChildren?: string[]
   source: DrawnElementT
+}
+
+/** The `info.json` fields an asset carries, as a CharacterInfo, or null for a non-character. */
+function characterInfo(a: AssetT | undefined): CharacterInfoT | null {
+  if (!a || a.kind !== 'character2d' || !a.meta.actions || !a.meta.fps) return null
+  const info: CharacterInfoT = {
+    name: a.id,
+    fps: a.meta.fps,
+    size: { width: a.meta.width ?? 0, height: a.meta.height ?? 0 },
+    actions: a.meta.actions,
+  }
+  if (a.meta.facing) info.facing = a.meta.facing
+  if (a.meta.groundY !== undefined) info.groundY = a.meta.groundY
+  if (a.meta.seatY !== undefined) info.seatY = a.meta.seatY
+  if (a.meta.tint) info.tint = a.meta.tint
+  return info
 }
 
 export interface ResolvedAudio {
@@ -233,6 +259,11 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
   const assetDuration = (el: ElementT | AudioElementT): number | null => {
     if (!('asset' in el)) return null
     const a = assets.get(el.asset)
+    // A character's natural length is one pass of each action (9.1), not the video's.
+    if (el.type === 'character2d') {
+      const info = characterInfo(a)
+      return info ? onePassDuration(info, el.actions) : null
+    }
     if (!a?.meta.duration) return null
     let d = a.meta.duration
     if ('trim' in el && el.trim) d = Math.max(0, Math.min(el.trim.end, d) - el.trim.start)
@@ -526,6 +557,14 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
       if (el.stroke) out.stroke = { color: color(el.stroke.color), width: el.stroke.width }
     }
     if ('asset' in el) out.asset = el.asset
+    if (el.type === 'character2d') {
+      const a = assets.get(el.asset)
+      const info = characterInfo(a)
+      if (info) {
+        out.sprite = buildSpriteTimeline(info, el.actions, end - start)
+        if (info.tint) out.tint = color(el.tint ?? 'brand')
+      }
+    }
     if (p.stack) out.stackChildren = [...p.stack.with]
     return out
   }

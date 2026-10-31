@@ -91,7 +91,7 @@ Scene = {
   captions?: CaptionsElement                 // Stage 3
 }
 
-Asset = { id, kind: 'image'|'video'|'audio'|'font'|'character2d'|'lottie', src, meta: { duration?, width?, height?, hasAlpha?, hasAudio?, actions? } }
+Asset = { id, kind: 'image'|'video'|'audio'|'font'|'character2d'|'lottie', src, meta: { duration?, width?, height?, hasAlpha?, hasAudio?, fps?, actions?, facing?, groundY?, seatY?, tint? } }   // the character fields are info.json copied in at import (9.1)
 
 SceneSection = {
   id, name?, duration: number | 'auto',      // 'auto' = last element end

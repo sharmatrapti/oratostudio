@@ -91,6 +91,28 @@ export type {
   Transition2d,
   TransitionPresetT,
 } from './presets.js'
+export {
+  CharacterAction,
+  CharacterInfo,
+  CharacterError,
+  parseCharacterInfo,
+  defaultAction,
+  actionCrop,
+  buildSpriteTimeline,
+  spriteFrameAt,
+  onePassDuration,
+} from './character.js'
+export type {
+  CharacterActionT,
+  CharacterInfoT,
+  CharacterInfoResult,
+  ActionSpec,
+  SegmentKind,
+  SpriteSegment,
+  PlacedAction,
+  SpriteTimeline,
+  SpriteFrame,
+} from './character.js'
 export { sceneJsonSchema, elementJsonSchema } from './jsonSchema.js'
 export { mockMeasure } from './measure.js'
 export {

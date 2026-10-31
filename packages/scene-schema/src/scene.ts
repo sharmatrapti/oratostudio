@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { CharacterAction } from './character.js'
 import { colorMessage, isColor } from './colors.js'
 import { nearest, unknownWordMessage } from './nearest.js'
 import { checkTimingGraph, DURATION_SYNTAX, parseTiming, TIMING_SYNTAX } from './timing.js'
@@ -202,6 +203,8 @@ export const Character2dElement = Drawn.extend({
     .min(1),
   mirror: z.boolean().optional(),
   lipsync: Id.optional(),
+  /** Colour for the character's tint zone; defaults to `brand`. Ignored when the asset has no tint mask. */
+  tint: Color.optional(),
 })
 
 export const CaptionsElement = ElementBase.extend({
@@ -242,7 +245,13 @@ export const Asset = z.object({
       height: z.number().positive().optional(),
       hasAlpha: z.boolean().optional(),
       hasAudio: z.boolean().optional(),
-      actions: z.record(z.unknown()).optional(),
+      /** Character assets: `info.json` fields copied in at import (9.1). */
+      fps: z.number().positive().optional(),
+      actions: z.record(CharacterAction).optional(),
+      facing: z.enum(['left', 'right']).optional(),
+      groundY: z.number().min(0).optional(),
+      seatY: z.number().min(0).optional(),
+      tint: z.object({ mask: z.string().min(1), default: Color }).optional(),
     })
     .default({}),
 })
@@ -372,12 +381,28 @@ export const SceneSchema = z
       s.elements.forEach((el, ei) => {
         const p = ['scenes', si, 'elements', ei]
         if ('asset' in el) checkAsset(el.asset, [...p, 'asset'])
-        if (el.type === 'character2d' && el.lipsync && !ids.includes(el.lipsync)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: [...p, 'lipsync'],
-            message: unknownWordMessage('lipsync audio id', el.lipsync, ids),
-          })
+        if (el.type === 'character2d') {
+          if (el.lipsync && !ids.includes(el.lipsync)) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              path: [...p, 'lipsync'],
+              message: unknownWordMessage('lipsync audio id', el.lipsync, ids),
+            })
+          }
+          // Action names are checked against the asset's action map when the asset carries one.
+          const actions = scene.assets.find((a) => a.id === el.asset)?.meta.actions
+          if (actions) {
+            const names = Object.keys(actions)
+            el.actions.forEach((a, ai) => {
+              if (!names.includes(a.name)) {
+                ctx.addIssue({
+                  code: z.ZodIssueCode.custom,
+                  path: [...p, 'actions', ai, 'name'],
+                  message: unknownWordMessage(`action of "${el.asset}"`, a.name, names),
+                })
+              }
+            })
+          }
         }
         if (el.type !== 'audio' && el.type !== 'captions' && el.placement.stack) {
           const siblings = s.elements.map((e) => e.id)

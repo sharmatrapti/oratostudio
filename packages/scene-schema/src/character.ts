@@ -1,0 +1,328 @@
+import { z } from 'zod'
+import { colorMessage, isColor } from './colors.js'
+import { unknownWordMessage } from './nearest.js'
+
+// 2D characters (spec 07, section 9.1): the `info.json` next to a character's alpha video, and
+// the sprite timeline that turns an element's action list into video seeks. One long VP9 video
+// holds every action as a time range; a loop inside each range repeats to fill the time asked
+// for. Nothing here reads files or touches a <video>: the loader validates JSON, the builder is
+// a pure function, and WP 2.2 seeks with the segments it returns.
+
+const Range = z.object({ start: z.number().min(0), end: z.number().min(0) })
+
+export const CharacterAction = z
+  .object({
+    start: z.number().min(0),
+    end: z.number().positive(),
+    /** Repeats to fill; defaults to the whole action. Frame `loop.end` is the next `loop.start`. */
+    loop: Range.optional(),
+    /** Source pixels to draw for this action; defaults to the whole frame. */
+    crop: z
+      .object({
+        x: z.number().min(0),
+        y: z.number().min(0),
+        width: z.number().positive(),
+        height: z.number().positive(),
+      })
+      .optional(),
+    /** The action played when an element names none (one per character). */
+    default: z.boolean().optional(),
+  })
+  .superRefine((a, ctx) => {
+    if (a.end <= a.start) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['end'],
+        message: `end ${a.end} must be after start ${a.start}`,
+      })
+    }
+    if (a.loop) {
+      if (a.loop.end <= a.loop.start) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['loop', 'end'],
+          message: `loop end ${a.loop.end} must be after loop start ${a.loop.start}`,
+        })
+      } else if (a.loop.start < a.start || a.loop.end > a.end) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['loop'],
+          message: `loop ${a.loop.start}..${a.loop.end} must lie inside the action ${a.start}..${a.end}`,
+        })
+      }
+    }
+  })
+
+/**
+ * `info.json` of a character folder. A vendor alpha export carries only `name`, `fps`, `size`
+ * and `actions`; the rest is optional and describes a character made for Oratostudio (D8).
+ */
+export const CharacterInfo = z
+  .object({
+    name: z.string().min(1),
+    fps: z.number().positive(),
+    size: z.object({ width: z.number().positive(), height: z.number().positive() }),
+    /** The side the character faces as rendered; the renderer mirrors for the other slot. */
+    facing: z.enum(['left', 'right']).optional(),
+    /** Ground line in source pixels, for bottom anchoring. Defaults to the frame bottom. */
+    groundY: z.number().min(0).optional(),
+    /** Where a prop lines up under `sit`, in source pixels. */
+    seatY: z.number().min(0).optional(),
+    /** A recolourable zone: `mask` is the file suffix (`high.mask.webm`), `default` the colour used without a brand. */
+    tint: z
+      .object({
+        mask: z.string().min(1),
+        default: z.string().superRefine((v, ctx) => {
+          if (!isColor(v)) {
+            ctx.addIssue({ code: z.ZodIssueCode.custom, message: colorMessage('colour', v) })
+          }
+        }),
+      })
+      .optional(),
+    actions: z.record(CharacterAction).refine((a) => Object.keys(a).length > 0, {
+      message: 'a character needs at least one action',
+    }),
+  })
+  .superRefine((info, ctx) => {
+    const defaults = Object.entries(info.actions)
+      .filter(([, a]) => a.default)
+      .map(([n]) => n)
+    if (defaults.length > 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['actions'],
+        message: `only one action can be the default; found ${defaults.join(', ')}`,
+      })
+    }
+    if (info.groundY !== undefined && info.groundY > info.size.height) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['groundY'],
+        message: `groundY ${info.groundY} is below the frame (height ${info.size.height})`,
+      })
+    }
+  })
+
+export type CharacterActionT = z.infer<typeof CharacterAction>
+export type CharacterInfoT = z.infer<typeof CharacterInfo>
+
+export type CharacterInfoResult =
+  { ok: true; info: CharacterInfoT } | { ok: false; errors: string[] }
+
+/** Validate a parsed `info.json`; messages name the field (`actions.wave.loop: ...`). */
+export function parseCharacterInfo(input: unknown): CharacterInfoResult {
+  const r = CharacterInfo.safeParse(input)
+  if (r.success) return { ok: true, info: r.data }
+  return {
+    ok: false,
+    errors: r.error.issues.map((i) => {
+      const path = i.path.map((p) => (typeof p === 'number' ? `[${p}]` : p)).join('.')
+      return path ? `${path}: ${i.message}` : i.message
+    }),
+  }
+}
+
+/** The action an element plays when it names none: the one marked default, else the first. */
+export function defaultAction(info: CharacterInfoT): string {
+  const names = Object.keys(info.actions)
+  return names.find((n) => info.actions[n]!.default) ?? names[0]!
+}
+
+/** The whole frame when an action has no crop. */
+export function actionCrop(
+  info: CharacterInfoT,
+  name: string,
+): NonNullable<CharacterActionT['crop']> {
+  return (
+    info.actions[name]?.crop ?? { x: 0, y: 0, width: info.size.width, height: info.size.height }
+  )
+}
+
+export interface ActionSpec {
+  name: string
+  /** Seconds, or 'auto' (one pass). Omitted means 'auto'. */
+  duration?: number | 'auto' | undefined
+}
+
+export type SegmentKind = 'intro' | 'loop' | 'exit'
+
+/** One straight run of the video: element-local `from..to` plays source `videoFrom` onward. */
+export interface SpriteSegment {
+  action: string
+  kind: SegmentKind
+  from: number
+  to: number
+  videoFrom: number
+}
+
+/** Where one action of the list landed after snapping. */
+export interface PlacedAction {
+  name: string
+  from: number
+  to: number
+  /** Whole loop passes played. */
+  loops: number
+  /** The element's end cut this action short (the list overran the element). */
+  truncated: boolean
+}
+
+export interface SpriteTimeline {
+  /** Seek runs in element-local time, contiguous from 0 to `duration`. */
+  segments: SpriteSegment[]
+  actions: PlacedAction[]
+  /** The element's duration the timeline was built for. */
+  duration: number
+  fps: number
+}
+
+export class CharacterError extends Error {
+  constructor(
+    message: string,
+    public readonly path: (string | number)[] = [],
+  ) {
+    super(message)
+    this.name = 'CharacterError'
+  }
+}
+
+/**
+ * Build the sprite timeline for an element (spec 9.1). Rules, all on the character's frame grid:
+ *
+ * - An action plays `start..loop.start` once (the intro), repeats `loop` to fill, then
+ *   `loop.end..end` (the exit) only when the next action is a different one. The same action
+ *   named twice in a row keeps looping with no intro or exit between.
+ * - A numeric duration is a target: the number of loop passes is the nearest whole count, so
+ *   every cut between actions lands on a loop boundary (no seam frame). The actual span is in
+ *   `actions[i].from..to`.
+ * - 'auto' (or no duration) is one pass: intro, one loop, exit if the next differs.
+ * - The last action never exits; its loop fills to the element's end, cut wherever that falls.
+ * - If the list overruns the element, the tail is cut and the cut action has `truncated`.
+ * - An action with no `loop` loops over its whole range.
+ */
+export function buildSpriteTimeline(
+  info: CharacterInfoT,
+  actions: readonly ActionSpec[],
+  duration: number,
+  options: { path?: (string | number)[] } = {},
+): SpriteTimeline {
+  const fps = info.fps
+  const toF = (s: number) => Math.round(s * fps)
+  const toS = (f: number) => Math.round((f / fps) * 1e6) / 1e6
+  const names = Object.keys(info.actions)
+  const list = actions.length > 0 ? actions : [{ name: defaultAction(info) }]
+  const totalF = Math.max(0, toF(duration))
+
+  const segments: SpriteSegment[] = []
+  const placed: PlacedAction[] = []
+  let cursor = 0 // element-local frames
+
+  const push = (action: string, kind: SegmentKind, fromF: number, lenF: number, videoF: number) => {
+    if (lenF <= 0) return
+    segments.push({ action, kind, from: toS(fromF), to: toS(fromF + lenF), videoFrom: toS(videoF) })
+  }
+
+  for (let i = 0; i < list.length; i++) {
+    const spec = list[i]!
+    const a = info.actions[spec.name]
+    if (!a) {
+      throw new CharacterError(
+        unknownWordMessage(`action for character "${info.name}"`, spec.name, names),
+        [...(options.path ?? []), i, 'name'],
+      )
+    }
+    const startF = toF(a.start)
+    const endF = toF(a.end)
+    const loopStartF = a.loop ? toF(a.loop.start) : startF
+    const loopEndF = a.loop ? toF(a.loop.end) : endF
+    const introF = loopStartF - startF
+    const loopF = Math.max(1, loopEndF - loopStartF)
+    const exitF = endF - loopEndF
+
+    const sameAsPrev = i > 0 && list[i - 1]!.name === spec.name
+    const last = i === list.length - 1
+    const differsNext = !last && list[i + 1]!.name !== spec.name
+    const intro = sameAsPrev ? 0 : introF
+    const exit = differsNext ? exitF : 0
+
+    const remainingF = totalF - cursor
+    let loops: number
+    if (last) {
+      // Fill to the element's end; the end cut is not a seam, the element just stops.
+      loops = Math.max(1, Math.ceil((remainingF - intro) / loopF))
+    } else if (typeof spec.duration === 'number') {
+      loops = Math.max(1, Math.round((toF(spec.duration) - intro - exit) / loopF))
+    } else {
+      loops = 1
+    }
+
+    const from = cursor
+    let wanted = intro + loops * loopF + exit
+    // The last action is meant to run out at the element's end; only an earlier one is cut short.
+    const truncated = !last && wanted > remainingF
+    if (wanted > remainingF) wanted = remainingF
+    const to = from + wanted
+
+    // Emit the runs this action covers, each clipped at `to`.
+    let f = from
+    const emit = (kind: SegmentKind, lenF: number, videoF: number) => {
+      const len = Math.min(lenF, to - f)
+      push(spec.name, kind, f, len, videoF)
+      f += Math.max(0, len)
+    }
+    emit('intro', intro, startF)
+    for (let k = 0; k < loops && f < to; k++) emit('loop', loopF, loopStartF)
+    if (f < to) emit('exit', exit, loopEndF)
+
+    placed.push({ name: spec.name, from: toS(from), to: toS(to), loops, truncated })
+    cursor = to
+    if (cursor >= totalF) break
+  }
+
+  return { segments, actions: placed, duration: toS(totalF), fps }
+}
+
+export interface SpriteFrame {
+  action: string
+  kind: SegmentKind
+  /** Source video time to seek, mid-frame on the character's grid. */
+  videoTime: number
+  /** Source frame index. */
+  frame: number
+}
+
+/**
+ * The video frame for element-local time `t`: the segment holding `t` (the last one for `t` at
+ * or past the end), offset by `t - from`, snapped to the character's frame grid and landed
+ * mid-frame so rounding never shows the neighbouring frame. At a loop wrap, `t = loop end`
+ * maps to the loop's first frame again.
+ */
+export function spriteFrameAt(timeline: SpriteTimeline, t: number): SpriteFrame | null {
+  const segs = timeline.segments
+  if (segs.length === 0) return null
+  const tt = Math.max(0, t)
+  let seg = segs[segs.length - 1]!
+  for (const s of segs) {
+    if (tt < s.to) {
+      seg = s
+      break
+    }
+  }
+  const fps = timeline.fps
+  // The frame showing at t is floor(t * fps); the epsilon absorbs float drift on exact frame times.
+  const local = Math.max(0, Math.floor((tt - seg.from) * fps + 1e-6) / fps)
+  const lastLocal = Math.max(0, Math.round((seg.to - seg.from) * fps) - 1) / fps
+  const frame = Math.round((seg.videoFrom + Math.min(local, lastLocal)) * fps)
+  return { action: seg.action, kind: seg.kind, frame, videoTime: (frame + 0.5) / fps }
+}
+
+/** Seconds of one pass of each action (intro, one loop, exit), the element's 'auto' duration. */
+export function onePassDuration(info: CharacterInfoT, actions: readonly ActionSpec[]): number {
+  const list = actions.length > 0 ? actions : [{ name: defaultAction(info) }]
+  let total = 0
+  for (const spec of list) {
+    const a = info.actions[spec.name]
+    if (!a) continue
+    total += typeof spec.duration === 'number' ? spec.duration : a.end - a.start
+  }
+  return Math.round(total * 1e6) / 1e6
+}

@@ -1,0 +1,15 @@
+{
+  "name": "robot",
+  "fps": 30,
+  "size": { "width": 2160, "height": 2160 },
+  "actions": {
+    "Idle": { "start": 0, "end": 4, "loop": { "start": 0, "end": 4 }, "default": true },
+    "Wave": {
+      "start": 4,
+      "end": 7,
+      "loop": { "start": 5, "end": 6.5 },
+      "crop": { "x": 0, "y": 0, "width": 2160, "height": 2160 }
+    },
+    "Talking": { "start": 7, "end": 12, "loop": { "start": 7.5, "end": 11.5 } }
+  }
+}
