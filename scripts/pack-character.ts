@@ -91,7 +91,8 @@ export const ActionsFile = z
       z.object({ width: z.number().int().positive(), height: z.number().int().positive() }),
     ]),
     facing: z.enum(['left', 'right']).optional(),
-    groundY: z.number().min(0).optional(),
+    /** Feet row in px from the top, or 'auto': measured from the home pose (the default). */
+    groundY: z.union([z.number().min(0), z.literal('auto')]).optional(),
     seatY: z.number().min(0).optional(),
     tint: z.object({ mask: z.string().regex(/^[a-z0-9-]+$/), default: z.string() }).optional(),
     encode: z
@@ -185,7 +186,7 @@ export function planPack(file: ActionsFileT): PackPlan {
     fps,
     size: { width, height },
     ...(file.facing ? { facing: file.facing } : {}),
-    ...(file.groundY !== undefined ? { groundY: file.groundY } : {}),
+    ...(typeof file.groundY === 'number' ? { groundY: file.groundY } : {}),
     ...(file.seatY !== undefined ? { seatY: file.seatY } : {}),
     ...(file.tint ? { tint: file.tint } : {}),
     actions: Object.fromEntries(
@@ -375,8 +376,9 @@ export function validateFrames(
   const def = plan.actions.find((a) => a.default)!
   const home = load(frames.get(def.name)![0]!, width, height)
   const area = home.area
-  const ground = plan.file.groundY ?? home.ground
-  const groundLabel = plan.file.groundY !== undefined ? 'the ground line' : "the home pose's feet"
+  const given = typeof plan.file.groundY === 'number' ? plan.file.groundY : undefined
+  const ground = given ?? home.ground
+  const groundLabel = given !== undefined ? 'groundY' : "the home pose's feet"
   const perAction: ValidationResult['actions'] = []
 
   if (home.ground === null) {
@@ -595,6 +597,9 @@ export function packCharacter(src: string, opts: PackOptions = {}): PackReport {
     ? new Map(plan.actions.map((a) => [a.name, listFrames(renderDir, 'mask', a)]))
     : null
   const v = validateFrames(plan, beauty, opts)
+  // The ground line the renderer anchors on is where the feet are drawn, measured on the home
+  // pose: feet nearer the camera than the character's centre sit below setup_scene's line.
+  if (typeof file.groundY !== 'number' && v.homeGround !== null) plan.info.groundY = v.homeGround
   const crf = opts.crf ?? file.encode?.crf ?? 24
   const keyframes = opts.keyframes ?? file.encode?.keyframes ?? file.fps
   const out = opts.out ?? join(src, 'packed', file.name)

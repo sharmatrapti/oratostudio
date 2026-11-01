@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { makeCharacterSource, SOURCE } from './fixture-character.mjs'
 import {
   listFrames,
+  packCharacter,
   PackError,
   planPack,
   readActionsFile,
@@ -58,7 +59,7 @@ describe('actions.yaml', () => {
       'walk',
       'sit',
     ])
-    expect(f).toMatchObject({ name: 'nikki', fps: 30, size: 2160, groundY: 2074 })
+    expect(f).toMatchObject({ name: 'nikki', fps: 30, size: 2160, groundY: 'auto' })
     expect(f.encode).toEqual({ crf: 24, keyframes: 30 })
   })
 
@@ -105,7 +106,9 @@ describe('plan: Blender frames to info.json times', () => {
     // talk follows idle: 120 frames in; intro 9, loop 90, exit 9.
     expect(plan.info.actions.talk).toEqual({ start: 4, end: 7.6, loop: { start: 4.3, end: 7.3 } })
     expect(plan.info.actions.sit!.end).toBe(37)
-    expect(plan.info).toMatchObject({ facing: 'right', groundY: 2074, seatY: 1500 })
+    expect(plan.info).toMatchObject({ facing: 'right', seatY: 1500 })
+    // 'auto': filled in from the home pose by the validation pass, not by the plan.
+    expect(plan.info.groundY).toBeUndefined()
   })
 })
 
@@ -148,6 +151,21 @@ describe('validation pass (spec 9.1)', { timeout: 60_000 }, () => {
     expect(result.warnings[0]).toMatchObject({ action: 'wave', frames: [130, 107] })
   })
 
+  it("groundY 'auto' is the home pose's feet row; a given groundY the feet miss is an error", () => {
+    const src = makeCharacterSource(join(tmp, 'auto'))
+    const yaml = join(src, 'actions.yaml')
+    writeFileSync(yaml, readFileSync(yaml, 'utf8').replace(/^groundY: .*$/m, 'groundY: auto'))
+    const r = packCharacter(src, { check: true })
+    expect(r.errors).toEqual([])
+    expect(r.info.groundY).toBe(SOURCE.groundY - 1)
+    // The camera's line is 8 px off the drawn feet (perspective): stated, it is checked.
+    writeFileSync(yaml, readFileSync(yaml, 'utf8').replace(/^groundY: .*$/m, 'groundY: 491'))
+    const off = packCharacter(src, { check: true })
+    expect(off.errors[0]!.message).toMatch(
+      /idle starts with the feet at row 499, 8 px from groundY \(491\)/,
+    )
+  })
+
   it('a missing frame is named with the range actions.yaml expects', () => {
     const src = makeCharacterSource(join(tmp, 'missing'))
     unlinkSync(join(src, 'render', 'beauty', 'wave', '0110.png'))
@@ -188,10 +206,9 @@ describe.runIf(python)('Blender scripts outside Blender', { timeout: 60_000 }, (
     }
   })
 
-  it("setup_scene's camera puts the ground line on the template's groundY", () => {
+  it("setup_scene's camera puts the ground line 4% above the bottom", () => {
     const plan = JSON.parse(py('setup_scene.py', ['--plan', '--actions', template]))
     expect(plan).toMatchObject({ lens: 85, size: 2160, groundY: 2074 })
-    expect(plan.groundY).toBe(readActionsFile(template).groundY)
   })
 
   it('export_character plans a beauty and a mask sequence per action, by Blender frame', () => {

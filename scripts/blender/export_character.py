@@ -90,12 +90,21 @@ def plan_jobs(actions: dict, out: str, only: list[str] | None = None) -> list[di
 
 
 def copy_actions(src: str, out: str, size: int | None) -> str:
+    """Copy actions.yaml beside the renders; with --size, scale size, groundY and seatY to it."""
     os.makedirs(out, exist_ok=True)
     dest = os.path.join(out, "actions.yaml")
     with open(src, encoding="utf-8") as f:
         text = f.read()
     if size is not None:
+        original = read_actions(src).get("size")
+        k = size / original if isinstance(original, (int, float)) and original else 1.0
         text = re.sub(r"(?m)^size:.*$", f"size: {size} # overridden by export_character.py --size", text)
+        for key in ("groundY", "seatY"):
+            text = re.sub(
+                rf"(?m)^{key}:\s*([\d.]+).*$",
+                lambda m, key=key: f"{key}: {round(float(m.group(1)) * k)} # scaled to --size {size}",
+                text,
+            )
     with open(dest, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     return dest
@@ -113,7 +122,8 @@ def _tint_objects() -> set:
 
 def _materials() -> tuple:
     white = bpy.data.materials.get("ORATO_mask_white") or bpy.data.materials.new("ORATO_mask_white")
-    white.use_nodes = True
+    if bpy.app.version < (5, 0, 0):  # always on from Blender 5; the flag goes in 6
+        white.use_nodes = True
     nt = white.node_tree
     nt.nodes.clear()
     em = nt.nodes.new("ShaderNodeEmission")
@@ -123,7 +133,8 @@ def _materials() -> tuple:
     nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
 
     hold = bpy.data.materials.get("ORATO_holdout") or bpy.data.materials.new("ORATO_holdout")
-    hold.use_nodes = True
+    if bpy.app.version < (5, 0, 0):
+        hold.use_nodes = True
     nt = hold.node_tree
     nt.nodes.clear()
     h = nt.nodes.new("ShaderNodeHoldout")

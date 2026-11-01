@@ -27,4 +27,5 @@ MCP server plus renderer that turns prompts into finished animated videos. No vi
 ## Toolchain on the dev laptop (verified 2026-10-27, Node updated 2026-10-29)
 Node 26.13, pnpm 10.10, Python 3.9, system ffmpeg 8.1 with h264_nvenc / libx264 / libvpx-vp9 on PATH,
 Chrome at `C:\Program Files\Google\Chrome\Application\chrome.exe`, GeForce GTX 1650 Ti (driver 621.01, CUDA 13.5, updated 2026-10-28).
+Blender 5.2.3 LTS at `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe` (installed 2026-11-01 with winget).
 `gh` is not logged in.

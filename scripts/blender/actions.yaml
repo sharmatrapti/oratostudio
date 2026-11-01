@@ -12,7 +12,7 @@ name: nikki
 fps: 30
 size: 2160 # square render, px
 facing: right # the side she faces as rendered; the right slot mirrors her
-groundY: 2074 # ground line in px from the top: setup_scene.py puts it 4% above the bottom
+groundY: auto # feet row, measured by pack-character on the home pose (near 2074, where setup_scene.py puts the ground line; feet nearer the camera sit a little lower)
 seatY: 1500 # where a prop lines up under sit
 tint: {mask: mask, default: "#3B6EA8"} # the jacket; the mask file is high.mask.webm
 encode: {crf: 24, keyframes: 30} # VP9 CRF and frames between keyframes (WP 2.4 measured)

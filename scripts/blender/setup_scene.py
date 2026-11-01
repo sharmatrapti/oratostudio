@@ -4,7 +4,8 @@ Run once in the character's .blend, and again whenever you like (it updates what
 
     blender nikki.blend --python scripts/blender/setup_scene.py -- --actions scripts/blender/actions.yaml
 
-or paste it into Blender's Text Editor and press Run (it then uses the defaults below).
+Run it from the command line as above: pasted into Blender's Text Editor it cannot find its
+helper module (actions_file.py) next to it.
 It sets:
 
 - 30 fps, a square 2160 px frame, transparent film, AgX view transform, 8-bit RGBA PNG output,
