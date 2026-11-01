@@ -24,6 +24,12 @@ export interface CharacterFolder {
   video: string
   /** The tint mask next to `video`, when info.json declares a tint. */
   mask: string | null
+  /**
+   * The sizes present (`high`, `mid`, `low`, each with its mask when there is a tint), at the
+   * packer's sizes: full, half and a quarter of info.json's size (WP 2.5). Empty for a folder
+   * whose video is not named by size, such as a vendor export.
+   */
+  sizes: { file: string; width: number; height: number }[]
 }
 
 export type CatalogueEntry = CharacterFolder | { name: string; folder: string; errors: string[] }
@@ -50,6 +56,29 @@ export function bestVideo(files: string[], maskSuffix?: string): string | null {
 export function maskFor(video: string, suffix: string): string {
   const dot = video.lastIndexOf('.')
   return dot > 0 ? `${video.slice(0, dot)}.${suffix}${video.slice(dot)}` : `${video}.${suffix}`
+}
+
+const SIZE_DIVISOR = [
+  ['high.webm', 1],
+  ['mid.webm', 2],
+  ['low.webm', 4],
+] as const
+
+/** pack-character.ts rounds every size to an even number of pixels. */
+const even = (n: number) => Math.max(2, Math.round(n / 2) * 2)
+
+/** The sizes of a character in a folder, by the packer's file names. */
+export function folderSizes(
+  files: string[],
+  info: CharacterInfoT,
+): { file: string; width: number; height: number }[] {
+  return SIZE_DIVISOR.filter(
+    ([f]) => files.includes(f) && (!info.tint || files.includes(maskFor(f, info.tint.mask))),
+  ).map(([file, d]) => ({
+    file,
+    width: d === 1 ? info.size.width : even(info.size.width / d),
+    height: d === 1 ? info.size.height : even(info.size.height / d),
+  }))
 }
 
 /** Read one character folder; problems come back as `errors`, never as a throw. */
@@ -79,7 +108,7 @@ export function readCharacterFolder(folder: string, name: string): CatalogueEntr
       }
     }
   }
-  return { name, folder, info, files, video, mask }
+  return { name, folder, info, files, video, mask, sizes: folderSizes(files, info) }
 }
 
 /** Every character folder under `dir`, by folder name; an empty list when there is no folder. */
@@ -91,15 +120,20 @@ export function listCharacters(dir = charactersDir()): CatalogueEntry[] {
     .map((name) => readCharacterFolder(join(dir, name), name))
 }
 
-/** The asset `meta` for a character: the info.json fields, plus what a probe added (3.1). */
+/**
+ * The asset `meta` for a character: the info.json fields, plus duration and alpha from a probe
+ * (3.1). Width and height stay info.json's size, whatever file was probed: crops and the ground
+ * line are in those pixels, and `variants` gives each file's own size.
+ */
 export function characterMeta(
   info: CharacterInfoT,
   probe: { width?: number; height?: number; duration?: number; hasAlpha?: boolean } = {},
+  variants: { src: string; width: number; height: number }[] = [],
 ): AssetT['meta'] {
   const ends = Object.values(info.actions).map((a) => a.end)
   return {
-    width: probe.width ?? info.size.width,
-    height: probe.height ?? info.size.height,
+    width: info.size.width,
+    height: info.size.height,
     duration: probe.duration ?? Math.max(...ends),
     hasAlpha: probe.hasAlpha ?? true,
     fps: info.fps,
@@ -108,7 +142,16 @@ export function characterMeta(
     ...(info.groundY !== undefined ? { groundY: info.groundY } : {}),
     ...(info.seatY !== undefined ? { seatY: info.seatY } : {}),
     ...(info.tint ? { tint: info.tint } : {}),
+    ...(variants.length > 0 ? { variants } : {}),
   }
+}
+
+/** The asset's `variants`: each size present, its `src` under `prefix` (a folder URL). */
+export function variantsFor(
+  c: CharacterFolder,
+  prefix: string,
+): { src: string; width: number; height: number }[] {
+  return c.sizes.map((s) => ({ src: `${prefix}${s.file}`, width: s.width, height: s.height }))
 }
 
 /** The project asset for a catalogue character, served from the `assets` mount. */
@@ -117,7 +160,7 @@ export function catalogueAsset(c: CharacterFolder): AssetT {
     id: c.name,
     kind: 'character2d',
     src: `assets://characters/${c.name}/${c.video}`,
-    meta: characterMeta(c.info),
+    meta: characterMeta(c.info, {}, variantsFor(c, `assets://characters/${c.name}/`)),
   }
 }
 
@@ -146,6 +189,7 @@ export function catalogueSummary(entries: CatalogueEntry[]) {
       ...(e.info.groundY !== undefined ? { groundY: e.info.groundY } : {}),
       ...(e.info.tint ? { tint: { default: e.info.tint.default, mask: e.mask } } : {}),
       actions,
+      sizes: e.sizes.map((s) => `${s.file} ${s.width}x${s.height}`),
       files: e.files,
     }
   })

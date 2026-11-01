@@ -13,7 +13,7 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { findFfprobe } from '@oratostudio/render-host'
 import { nearest, validateScene, type AssetT } from '@oratostudio/scene-schema'
-import { characterMeta, readCharacterFolder } from '../characters.js'
+import { characterMeta, readCharacterFolder, variantsFor } from '../characters.js'
 import { requireProject, type Context } from '../context.js'
 import { description } from '../descriptions.js'
 import { guarded, ok, ToolError } from '../errors.js'
@@ -245,7 +245,7 @@ export function importCharacterFolder(
     id,
     kind: 'character2d',
     src: `${FILES.media}/${id}/${entry.video}`,
-    meta: characterMeta(entry.info, probe.meta),
+    meta: characterMeta(entry.info, probe.meta, variantsFor(entry, `${FILES.media}/${id}/`)),
   }
 }
 

@@ -26,6 +26,8 @@ export {
   catalogueSummary,
   characterMeta,
   charactersDir,
+  folderSizes,
+  variantsFor,
   listCharacters,
   readCharacterFolder,
 } from './characters.js'

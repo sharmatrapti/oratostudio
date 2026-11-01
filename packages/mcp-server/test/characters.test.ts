@@ -73,7 +73,7 @@ describe('character folders', () => {
     expect(listCharacters(join(dir, 'nowhere'))).toEqual([])
   })
 
-  it('the asset meta carries the info.json fields; a probe overrides size, duration and alpha', () => {
+  it('the asset meta carries the info.json fields; a probe sets duration and alpha, never size', () => {
     const meta = characterMeta(CHARACTER.info)
     expect(meta).toMatchObject({
       width: 540,
@@ -86,9 +86,10 @@ describe('character folders', () => {
       tint: { mask: 'mask', default: '#3B6EA8' },
     })
     expect(Object.keys(meta.actions!)).toEqual(['idle', 'wave', 'talk'])
+    // A probe of a smaller file never changes the size crops and the ground line are measured in.
     expect(
-      characterMeta(CHARACTER.info, { width: 1080, height: 1080, duration: 6.03 }),
-    ).toMatchObject({ width: 1080, height: 1080, duration: 6.03 })
+      characterMeta(CHARACTER.info, { width: 270, height: 270, duration: 6.03 }),
+    ).toMatchObject({ width: 540, height: 540, duration: 6.03 })
     const entry = readCharacterFolder(folder('synth', ['high.webm', 'high.mask.webm']), 'synth')
     if (!('info' in entry)) throw new Error(entry.errors.join())
     expect(catalogueAsset(entry)).toMatchObject({
@@ -101,5 +102,37 @@ describe('character folders', () => {
       tint: { default: '#3B6EA8', mask: 'high.mask.webm' },
       actions: { wave: { seconds: 2, loop: 1 }, idle: { default: true } },
     })
+  })
+
+  it('lists the sizes present, each with its mask; a size without its mask is left out', () => {
+    const f = folder('sized', [
+      'high.webm',
+      'high.mask.webm',
+      'mid.webm',
+      'mid.mask.webm',
+      'low.webm', // no low.mask.webm: low cannot be tinted, so it is not a size
+    ])
+    const entry = readCharacterFolder(f, 'sized')
+    if (!('info' in entry)) throw new Error(entry.errors.join())
+    expect(entry.sizes).toEqual([
+      { file: 'high.webm', width: 540, height: 540 },
+      { file: 'mid.webm', width: 270, height: 270 },
+    ])
+    expect(catalogueAsset(entry).meta.variants).toEqual([
+      { src: 'assets://characters/sized/high.webm', width: 540, height: 540 },
+      { src: 'assets://characters/sized/mid.webm', width: 270, height: 270 },
+    ])
+    expect(catalogueSummary([entry])[0]).toMatchObject({
+      sizes: ['high.webm 540x540', 'mid.webm 270x270'],
+    })
+    // A vendor export named otherwise has no sizes and no variants: its one file is played.
+    const { name, fps, size, actions } = CHARACTER.info
+    const vendor = readCharacterFolder(
+      folder('robot', ['robot.webm'], { name, fps, size, actions }),
+      'robot',
+    )
+    if (!('info' in vendor)) throw new Error(vendor.errors.join())
+    expect(vendor.sizes).toEqual([])
+    expect(catalogueAsset(vendor).meta.variants).toBeUndefined()
   })
 })

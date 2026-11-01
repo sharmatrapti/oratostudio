@@ -139,9 +139,19 @@ const session = await openSession({ projectDir: root })
 async function msPerFrame(
   folder: string,
   withMask: boolean,
-  file: 'high' | 'mid' = 'high',
+  file: 'high' | 'mid' | 'auto' = 'high',
 ): Promise<number> {
+  // 'auto': the asset lists both sizes as variants and the resolver picks (WP 2.5).
   const k = file === 'mid' ? 2 : 1
+  const variants =
+    file === 'auto'
+      ? {
+          variants: [
+            { src: 'crf24/high.webm', width: size, height: size },
+            { src: 'crf24-mid/mid.webm', width: size / 2, height: size / 2 },
+          ],
+        }
+      : {}
   const info = plan.info
   const scene = validateScene({
     version: 1,
@@ -150,7 +160,7 @@ async function msPerFrame(
       {
         id: 'c',
         kind: 'character2d',
-        src: `${folder}/${file}.webm`,
+        src: file === 'auto' ? 'crf24/high.webm' : `${folder}/${file}.webm`,
         meta: {
           width: size / k,
           height: size / k,
@@ -160,6 +170,7 @@ async function msPerFrame(
           ...(info.groundY !== undefined ? { groundY: info.groundY / k } : {}),
           ...(withMask ? { tint: info.tint } : {}),
           actions: info.actions,
+          ...variants,
         },
       },
     ],
@@ -196,6 +207,7 @@ try {
     keyframes150WithMask: await msPerFrame('crf24-g150', true),
     midWithMask: await msPerFrame('crf24-mid', true, 'mid'),
     midNoMask: await msPerFrame('crf24-mid', false, 'mid'),
+    autoWithMask: await msPerFrame('', true, 'auto'),
   }
   log(`render ms/frame at 1920x1080: ${JSON.stringify(results.render)}`)
 } finally {

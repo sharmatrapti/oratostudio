@@ -367,6 +367,18 @@ Decisions:
 - **Keyframe every 30 frames (1 s)** stays the default: a 5 s interval halves the file but makes each seek 60% slower, because `<video>` decodes from the last keyframe on every seek (WP 1.1). The size is cheap; render time is not.
 - WP 2.2's finding that the mask was free stands for its 540 px fixture, where decode is small next to the round trip; it does not carry to full-size characters.
 
+## 2026-11-01, dev laptop, WP 2.5 character file by output size
+
+`node scripts/measure-character.ts --render-only`, same synthetic 2160 px character, scene and method as the WP 2.4 table above, now with a case whose asset lists both sizes as `variants` so the resolver picks:
+
+| Character file at a 1920x1080 render, with the mask | ms per frame |
+|---|---|
+| high (2160 px) named directly | 250.7 |
+| mid (1080 px) named directly | 65.0 |
+| chosen by the resolver from `variants` (picks mid for the 672 px slot) | 67.7 |
+
+The automatic choice costs what the 1080 px file costs, 3.7 times less than decoding the full file. Without the mask, mid is 37.4 ms. The WP 2.4 rows reran within 4 ms. The Stage 2 gate repeats this with Nikki's own files.
+
 ## Open points
 
 As of 2026-10-29 evening: Stage 0 is complete and its gate passed (the numbers above). WP 1.0 is done the same day: the MCP server answers over stdio with `project_open`, `element_add`, `render_video` and `render_probe`, the render page draws Fabric 7 text with the bundled Inter, and the slice proof (open, add "Hello", render a draft) runs as an e2e test and over the real stdio binary. WP 1.1 followed the same evening: image, shape, video and audio elements, golden frames, and the frame-accuracy proof for video. WP 1.2 the same night: the 23 animation presets compiled to GSAP with split text, proven by golden sheets. WP 1.3 next: scene transitions on WebGL with 2D fallbacks, proven by goldens and a SwiftShader session. WP 1.4 on 2026-10-30: text measured by the page, layout ops, the linter and the guides overlay; the ten edits leave zero issues. WP 1.5 the same day: the audio graph (stems, mix, R128 loudness on final) and the mux. WP 1.6 the same day: all 14 M1 tools and 8 resources, with contract tests for every description example and crash recovery. WP 1.7 the same day: previews drawn from the warm full-size stage, warm frame about 30 ms and a 12-tile sheet about 0.2 s. WP 1.8 on 2026-10-31: the Milestone 1 acceptance list is checked by script (M0 through the server, the ten edits, the 10 s render), with final loudness moved to two passes, and the same prompts typed into Claude Code the same day (`docs/acceptance/m1/transcript.md`): Milestone 1 is accepted. Stage 2 opened the same day with Nikki's brief (D13); WP 2.1 (schema, `info.json` loader, sprite timeline) and WP 2.2 (the renderer element, proven on a synthetic character with goldens, a seam check at the loop wrap, tint, ground line and mirror), WP 2.3 (`character_add`, `assets://characters`, character folders through `media_import`) and WP 2.4 (the Blender scripts, the packer with its validation pass, the packing measurements above) landed on 2026-10-31. Next: WP 2.5, Nikki integrated, with the renderer choosing the character file by output size.

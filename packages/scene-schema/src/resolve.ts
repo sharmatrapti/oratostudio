@@ -1,6 +1,8 @@
 import {
   buildSpriteTimeline,
   onePassDuration,
+  pickCharacterFile,
+  type CharacterFile,
   type CharacterInfoT,
   type SpriteTimeline,
 } from './character.js'
@@ -75,6 +77,8 @@ export interface ResolvedElement {
    * `character-right`, one facing `left` in `character-left`; the element's `mirror` flips that.
    */
   mirror?: boolean
+  /** Character: the video file to decode, the smallest size at least the drawn width (WP 2.5). */
+  characterFile?: CharacterFile
   /** Children laid out under this element by `stack`. */
   stackChildren?: string[]
   source: DrawnElementT
@@ -582,6 +586,7 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
         (info?.facing === 'right' && p.slot === 'character-right') ||
         (info?.facing === 'left' && p.slot === 'character-left')
       out.mirror = facesAway !== (el.mirror ?? false)
+      if (a) out.characterFile = pickCharacterFile(a, out.box.w)
     }
     if (p.stack) out.stackChildren = [...p.stack.with]
     return out

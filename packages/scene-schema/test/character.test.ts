@@ -9,6 +9,7 @@ import {
   onePassDuration,
   parseCharacterInfo,
   parseScene,
+  pickCharacterFile,
   resolveScene,
   spriteFrameAt,
   validateScene,
@@ -380,5 +381,68 @@ describe('character placement (WP 2.2)', () => {
     expect(c1.box.y + c1.box.h).toBeGreaterThan(slot.y + slot.h)
     const v = first(place('character-left', {}, plain))
     expect(v.box.y + v.box.h).toBeCloseTo(slot.y + slot.h, 3)
+  })
+})
+
+describe('the character file by drawn size (WP 2.5)', () => {
+  const variants = [
+    { src: 'c/low.webm', width: 540, height: 540 },
+    { src: 'c/high.webm', width: 2160, height: 2160 },
+    { src: 'c/mid.webm', width: 1080, height: 1080 },
+  ]
+  const asset = { src: 'c/high.webm', meta: { width: 2160, height: 2160, variants } }
+
+  it('takes the smallest size at least the drawn width, else the largest', () => {
+    expect(pickCharacterFile(asset, 672).src).toBe('c/mid.webm')
+    expect(pickCharacterFile(asset, 298).src).toBe('c/low.webm')
+    expect(pickCharacterFile(asset, 540).src).toBe('c/low.webm')
+    expect(pickCharacterFile(asset, 1080.4).src).toBe('c/mid.webm')
+    expect(pickCharacterFile(asset, 1200).src).toBe('c/high.webm')
+    expect(pickCharacterFile(asset, 4000).src).toBe('c/high.webm')
+    // Without variants the asset's own file is the only choice.
+    expect(pickCharacterFile({ src: 'v.webm', meta: { width: 2160, height: 2160 } }, 300)).toEqual({
+      src: 'v.webm',
+      width: 2160,
+      height: 2160,
+    })
+  })
+
+  it('the resolver picks mid for a 1080p frame and low for a 480p draft', () => {
+    const info = loadInfo('nikki-shaped') as CharacterInfoT
+    const scene = (width: number, height: number): SceneInput =>
+      ({
+        version: 1,
+        settings: { aspect: '16:9', width, height },
+        assets: [
+          {
+            id: 'nikki',
+            kind: 'character2d',
+            src: 'c/high.webm',
+            meta: { width: 2160, height: 2160, fps: 30, actions: info.actions, variants },
+          },
+        ],
+        scenes: [
+          {
+            id: 's1',
+            duration: 4,
+            elements: [
+              {
+                id: 'c1',
+                type: 'character2d',
+                asset: 'nikki',
+                actions: [{ name: 'idle' }],
+                timeline: { start: 0, duration: 'until end' },
+                placement: { slot: 'character-left' },
+              },
+            ],
+          },
+        ],
+      }) as SceneInput
+    const at = (w: number, h: number) =>
+      resolveScene(validateScene(scene(w, h))).scenes[0]!.elements[0]!
+    expect(at(1920, 1080).box.w).toBe(672)
+    expect(at(1920, 1080).characterFile).toEqual({ src: 'c/mid.webm', width: 1080, height: 1080 })
+    expect(at(854, 480).characterFile?.src).toBe('c/low.webm')
+    expect(at(3840, 2160).characterFile?.src).toBe('c/high.webm')
   })
 })

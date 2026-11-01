@@ -315,6 +315,37 @@ export function spriteFrameAt(timeline: SpriteTimeline, t: number): SpriteFrame 
   return { action: seg.action, kind: seg.kind, frame, videoTime: (frame + 0.5) / fps }
 }
 
+/** One size of a character's video. */
+export interface CharacterFile {
+  src: string
+  width: number
+  height: number
+}
+
+/**
+ * The video to decode for a character drawn `drawnWidth` px wide: the smallest variant at
+ * least that wide, else the largest there is (WP 2.5). Decode cost grows with the file's pixels,
+ * and a file wider than the drawn size adds nothing the frame can show. Without variants the
+ * asset's own `src` is the only choice.
+ */
+export function pickCharacterFile(
+  asset: {
+    src: string
+    meta: {
+      width?: number | undefined
+      height?: number | undefined
+      variants?: CharacterFile[] | undefined
+    }
+  },
+  drawnWidth: number,
+): CharacterFile {
+  const variants = asset.meta.variants?.length
+    ? [...asset.meta.variants].sort((a, b) => a.width - b.width)
+    : [{ src: asset.src, width: asset.meta.width ?? 0, height: asset.meta.height ?? 0 }]
+  const need = Math.ceil(drawnWidth - 0.5)
+  return variants.find((v) => v.width >= need) ?? variants[variants.length - 1]!
+}
+
 /** Seconds of one pass of each action (intro, one loop, exit), the element's 'auto' duration. */
 export function onePassDuration(info: CharacterInfoT, actions: readonly ActionSpec[]): number {
   const list = actions.length > 0 ? actions : [{ name: defaultAction(info) }]

@@ -101,6 +101,7 @@ export {
   buildSpriteTimeline,
   spriteFrameAt,
   onePassDuration,
+  pickCharacterFile,
 } from './character.js'
 export type {
   CharacterActionT,
@@ -112,6 +113,7 @@ export type {
   PlacedAction,
   SpriteTimeline,
   SpriteFrame,
+  CharacterFile,
 } from './character.js'
 export { sceneJsonSchema, elementJsonSchema } from './jsonSchema.js'
 export { mockMeasure } from './measure.js'

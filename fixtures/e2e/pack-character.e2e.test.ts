@@ -19,6 +19,11 @@ import {
 } from '@oratostudio/scene-schema'
 import { CHARACTER, makeCharacterSource, SOURCE } from '../../scripts/fixture-character.mjs'
 import { packCharacter, PackError, type PackReport } from '../../scripts/pack-character.ts'
+import {
+  catalogueAsset,
+  readCharacterFolder,
+  variantsFor,
+} from '../../packages/mcp-server/src/index.js'
 
 const repoRoot = join(import.meta.dirname, '..', '..')
 let tmp: string
@@ -242,5 +247,98 @@ describe('the packed character plays through the character2d element', () => {
     ] as const
     expect(el.tint).toBe('#1F6FEB')
     expect(near(px(png, ...j), BRAND)).toBe(true)
+  })
+})
+
+describe('the renderer decodes the character file that fits (WP 2.5)', () => {
+  // At 480x270 the character slot is about 168 px wide: the half-size file (270 px) is the
+  // smallest at least that wide. wave gets a crop in info.json pixels that leaves out the arm,
+  // so the arm only disappears if the crop is scaled to the smaller file.
+  const BG = [0x0b, 0x10, 0x21]
+  let el: ResolvedElement
+  const requested: string[] = []
+
+  async function frameAt(t: number): Promise<PNG> {
+    const b64 = await session!.page.evaluate(async (time) => {
+      await window.renderer.seek(time)
+      return window.renderer.captureBase64()
+    }, t)
+    return PNG.sync.read(Buffer.from(b64, 'base64'))
+  }
+  function px(png: PNG, sx: number, sy: number): number[] {
+    const s = el.box.w / CHARACTER.width
+    const i = (Math.round(el.box.y + sy * s) * png.width + Math.round(el.box.x + sx * s)) * 4
+    return [png.data[i]!, png.data[i + 1]!, png.data[i + 2]!]
+  }
+  const near = (a: number[], b: readonly number[], tol = 30) =>
+    a.every((v, i) => Math.abs(v - b[i]!) <= tol)
+
+  beforeAll(async () => {
+    const entry = readCharacterFolder(out, 'synth')
+    if (!('info' in entry)) throw new Error(entry.errors.join())
+    const info = entry.info
+    const asset = catalogueAsset(entry)
+    const scene = resolveScene(
+      validateScene({
+        version: 1,
+        settings: { aspect: '16:9', width: 480, height: 270, background: '#0B1021' },
+        assets: [
+          {
+            ...asset,
+            src: `${basename(out)}/${entry.video}`,
+            meta: {
+              ...asset.meta,
+              variants: variantsFor(entry, `${basename(out)}/`),
+              actions: {
+                ...info.actions,
+                wave: { ...info.actions.wave!, crop: { x: 0, y: 0, width: 360, height: 540 } },
+              },
+            },
+          },
+        ],
+        scenes: [
+          {
+            id: 's1',
+            duration: 4,
+            elements: [
+              {
+                id: 'c1',
+                type: 'character2d',
+                asset: 'synth',
+                actions: [{ name: 'idle' }, { name: 'wave' }, { name: 'talk' }],
+                timeline: { start: 0, duration: 'until end' },
+                placement: { slot: 'character-left' },
+              },
+            ],
+          },
+        ],
+      }),
+    )
+    el = scene.scenes[0]!.elements[0]!
+    session!.page.on('request', (r) => requested.push(new URL(r.url()).pathname))
+    await session!.load(scene)
+  }, 120_000)
+
+  it('the resolver picks mid for a 168 px character, and the page loads mid and its mask only', () => {
+    expect(el.box.w).toBeLessThan(270)
+    expect(el.characterFile).toEqual({ src: `${basename(out)}/mid.webm`, width: 270, height: 270 })
+    const webms = [...new Set(requested.filter((p) => p.endsWith('.webm')).map((p) => basename(p)))]
+    expect(webms.sort()).toEqual(['mid.mask.webm', 'mid.webm'])
+  })
+
+  it('the crop, given in info.json pixels, is scaled to the smaller file', async () => {
+    const arm = [SOURCE.arm.x + SOURCE.arm.w / 2, SOURCE.arm.y + SOURCE.arm.h / 2] as const
+    const body = [CHARACTER.body.x + CHARACTER.body.w / 2, 420] as const
+    const wave = await frameAt(1.6)
+    expect(near(px(wave, ...body), CHARACTER.colors.idle)).toBe(true)
+    // The arm (x 370..410) lies outside the crop (x 0..360): background there, not red.
+    expect(near(px(wave, ...arm), BG)).toBe(true)
+    // talk has no crop: the mouth shows, so the right part of the frame is drawn again.
+    const talk = await frameAt(3)
+    const mouth = [
+      SOURCE.mouth.x + SOURCE.mouth.w / 2,
+      SOURCE.mouth.y + SOURCE.mouth.h / 2,
+    ] as const
+    expect(near(px(talk, ...mouth), SOURCE.colors.mouth)).toBe(true)
   })
 })

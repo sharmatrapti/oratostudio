@@ -30,13 +30,18 @@ export async function createCharacter(
   const sprite = el.sprite
   const asset = findAsset(scene, el.asset)
   const tint = el.tint && asset.meta.tint ? el.tint : null
+  // The resolver chose the smallest file at least the drawn size (WP 2.5); its mask sits beside it.
+  const src = el.characterFile?.src ?? asset.src
   const [beauty, mask] = await Promise.all([
-    loadVideoElement(assetUrl(baseUrl, asset.src)),
-    tint ? loadVideoElement(assetUrl(baseUrl, maskSrc(asset.src, asset.meta.tint!.mask))) : null,
+    loadVideoElement(assetUrl(baseUrl, src)),
+    tint ? loadVideoElement(assetUrl(baseUrl, maskSrc(src, asset.meta.tint!.mask))) : null,
   ])
   const natW = beauty.videoWidth
   const natH = beauty.videoHeight
   const actions = asset.meta.actions ?? {}
+  // Crops are in info.json's source pixels; the file may be a smaller size of the same frame.
+  const infoW = asset.meta.width ?? natW
+  const infoH = asset.meta.height ?? natH
 
   // The stage is the drawn size; the resolver sized the box by `contain` from the info.json
   // size, and the real video size maps onto it.
@@ -44,8 +49,10 @@ export async function createCharacter(
   stage.width = Math.max(1, Math.round(el.box.w))
   stage.height = Math.max(1, Math.round(el.box.h))
   const ctx = stage.getContext('2d')!
-  const sx = stage.width / natW
-  const sy = stage.height / natH
+  const kx = natW / infoW
+  const ky = natH / infoH
+  const sx = stage.width / infoW
+  const sy = stage.height / infoH
   let layer: HTMLCanvasElement | null = null
   if (mask) {
     layer = document.createElement('canvas')
@@ -64,13 +71,13 @@ export async function createCharacter(
   img.setCoords()
 
   const drawCrop = (c: CanvasRenderingContext2D, v: HTMLVideoElement, action: string) => {
-    const crop = actions[action]?.crop ?? { x: 0, y: 0, width: natW, height: natH }
+    const crop = actions[action]?.crop ?? { x: 0, y: 0, width: infoW, height: infoH }
     c.drawImage(
       v,
-      crop.x,
-      crop.y,
-      crop.width,
-      crop.height,
+      crop.x * kx,
+      crop.y * ky,
+      crop.width * kx,
+      crop.height * ky,
       crop.x * sx,
       crop.y * sy,
       crop.width * sx,

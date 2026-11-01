@@ -252,6 +252,21 @@ export const Asset = z.object({
       groundY: z.number().min(0).optional(),
       seatY: z.number().min(0).optional(),
       tint: z.object({ mask: z.string().min(1), default: Color }).optional(),
+      /**
+       * Character assets: every size of the video that exists (`high`, `mid`, `low`), each with
+       * its tint mask beside it when the asset has a tint. The resolver picks the smallest that
+       * is at least the drawn size (WP 2.5); `src` stays the largest.
+       */
+      variants: z
+        .array(
+          z.object({
+            src: z.string().min(1),
+            width: z.number().positive(),
+            height: z.number().positive(),
+          }),
+        )
+        .min(1)
+        .optional(),
     })
     .default({}),
 })
