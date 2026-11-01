@@ -13,3 +13,6 @@ Thumbs.db
 fixtures/media/gen/
 videos/
 __pycache__/
+# Character source art (.blend, textures, render/ PNGs): large, rebuilt from Blender, backed up
+# outside git. Only the packed folder in packages/assets/characters/ is committed (spec 9.1).
+art/

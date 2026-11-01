@@ -2,7 +2,7 @@
 
 Run once in the character's .blend, and again whenever you like (it updates what it made):
 
-    blender nikki.blend --python scripts/blender/setup_scene.py -- --actions scripts/blender/actions.yaml
+    blender art/nikki/nikki.blend --python scripts/blender/setup_scene.py -- --actions art/nikki/actions.yaml
 
 Run it from the command line as above: pasted into Blender's Text Editor it cannot find its
 helper module (actions_file.py) next to it.

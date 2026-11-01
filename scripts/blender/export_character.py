@@ -1,7 +1,7 @@
 """Render every action of actions.yaml to the PNG sequences pack-character.ts reads (WP 2.4).
 
-    blender -b nikki.blend --python scripts/blender/export_character.py -- \\
-        --actions scripts/blender/actions.yaml --out work/nikki [--only idle,talk] [--size 540]
+    blender -b art/nikki/nikki.blend --python scripts/blender/export_character.py -- \\
+        --actions art/nikki/actions.yaml --out art/nikki [--only idle,talk] [--size 540]
 
 writes, for each action, two straight-alpha RGBA PNG sequences named by Blender frame:
 
@@ -12,7 +12,7 @@ writes, for each action, two straight-alpha RGBA PNG sequences named by Blender 
 and copies actions.yaml to <out>/actions.yaml (with `size:` changed when --size is given, for a
 quick low-resolution try). Then:
 
-    node scripts/pack-character.ts work/nikki --out packages/assets/characters/nikki
+    node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki
 
 The mask pass swaps materials for the length of the render (white emission on Tint objects, a
 holdout on all others, Standard view transform, no dither) and puts every one back afterwards,
@@ -93,6 +93,14 @@ def copy_actions(src: str, out: str, size: int | None) -> str:
     """Copy actions.yaml beside the renders; with --size, scale size, groundY and seatY to it."""
     os.makedirs(out, exist_ok=True)
     dest = os.path.join(out, "actions.yaml")
+    if os.path.abspath(dest) == os.path.abspath(src):
+        # Rendering into the character's own folder (art/<name>): the file is already there.
+        if size is not None:
+            raise SystemExit(
+                "--size would overwrite your actions.yaml: give a separate --out for a "
+                "low-resolution try, e.g. art/nikki/try-540"
+            )
+        return dest
     with open(src, encoding="utf-8") as f:
         text = f.read()
     if size is not None:
@@ -243,8 +251,9 @@ def main(argv: list[str]) -> int:
         return 1
     copy_actions(args["actions"], args["out"], args["size"])
     lic = os.path.join(os.path.dirname(os.path.abspath(args["actions"])), "LICENSE")
-    if os.path.exists(lic):
-        shutil.copyfile(lic, os.path.join(args["out"], "LICENSE"))
+    lic_out = os.path.join(args["out"], "LICENSE")
+    if os.path.exists(lic) and os.path.abspath(lic) != os.path.abspath(lic_out):
+        shutil.copyfile(lic, lic_out)
     render(jobs, size, actions["fps"])
     print(
         f"export_character: {len(jobs)} sequences in {os.path.join(args['out'], 'render')}. Next: "
