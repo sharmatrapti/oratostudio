@@ -133,6 +133,8 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 
 **Brief settled (2026-10-31),** written into spec 9.1. Jolly, happy "you go girl" host, late 20s, playful and witty; soft stylised 3D; fair skin, dark brown curly bob, big eyes; full body, 3/4 toward screen right, mirrored for the right slot; 13 actions (the required six plus walk, sit, present, clap, celebrate, shrug, think), every one starting and ending on the idle home pose; `sit` is a perched pose with nothing under her. Two consequences for the engine: the jacket is **recolourable** (a tint mask video, an optional `tint` in `info.json` and on the `character2d` element, default denim blue), added to WP 2.1, 2.2 and 2.4; and the soft shading means the VP9 CRF is measured in WP 2.4, not taken from the vendor's. The owner builds her in Blender; no commission. The repo carries `setup_scene.py`, the `actions.yaml` template and a packer validation pass so the Blender work is modelling, rigging and acting only. The engine is built against a synthetic test character and does not wait for her.
 
+**Amended 2026-11-07 (D16):** her first delivery is a flat 2D look drawn and animated by script in the repo; the soft-3D brief above is kept for `nikki-3d`, built after the Stage 2 gate.
+
 ## D14. Stage 0 order and dev toolchain
 
 **Decision (2026-10-29):** The implementation plan is approved with two changes.
@@ -147,6 +149,16 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 **Decision (2026-10-29, WP 1.0):** the render page uses Fabric.js 7 (pinned `7.4.0`), not the 6.9.1 that D7 and the spec named. Read from the 7.0 changelog: the breaking changes are the default `originX`/`originY` moving to `center`, a text-positioning fix, the interactive canvas target-finding refactor, the right-click defaults, and Node 20 as the minimum. None touches a `StaticCanvas` render page. Every object sets `originX: 'left'` and `originY: 'top'` explicitly, so the resolver's top-left pixel boxes map one to one and the default change cannot bite later. 7.4.0 also carries the SVG-export sanitiser fix (CVE-2026-44311), and 6.x no longer receives releases.
 
 **Why:** starting Stage 1 on the maintained major avoids a migration in WP 1.1 to 1.4, when there will be many more Fabric objects; the cost today is one explicit origin per object.
+
+## D16. Characters in two looks, one engine; 2D first
+
+**Decision (2026-11-07):** Oratostudio ships characters in two looks, a **flat 2D** look and a **soft 3D** look, because some videos want one and some the other. Both are pre-rendered to alpha video and play through the one `character2d` element, the one packer and the one `character_add` tool; a video picks a look by picking a catalogue name. Nothing in the engine changes. Real 3D at render time (GLB in three.js) stays optional in Stage 7.
+
+**Order:** the 2D look first, through the Stage 2 gate; the 3D look after, as Stage 2b beside Stages 3 and 4.
+
+**Nikki in both looks (D13 amended 2026-11-07).** Her personality, outfit, colours, 13 actions and timings stay as briefed in spec 9.1. Her first delivery is the flat look, catalogue id `nikki`; the soft-3D brief stays for `nikki-3d`. Whether `nikki-3d` is her again or a second person is decided when 2b opens.
+
+**Why 2D by script.** The 3D brief needs modelling, rigging and acting in Blender, which is human work and the longest item left in Stage 2. A flat character does not: it is vector art plus a cut-out puppet animated by numbers, so the whole 2D track is scripts in the repo (`scripts/puppet/`, spec 9.1) that write the same PNG sequences the packer already takes, and every step is reviewable as a picture. Blender stays the tool for the 3D look; the two tracks meet at the packer and never before.
 
 ## Milestone 1 acceptance
 

@@ -17,7 +17,8 @@ flowchart LR
   S4 --> S5[Stage 5<br/>Presets + templates]
   S5 --> S6[Stage 6<br/>Packaging + hardening]
   S6 -.-> S7[Stage 7<br/>Optional: 3D, particles, shaders]
-  C[Character art<br/>Blender, parallel] -.-> S2
+  C[Character art<br/>2D by script, parallel] -.-> S2
+  S2 --> S2b[Stage 2b<br/>3D-look character<br/>Blender, beside 3 and 4]
 ```
 
 | Stage | Name | What exists at the end |
@@ -80,22 +81,31 @@ The `scene-schema` deliverable landed as WP 0.2 on 2026-10-29 (D14 order). The p
 
 ## Stage 2: 2D characters (Milestone 2)
 
-**Goal:** a character of our own, authored in Blender, acts on screen and is controlled by prompts ("have Nikki wave, then talk").
+**Goal:** a character of our own acts on screen and is controlled by prompts ("have Nikki wave, then talk"). Characters come in two looks, flat 2D and soft 3D, both as alpha video through the same element (D16); this stage delivers the flat look, Stage 2b the 3D look.
 
-**Runs in parallel with Stage 1:** the character brief (look, action list, render settings) and the Blender work start as soon as the brief is agreed. The engine side lands in this stage.
+**Runs in parallel with Stage 1:** the character brief (look, action list, render settings) starts as soon as it is agreed. The engine side lands in this stage. The flat character is drawn and animated by script in the repo (spec 9.1, 2D puppet pipeline).
 
 **Deliverables**
 - `character2d` element: an alpha WebM plus `info.json` action map `{start, end, loop, crop}` per action, same shape as doc 03 section 3.
 - Action sequencing: an element carries a list of actions with durations; the renderer builds the sprite timeline and seeks the video; loops repeat; transitions between actions cut on loop boundaries.
 - Character slots (`character-left`, `character-right`) with bottom anchoring and mirror (flip) support.
 - Blender export script and checklist: action names, frame ranges, VP9 alpha encode, `info.json` generation, low/mid/high sizes.
-- First character delivered into `packages/assets/characters/<name>/` with at least: idle, talk, listen, point, wave, thumbs-up.
+- 2D puppet pipeline: an SVG puppet with parts and pivots, actions keyed in a YAML by Blender frame, a renderer that writes the beauty and mask PNG sequences the packer takes.
+- First character, Nikki in the flat look, delivered into `packages/assets/characters/nikki/` with at least: idle, talk, listen, point, wave, thumbs-up.
 - Tools: `character_add` and `character_act` (or the equivalent `element_add` forms; see spec section 6).
 
 **Exit gate**
 - A 15 s video with the character idle, waving, talking and pointing renders with no visible seams at loop boundaries.
 - "Put the character on the right and make her point at the title" resolves in one or two tool calls.
 - The same video renders from a CreateStudio alpha export dropped into `media/`, proving the element is source-agnostic (D8).
+
+### Stage 2b: the 3D look (after the gate, beside Stages 3 and 4)
+
+**Goal:** the same character in the soft-3D look of the brief, `nikki-3d`, through the same packer and element.
+
+**Deliverables:** a concept sheet written from the approved 2D design, a mesh from an image-to-3D service, Mixamo auto-rig and base motions, Blender scripts that import it, put the jacket in `Tint`, retarget the 13 actions and export; the LICENSE lists every service's terms.
+
+**Exit gate:** the Stage 2 gate video again from the 3D files, with `mid` decoded at 1080p and its per-frame cost in `docs/04`.
 
 ---
 
