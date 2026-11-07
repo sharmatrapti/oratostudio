@@ -30,6 +30,8 @@ export interface Cell {
   shapes?: Record<string, string>
   /** Show the mask pass itself instead of the beauty frame. */
   mask?: boolean
+  /** Another source folder for this cell (a side-by-side of versions). */
+  src?: string
   /** A window of the drawing, in its own pixels, scaled to fill the cell (a face close-up). */
   crop?: { x: number; y: number; width: number; height: number }
 }
@@ -67,7 +69,7 @@ export function tintFrame(beauty: PNG, mask: PNG, colour: string): PNG {
 
 /** One cell's pixels at the cell size. */
 export function renderCell(src: string, cell: Cell, size: number): PNG {
-  const { doc, keys, actions, file } = loadPuppet(src)
+  const { doc, keys, actions, file } = loadPuppet(cell.src ?? src)
   const a = actions.find((x) => x.name === cell.action)
   if (!a) throw new PuppetError(`cell ${cell.action}:${cell.frame}: no action "${cell.action}"`)
   if (cell.frame < a.frames[0] || cell.frame > a.frames[1]) {
@@ -185,6 +187,7 @@ export function parseCell(spec: string): Cell {
     else if (r === 'mask') cell.mask = true
     else if (r.startsWith('hide=')) cell.hide = r.slice(5).split(';').filter(Boolean)
     else if (r.startsWith('tint=')) cell.tint = r.slice(5)
+    else if (r.startsWith('src=')) cell.src = r.slice(4)
     else if (r.startsWith('crop=')) {
       const n = r.slice(5).split(';').map(Number)
       if (n.length !== 4 || n.some((v) => !Number.isFinite(v)) || n[2]! <= 0 || n[3]! <= 0) {
@@ -202,7 +205,7 @@ export function parseCell(spec: string): Cell {
     } else if (!cell.caption) cell.caption = r
     else
       throw new PuppetError(
-        `cell "${spec}": "${r}" is not a caption, mirror, mask, hide=, tint=, crop= or shapes=`,
+        `cell "${spec}": "${r}" is not a caption, mirror, mask, hide=, tint=, crop=, src= or shapes=`,
       )
   }
   return cell
