@@ -131,17 +131,25 @@
               <ellipse cx="1250" cy="1288" rx="16" ry="26" fill="#f6cfae"/>
             </g>
             <g id="shape:hand-near:point">
-              <ellipse cx="1286" cy="1312" rx="46" ry="48" fill="#f6cfae"/>
-              <line x1="1286" y1="1330" x2="1286" y2="1428" stroke="#f6cfae" stroke-width="34" stroke-linecap="round"/>
-              <ellipse cx="1246" cy="1296" rx="16" ry="26" fill="#f6cfae"/>
+              <!-- local +y runs along the forearm (the pointing direction); +x is the side that
+                   faces up when the arm points up and inward: the index and thumb sit there,
+                   the three curled fingers on the other side -->
+              <ellipse cx="1284" cy="1312" rx="44" ry="46" fill="#f6cfae"/>
+              <circle cx="1252" cy="1334" r="16" fill="#f6cfae"/>
+              <circle cx="1268" cy="1350" r="16" fill="#f6cfae"/>
+              <circle cx="1288" cy="1356" r="15" fill="#f6cfae"/>
+              <line x1="1312" y1="1322" x2="1318" y2="1428" stroke="#f6cfae" stroke-width="32" stroke-linecap="round"/>
+              <line x1="1302" y1="1288" x2="1340" y2="1262" stroke="#f6cfae" stroke-width="28" stroke-linecap="round"/>
             </g>
             <g id="shape:hand-near:open">
-              <ellipse cx="1286" cy="1318" rx="50" ry="50" fill="#f6cfae"/>
-              <line x1="1254" y1="1348" x2="1236" y2="1404" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1276" y1="1356" x2="1270" y2="1422" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1298" y1="1356" x2="1306" y2="1420" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1318" y1="1346" x2="1336" y2="1398" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1250" y1="1300" x2="1220" y2="1328" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <!-- palm out, fingers along +y, the thumb on the +x side, toward her head when
+                   the arm is up -->
+              <ellipse cx="1286" cy="1318" rx="50" ry="48" fill="#f6cfae"/>
+              <line x1="1318" y1="1348" x2="1336" y2="1404" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1298" y1="1356" x2="1306" y2="1422" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1276" y1="1356" x2="1270" y2="1420" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1254" y1="1346" x2="1236" y2="1398" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1322" y1="1298" x2="1354" y2="1324" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
             </g>
           </g>
         </g>

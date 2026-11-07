@@ -69,6 +69,8 @@ actions:
       - {at: 270, part: brow-far, y: 0}
       - {at: 299, part: brow-far, y: 0}
     shapes:
+      - {at: 204, part: hand-near, shape: open}
+      - {at: 305, part: hand-near, shape: rest}
       - {at: 210, part: mouth, shape: talk-a}
       - {at: 214, part: mouth, shape: talk-e}
       - {at: 217, part: mouth, shape: smile}

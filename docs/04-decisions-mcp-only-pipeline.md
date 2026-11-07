@@ -447,18 +447,18 @@ Every boundary changes less than an ordinary frame step: no seam. 60 consecutive
 
 ## 2026-11-07, dev laptop, WP 2.9 Stage 2 gate (wave, point, the gate list)
 
-`wave` and `point` keyed in `art/nikki/actions.puppet.yaml` (the near hand gained `point` and `open` shapes in `puppet.svg`), rendered at 2160 in both layers (135 frames in 29 s), then `node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk,wave,point`: 363 frames, 12.1 s. The first pack warned that `point`'s loop wrapped with a 0.26% change against 0.25% allowed, because the brow pop and the lean of the head ended inside the loop; both now end in the intro and the validation pass is silent. The wave was re-keyed the same evening on review (the elbow had folded outward; now the upper arm is out to the side and the forearm swings around vertical), rendered and packed again; the numbers below are from that pack.
+`wave` and `point` keyed in `art/nikki/actions.puppet.yaml` (the near hand gained `point` and `open` shapes in `puppet.svg`), rendered at 2160 in both layers (135 frames in 29 s), then `node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk,wave,point`: 363 frames, 12.1 s. The first pack warned that `point`'s loop wrapped with a 0.26% change against 0.25% allowed, because the brow pop and the lean of the head ended inside the loop; both now end in the intro and the validation pass is silent. The wave was re-keyed the same evening on review (the elbow had folded outward; now the upper arm is out to the side and the forearm swings around vertical), rendered and packed again; the hands were redrawn after that on a second review (the point read as a middle finger, the open hand's thumb sat on the wrong side; the talk beats took the open hand) and packed a third time; the numbers below are from that pack.
 
 | File | MB | MB per minute | Encode s |
 |---|---|---|---|
-| high.webm (2160) | 3.01 | 14.9 | 60.0 |
-| mid.webm (1080) | 1.43 | 7.1 | 22.8 |
-| low.webm (540) | 0.64 | 3.2 | 13.3 |
-| high.mask.webm | 0.73 | 3.6 | 51.4 |
-| mid.mask.webm | 0.32 | 1.6 | 14.6 |
-| low.mask.webm | 0.17 | 0.8 | 6.8 |
+| high.webm (2160) | 3.16 | 15.7 | 62.1 |
+| mid.webm (1080) | 1.50 | 7.4 | 21.4 |
+| low.webm (540) | 0.67 | 3.3 | 12.2 |
+| high.mask.webm | 0.73 | 3.6 | 40.6 |
+| mid.mask.webm | 0.32 | 1.6 | 12.7 |
+| low.mask.webm | 0.17 | 0.8 | 6.2 |
 
-The packed folder is 6.3 MB and is committed with this work package, as decided on 2026-11-01.
+The packed folder is 6.6 MB and is committed with this work package, as decided on 2026-11-01.
 
 **The Stage 2 gate** (`docs/05`), checked by `fixtures/e2e/nikki-gate.e2e.test.ts`, results in `fixtures/out/nikki-gate/measure.json`:
 
@@ -466,17 +466,17 @@ The packed folder is 6.3 MB and is committed with this work package, as decided 
 
 | Where | Change per frame |
 |---|---|
-| Inside the idle, wave, talk and point loops (median of 8 to 10 pairs) | 0.077, 0.692, 0.405, 0.059 |
+| Inside the idle, wave, talk and point loops (median of 8 to 10 pairs) | 0.077, 0.694, 0.582, 0.059 |
 | Across the cut from idle to wave (4 s) | 0.066 |
-| Across the wave loop wrap (frame 1048 back to 1013) | 0.376 |
+| Across the wave loop wrap (frame 1048 back to 1013) | 0.377 |
 | Across the cut from wave to talk (7.2 s) | 0.056 |
-| Across the cut from talk to point (10.8 s) | 0.003 |
-| Across the point loop wrap, both passes | 0.035 |
+| Across the cut from talk to point (10.8 s) | 0.002 |
+| Across the point loop wrap, both passes | 0.036 |
 
 Every boundary changes less than an ordinary step inside the loop it sits in: no seam. The 15 s draft (854x480, 450 frames) rendered through rung 1. **Passed.**
 
-2. **"Put her on the right and make her point at the title."** Through the MCP server on a project holding only the title: `character_add {asset: "nikki", slot: "character-left", actions: [...]}` from the catalogue, then one `element_edit {id, moveTo: "character-right", patch: {actions: [{name: "point"}]}}`, 6 ms. She comes out mirrored (she faces right, so the right slot flips her) and points up and inward at the title; `layout_report` finds no issue. Two calls, the edit itself one. **Passed.**
+2. **"Put her on the right and make her point at the title."** Through the MCP server on a project holding only the title: `character_add {asset: "nikki", slot: "character-left", actions: [...]}` from the catalogue, then one `element_edit {id, moveTo: "character-right", patch: {actions: [{name: "point"}]}}`, 6 to 9 ms over three runs. She comes out mirrored (she faces right, so the right slot flips her) and points up and inward at the title; `layout_report` finds no issue. Two calls, the edit itself one. **Passed.**
 
 3. **The CreateStudio export.** The same scene with Jack's folder (`art/createstudio/jack`, D8: never shipped) dropped into `media/jack/` in place of hers: the same four actions through the same element land at 0, 4, 7 and 15 s and a draft renders. His version runs 19 s because his talk is 8 s (CreateStudio exports it no shorter) and the timeline snaps each action to whole loops. His hand-written `info.json` has no `facing`, so in the left slot he points away from the title; one `facing: "left"` line would fix that, the element needs nothing. **Passed.**
 
-4. **`mid` at 1080p.** 60 consecutive seeks through `mid.webm` with its mask cost **158.9 ms per frame** on the first run and 185.8 ms on the second, the same evening, including the Playwright round trip (156 ms in WP 2.8 with two actions: the file's length does not matter, its edges do). That is 0.2x real time for any scene with a character at 1080p, against 0.56x for a plain full-frame video (2026-10-29) and the 9 ms per frame the loop itself costs. The `VideoDecoder` lever, open since WP 1.1 and promised for "WP 2.x alongside the character element", is now the one thing between a character scene and real-time rendering: a forward decode through WebCodecs hands the next frame without a seek, and the character element plays its video forward inside each loop pass by construction. **Proposed, not decided:** WP 2.11, a `VideoDecoder` path behind the same element interface for `character2d` (and the plain video element with it), measured against these 160 to 190 ms; it can run beside WP 2.10 and Stage 3.
+4. **`mid` at 1080p.** 60 consecutive seeks through `mid.webm` with its mask cost **158.9 ms per frame** on the first run, 185.8 on the second and 235.5 on the third, the same evening with other work on the laptop (the spread says the number is noisy, the floor is what counts), including the Playwright round trip (156 ms in WP 2.8 with two actions: the file's length does not matter, its edges do). That is 0.2x real time for any scene with a character at 1080p, against 0.56x for a plain full-frame video (2026-10-29) and the 9 ms per frame the loop itself costs. The `VideoDecoder` lever, open since WP 1.1 and promised for "WP 2.x alongside the character element", is now the one thing between a character scene and real-time rendering: a forward decode through WebCodecs hands the next frame without a seek, and the character element plays its video forward inside each loop pass by construction. **Proposed, not decided:** WP 2.11, a `VideoDecoder` path behind the same element interface for `character2d` (and the plain video element with it), measured against these 159 to 236 ms; it can run beside WP 2.10 and Stage 3.
