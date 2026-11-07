@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { makeCharacterSource, SOURCE } from './fixture-character.mjs'
 import {
   listFrames,
+  onlyActions,
   packCharacter,
   PackError,
   planPack,
@@ -222,5 +223,18 @@ describe.runIf(python)('Blender scripts outside Blender', { timeout: 60_000 }, (
       py('export_character.py', ['--plan', '--actions', template, '--out', 'w', '--only', 'wave']),
     )
     expect(only.jobs.map((j: { layer: string }) => j.layer)).toEqual(['beauty', 'mask'])
+  })
+})
+
+describe('--only (the art track packs as it grows)', () => {
+  it('keeps the named actions in file order, needs the default, and names the nearest action', () => {
+    const file = readActionsFile(template)
+    const some = onlyActions(file, ['talk', 'idle'])
+    expect(Object.keys(some.actions)).toEqual(['idle', 'talk'])
+    expect(planPack(some).actions.map((a) => a.name)).toEqual(['idle', 'talk'])
+    expect(() => onlyActions(file, ['talk'])).toThrow(/--only must include the default action idle/)
+    expect(() => onlyActions(file, ['idle', 'tlak'])).toThrow(
+      /--only tlak: no such action.*nearest is "talk"/,
+    )
   })
 })

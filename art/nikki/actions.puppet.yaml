@@ -1,11 +1,107 @@
 # Nikki's keys (spec 07, 9.1, the 2D puppet pipeline). Frames are the Blender frames actions.yaml
-# names. Every action starts and ends on the home pose; the renderer keys that itself.
+# names. Every action starts and ends on the home pose; the renderer keys that itself, and the
+# loop's last frame must show what its first frame shows (pack-character checks the wrap).
 springs:
-  - {part: curl-near, gain: 0.5, stiffness: 0.2, damping: 0.75, settle: 8}
-  - {part: curl-far, gain: 0.5, stiffness: 0.2, damping: 0.75, settle: 8}
+  - {part: curl-near, gain: 0.6, stiffness: 0.2, damping: 0.75, settle: 8}
+  - {part: curl-far, gain: 0.6, stiffness: 0.2, damping: 0.75, settle: 8}
 actions:
-  idle: {}
-  talk: {}
+  # 1..120, the whole action loops: a light sway, a breath, a tilt of the head, two blinks
+  idle:
+    keys:
+      - {at: 30, part: torso, rotate: 1.2}
+      - {at: 60, part: torso, rotate: 0}
+      - {at: 90, part: torso, rotate: -1.2}
+      - {at: 120, part: torso, rotate: 0}
+      - {at: 60, part: torso, y: -6}
+      - {at: 120, part: torso, y: 0}
+      - {at: 45, part: head, rotate: 1.5}
+      - {at: 90, part: head, rotate: -1.2}
+      - {at: 120, part: head, rotate: 0}
+      - {at: 60, part: arm-near, rotate: 2}
+      - {at: 120, part: arm-near, rotate: 0}
+      - {at: 60, part: arm-far, rotate: -2}
+      - {at: 120, part: arm-far, rotate: 0}
+    shapes:
+      - {at: 40, part: eyes, shape: closed}
+      - {at: 44, part: eyes, shape: open}
+      - {at: 96, part: eyes, shape: closed}
+      - {at: 100, part: eyes, shape: open}
+  # 201..308, loop 210..299: the near hand comes up and beats, the head nods, the brows pop,
+  # the mouth steps through a, e, o and the smile
+  talk:
+    keys:
+      - {at: 210, part: arm-near, rotate: -18, ease: out}
+      - {at: 255, part: arm-near, rotate: -24}
+      - {at: 299, part: arm-near, rotate: -18}
+      - {at: 308, part: arm-near, rotate: 0, ease: in}
+      - {at: 210, part: forearm-near, rotate: -112, ease: out}
+      - {at: 225, part: forearm-near, rotate: -126}
+      - {at: 240, part: forearm-near, rotate: -104}
+      - {at: 255, part: forearm-near, rotate: -132}
+      - {at: 270, part: forearm-near, rotate: -110}
+      - {at: 285, part: forearm-near, rotate: -124}
+      - {at: 299, part: forearm-near, rotate: -112}
+      - {at: 308, part: forearm-near, rotate: 0, ease: in}
+      - {at: 210, part: hand-near, rotate: 20}
+      - {at: 232, part: hand-near, rotate: 45}
+      - {at: 262, part: hand-near, rotate: 5}
+      - {at: 299, part: hand-near, rotate: 20}
+      - {at: 308, part: hand-near, rotate: 0}
+      - {at: 210, part: head, rotate: 0}
+      - {at: 230, part: head, rotate: 2}
+      - {at: 250, part: head, rotate: -1.5}
+      - {at: 270, part: head, rotate: 2.5}
+      - {at: 299, part: head, rotate: 0}
+      - {at: 210, part: torso, rotate: 0}
+      - {at: 240, part: torso, rotate: 1.5}
+      - {at: 275, part: torso, rotate: -1}
+      - {at: 299, part: torso, rotate: 0}
+      - {at: 210, part: brow-near, y: 0}
+      - {at: 222, part: brow-near, y: -14, ease: out}
+      - {at: 230, part: brow-near, y: 0}
+      - {at: 262, part: brow-near, y: -14, ease: out}
+      - {at: 270, part: brow-near, y: 0}
+      - {at: 299, part: brow-near, y: 0}
+      - {at: 210, part: brow-far, y: 0}
+      - {at: 222, part: brow-far, y: -12, ease: out}
+      - {at: 230, part: brow-far, y: 0}
+      - {at: 262, part: brow-far, y: -12, ease: out}
+      - {at: 270, part: brow-far, y: 0}
+      - {at: 299, part: brow-far, y: 0}
+    shapes:
+      - {at: 210, part: mouth, shape: talk-a}
+      - {at: 214, part: mouth, shape: talk-e}
+      - {at: 217, part: mouth, shape: smile}
+      - {at: 219, part: mouth, shape: talk-o}
+      - {at: 223, part: mouth, shape: talk-e}
+      - {at: 226, part: mouth, shape: talk-a}
+      - {at: 229, part: mouth, shape: smile}
+      - {at: 232, part: mouth, shape: talk-e}
+      - {at: 236, part: mouth, shape: talk-o}
+      - {at: 239, part: mouth, shape: talk-a}
+      - {at: 242, part: mouth, shape: smile}
+      - {at: 244, part: mouth, shape: talk-e}
+      - {at: 247, part: mouth, shape: talk-a}
+      - {at: 251, part: mouth, shape: talk-e}
+      - {at: 254, part: mouth, shape: smile}
+      - {at: 256, part: mouth, shape: talk-o}
+      - {at: 260, part: mouth, shape: talk-e}
+      - {at: 263, part: mouth, shape: talk-a}
+      - {at: 266, part: mouth, shape: smile}
+      - {at: 269, part: mouth, shape: talk-e}
+      - {at: 273, part: mouth, shape: talk-o}
+      - {at: 276, part: mouth, shape: talk-a}
+      - {at: 279, part: mouth, shape: smile}
+      - {at: 281, part: mouth, shape: talk-e}
+      - {at: 284, part: mouth, shape: talk-a}
+      - {at: 288, part: mouth, shape: talk-e}
+      - {at: 291, part: mouth, shape: smile}
+      - {at: 293, part: mouth, shape: talk-o}
+      - {at: 297, part: mouth, shape: talk-e}
+      - {at: 299, part: mouth, shape: talk-a}
+      - {at: 302, part: mouth, shape: smile}
+      - {at: 250, part: eyes, shape: closed}
+      - {at: 254, part: eyes, shape: open}
   listen: {}
   point: {}
   present: {}

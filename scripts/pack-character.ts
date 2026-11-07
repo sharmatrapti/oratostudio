@@ -18,7 +18,7 @@
 // the pack (unless --force); warnings are reported. The report gives file sizes.
 //
 //   node scripts/pack-character.ts <src> [--out <folder>] [--sizes high,mid,low] [--crf 24]
-//                                  [--keyframes 30] [--check] [--force]
+//                                  [--keyframes 30] [--only idle,talk] [--check] [--force]
 import { spawnSync } from 'node:child_process'
 import {
   copyFileSync,
@@ -39,7 +39,7 @@ import { PNG } from 'pngjs'
 import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
 import { findFfmpeg } from '@oratostudio/render-host'
-import { parseCharacterInfo, type CharacterInfoT } from '@oratostudio/scene-schema'
+import { nearest, parseCharacterInfo, type CharacterInfoT } from '@oratostudio/scene-schema'
 
 // Plain class fields: Node runs this file by stripping types, which has no parameter properties.
 export class PackError extends Error {
@@ -470,6 +470,8 @@ export interface PackOptions extends ValidateOptions {
   check?: boolean
   /** Encode even when the validation pass found errors. */
   force?: boolean
+  /** Pack only these actions (the default action among them): the art track packs as it grows. */
+  only?: string[]
   renderDir?: string
   ffmpeg?: string
 }
@@ -588,8 +590,35 @@ function encode(
 }
 
 /** Validate a source folder and, unless told otherwise, encode the character folder. */
+/** The actions file with only the named actions, the default among them. */
+export function onlyActions(file: ActionsFileT, only: string[]): ActionsFileT {
+  const names = Object.keys(file.actions)
+  const marked = names.find((n) => file.actions[n]!.default) ?? names[0]!
+  const actions: ActionsFileT['actions'] = {}
+  for (const name of only) {
+    const a = file.actions[name]
+    if (!a) {
+      const near = nearest(name, names, {})?.value
+      throw new PackError(
+        `--only ${name}: no such action in actions.yaml${near ? `; nearest is "${near}"` : ''}`,
+      )
+    }
+    actions[name] = a
+  }
+  if (!actions[marked]) {
+    throw new PackError(
+      `--only must include the default action ${marked}: the home pose is its first frame`,
+    )
+  }
+  // Keep the file's order, so the packed video runs in actions.yaml order whatever --only says.
+  const ordered: ActionsFileT['actions'] = {}
+  for (const name of names) if (actions[name]) ordered[name] = actions[name]!
+  return { ...file, actions: ordered }
+}
+
 export function packCharacter(src: string, opts: PackOptions = {}): PackReport {
-  const file = readActionsFile(join(src, 'actions.yaml'))
+  let file = readActionsFile(join(src, 'actions.yaml'))
+  if (opts.only) file = onlyActions(file, opts.only)
   const plan = planPack(file)
   const renderDir = opts.renderDir ?? join(src, 'render')
   const beauty = new Map(plan.actions.map((a) => [a.name, listFrames(renderDir, 'beauty', a)]))
@@ -726,10 +755,12 @@ export function main(argv: string[]): number {
   const opts: PackOptions = {}
   const out = flag('--out')
   const sizes = flag('--sizes')
+  const only = flag('--only')
   const crf = flag('--crf')
   const keyframes = flag('--keyframes')
   if (out) opts.out = out
   if (sizes) opts.sizes = sizes.split(',') as SizeName[]
+  if (only) opts.only = only.split(',')
   if (crf) opts.crf = Number(crf)
   if (keyframes) opts.keyframes = Number(keyframes)
   opts.check = bool('--check')
@@ -737,7 +768,7 @@ export function main(argv: string[]): number {
   const src = args[0]
   if (!src) {
     process.stderr.write(
-      'usage: node scripts/pack-character.ts <src> [--out dir] [--sizes high,mid,low] [--crf 24] [--keyframes 30] [--check] [--force]\n',
+      'usage: node scripts/pack-character.ts <src> [--out dir] [--sizes high,mid,low] [--crf 24] [--keyframes 30] [--only idle,talk] [--check] [--force]\n',
     )
     return 2
   }
