@@ -75,10 +75,23 @@
             </g>
           </g>
           <g id="part:hand-far" data-pivot="884 1272">
-            <ellipse cx="888" cy="1318" rx="48" ry="58" fill="#f6cfae"/>
-            <ellipse cx="924" cy="1288" rx="16" ry="26" fill="#f6cfae"/>
-            <g data-style="shade">
-              <ellipse cx="888" cy="1318" rx="48" ry="58" fill="#000000" fill-opacity="0.12"/>
+            <g id="shape:hand-far:rest">
+              <ellipse cx="888" cy="1318" rx="48" ry="58" fill="#f6cfae"/>
+              <ellipse cx="924" cy="1288" rx="16" ry="26" fill="#f6cfae"/>
+              <g data-style="shade">
+                <ellipse cx="888" cy="1318" rx="48" ry="58" fill="#000000" fill-opacity="0.12"/>
+              </g>
+            </g>
+            <g id="shape:hand-far:open">
+              <ellipse cx="888" cy="1318" rx="50" ry="48" fill="#f6cfae"/>
+              <line x1="856" y1="1348" x2="838" y2="1404" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="876" y1="1356" x2="868" y2="1422" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="898" y1="1356" x2="906" y2="1420" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="920" y1="1346" x2="938" y2="1398" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="924" y1="1298" x2="956" y2="1324" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <g data-style="shade">
+                <ellipse cx="888" cy="1318" rx="50" ry="48" fill="#000000" fill-opacity="0.12"/>
+              </g>
             </g>
           </g>
         </g>
@@ -150,6 +163,15 @@
               <line x1="1276" y1="1356" x2="1270" y2="1420" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
               <line x1="1254" y1="1346" x2="1236" y2="1398" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
               <line x1="1322" y1="1298" x2="1354" y2="1324" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+            </g>
+            <g id="shape:hand-near:thumb">
+              <!-- a fist with the thumb along +y, the forearm's direction: up when the forearm is up -->
+              <ellipse cx="1282" cy="1322" rx="44" ry="50" fill="#f6cfae"/>
+              <circle cx="1250" cy="1290" r="15" fill="#f6cfae"/>
+              <circle cx="1246" cy="1314" r="15" fill="#f6cfae"/>
+              <circle cx="1248" cy="1338" r="15" fill="#f6cfae"/>
+              <circle cx="1254" cy="1360" r="14" fill="#f6cfae"/>
+              <line x1="1300" y1="1310" x2="1304" y2="1392" stroke="#f6cfae" stroke-width="44" stroke-linecap="round"/>
             </g>
           </g>
         </g>
