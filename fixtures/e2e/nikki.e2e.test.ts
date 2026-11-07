@@ -35,6 +35,11 @@ const nikkiDir = join(charactersDir, 'nikki')
 const outDir = join(repoRoot, 'fixtures', 'out', 'nikki')
 const packed = existsSync(join(nikkiDir, 'info.json'))
 const FPS = 30
+const measured: Record<string, unknown> = {}
+function record(key: string, value: unknown) {
+  measured[key] = value
+  writeFileSync(join(outDir, 'measure.json'), JSON.stringify(measured, null, 2) + '\n')
+}
 
 let session: RenderSession | null = null
 let probe: HostProbeResult
@@ -155,7 +160,7 @@ describe.skipIf(!packed)('Nikki idle then talk at 1080p (WP 2.8)', () => {
     expect(
       Math.abs(jacket[0]! - 0x1f) + Math.abs(jacket[1]! - 0x6f) + Math.abs(jacket[2]! - 0xeb),
     ).toBeLessThan(40)
-    const chinos = px(png, 1080, 1400)
+    const chinos = px(png, 1150, 1400)
     expect(
       Math.abs(chinos[0]! - 0x8a) + Math.abs(chinos[1]! - 0x81) + Math.abs(chinos[2]! - 0x78),
     ).toBeLessThan(40)
@@ -169,6 +174,7 @@ describe.skipIf(!packed)('Nikki idle then talk at 1080p (WP 2.8)', () => {
     const cut = await changeAcross(239)
     const talkUsual = await usualChange(262, 270)
     const talkWrap = await changeAcross(338)
+    record('changePerFrame', { idleUsual, idleWrap, cut, talkUsual, talkWrap })
     console.log(
       `change per frame (mean abs RGB over the box): idle usual ${idleUsual.toFixed(3)}, idle wrap ${idleWrap.toFixed(3)}, idle->talk cut ${cut.toFixed(3)}, talk usual ${talkUsual.toFixed(3)}, talk wrap ${talkWrap.toFixed(3)}`,
     )
@@ -195,6 +201,7 @@ describe.skipIf(!packed)('Nikki idle then talk at 1080p (WP 2.8)', () => {
     const t0 = performance.now()
     for (let n = 251; n <= 310; n++) await frameAt(at(n))
     const ms = (performance.now() - t0) / 60
+    record('seekMsPerFrame1080pMidWithMask', Number(ms.toFixed(1)))
     console.log(`1080p seek cost with the mask, mid file: ${ms.toFixed(1)} ms per frame`)
     expect(ms).toBeLessThan(500)
   }, 120_000)
@@ -207,6 +214,13 @@ describe.skipIf(!packed)('Nikki idle then talk at 1080p (WP 2.8)', () => {
       quality: 'draft',
       probe,
       projectDir: charactersDir,
+    })
+    record('draft', {
+      width: r.width,
+      height: r.height,
+      frames: r.frames,
+      duration: r.duration,
+      rung: r.outcome.rung,
     })
     console.log(
       `draft render: ${r.width}x${r.height}, ${r.frames} frames, ${r.duration} s, rung ${r.outcome.rung}`,

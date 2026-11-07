@@ -417,3 +417,30 @@ Chrome honours `prefer-hardware`: rung 1 encodes on the GTX 1650 Ti, rung 2 on t
 | 2160 | 307.4 |
 
 At 2160 the cost is PNG encoding of a 2160 square, not the vector work (the drawing has a dozen shapes). The template's 1110 frames in two layers are about 2220 files, so a full 13-action character renders in about 12 minutes at 2160; Nikki's own drawing, with many more paths, is measured when she is packed (WP 2.8). The first run of the renderer took 170 ms per file at 108 px because resvg scanned the system fonts on every call; `loadSystemFonts: false` removed it (the puppet draws no text).
+
+## 2026-11-07, dev laptop, WP 2.8 Nikki packed (idle and talk)
+
+`node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk`, her flat drawing rendered by `render-puppet.ts` at 2160 (228 frames, 7.6 s, two layers), VP9 CRF 24, keyframe every 30 frames, validation pass silent, `groundY` measured 2073:
+
+| File | MB | MB per minute | Encode s |
+|---|---|---|---|
+| high.webm (2160) | 1.81 | 14.3 | 41.9 |
+| mid.webm (1080) | 0.84 | 6.7 | 15.6 |
+| low.webm (540) | 0.37 | 2.9 | 7.8 |
+| high.mask.webm | 0.44 | 3.5 | 23.4 |
+| mid.mask.webm | 0.18 | 1.4 | 8.4 |
+| low.mask.webm | 0.10 | 0.8 | 3.9 |
+
+**CRF by eye** (the open point from WP 2.4): `mid` packed at CRF 20, 24 and 28 is 7.6, 6.7 and 5.4 MB per minute, and the same talk frame from each, cropped to the face and the jacket next to the source PNG, shows no difference I can see at the review scale: flat colour with no gradients is the easy case for VP9. **CRF 24 stays** the default. The soft-3D look of `nikki-3d` will need this measured again, as WP 2.4 said. The vendor's `high.webm` is 247 MB for 113 s (131 MB per minute); Nikki's flat look is nine times smaller per minute at the same size.
+
+**Scene proof at 1080p** (`fixtures/e2e/nikki.e2e.test.ts`, results in `fixtures/out/nikki/measure.json`): Nikki in `character-left` of a 1920x1080 scene, idle for two loops then talk, the resolver picking `mid.webm` and its mask, the jacket in the project's brand colour. Mean absolute RGB change over her box between consecutive frames:
+
+| Where | Change per frame |
+|---|---|
+| Inside the idle loop (median of 8 pairs) | 0.077 |
+| Across the idle loop wrap (frame 120 back to 1) | 0.062 |
+| Across the cut from idle to talk (both on the home pose) | 0.062 |
+| Inside the talk loop (median of 8 pairs) | 0.244 |
+| Across the talk loop wrap (frame 299 back to 210) | 0.057 |
+
+Every boundary changes less than an ordinary frame step: no seam. 60 consecutive seeks at 1080p through `mid.webm` with its mask cost **156 ms per frame** including the Playwright round trip, against 67.7 ms for the synthetic 2160 px character by the same automatic choice (2026-11-01): her frames carry far more edges than the synthetic one's flat blocks, and the mask decode is no longer free. The Stage 2 gate (WP 2.9) repeats this measurement with her four actions and is where the `VideoDecoder` lever (open since WP 1.1) is weighed. A 14 s draft (854x480, 420 frames) rendered through rung 1.
