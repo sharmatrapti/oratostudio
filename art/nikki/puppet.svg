@@ -133,72 +133,67 @@
 
       <!-- head -->
       <g id="part:head" data-pivot="1082 700">
-        <!-- hair, the back volume of the curly bob: wide, textured with curls along the outline, down to the shoulders at the sides, arched up behind the chin -->
-        <path d="M 1080 300 C 1190 300 1270 335 1305 400 C 1340 450 1345 540 1340 620 C 1336 700 1335 780 1300 830 Q 1270 850 1250 825 Q 1225 845 1205 815 Q 1185 795 1178 760 Q 1160 700 1150 660 L 1010 660 Q 1000 700 982 760 Q 975 795 955 815 Q 935 845 910 825 Q 890 850 860 830 C 825 780 824 700 820 620 C 815 540 820 450 855 400 C 890 335 970 300 1080 300 Z" fill="#4a2c1a"/>
+        <!-- hair, the back volume of the curly bob: shoulder length, curls along the outline, arched up behind the chin -->
+        <path d="M 1080 300 C 1190 300 1270 335 1305 400 C 1340 450 1345 540 1340 620 C 1338 690 1330 750 1290 790 Q 1255 805 1230 780 Q 1200 790 1180 760 Q 1160 700 1150 660 L 1010 660 Q 1000 700 980 760 Q 960 790 930 780 Q 905 805 870 790 C 830 750 822 690 820 620 C 815 540 820 450 855 400 C 890 335 970 300 1080 300 Z" fill="#4a2c1a"/>
         <circle cx="965" cy="325" r="72" fill="#4a2c1a"/>
         <circle cx="1080" cy="296" r="80" fill="#4a2c1a"/>
         <circle cx="1195" cy="325" r="72" fill="#4a2c1a"/>
         <circle cx="872" cy="415" r="76" fill="#4a2c1a"/>
         <circle cx="1288" cy="415" r="76" fill="#4a2c1a"/>
-        <circle cx="850" cy="540" r="78" fill="#4a2c1a"/>
-        <circle cx="1310" cy="540" r="78" fill="#4a2c1a"/>
-        <circle cx="858" cy="670" r="76" fill="#4a2c1a"/>
-        <circle cx="1302" cy="670" r="76" fill="#4a2c1a"/>
-        <circle cx="885" cy="790" r="68" fill="#4a2c1a"/>
-        <circle cx="1275" cy="790" r="68" fill="#4a2c1a"/>
-        <circle cx="932" cy="848" r="56" fill="#4a2c1a"/>
-        <circle cx="1228" cy="848" r="56" fill="#4a2c1a"/>
+        <circle cx="850" cy="545" r="78" fill="#4a2c1a"/>
+        <circle cx="1310" cy="545" r="78" fill="#4a2c1a"/>
+        <circle cx="862" cy="680" r="72" fill="#4a2c1a"/>
+        <circle cx="1298" cy="680" r="72" fill="#4a2c1a"/>
+        <circle cx="900" cy="770" r="58" fill="#4a2c1a"/>
+        <circle cx="1260" cy="770" r="58" fill="#4a2c1a"/>
         <g data-style="shade">
-          <path d="M 860 830 C 825 780 824 700 820 620 C 815 540 820 450 855 400 C 862 480 866 580 888 680 Q 902 760 918 825 Q 892 850 860 830 Z" fill="#000000" fill-opacity="0.12"/>
-          <circle cx="885" cy="790" r="68" fill="#000000" fill-opacity="0.08"/>
-          <circle cx="932" cy="848" r="56" fill="#000000" fill-opacity="0.08"/>
+          <path d="M 870 790 C 830 750 822 690 820 620 C 815 540 820 450 855 400 C 862 480 866 580 888 680 Q 900 740 918 790 Q 892 805 870 790 Z" fill="#000000" fill-opacity="0.12"/>
+          <circle cx="900" cy="770" r="58" fill="#000000" fill-opacity="0.08"/>
         </g>
-        <ellipse cx="896" cy="540" rx="24" ry="32" fill="#f6cfae"/>
-        <ellipse cx="899" cy="543" rx="12" ry="17" fill="#e8b093"/>
 
         <!-- face -->
         <ellipse cx="1080" cy="532" rx="186" ry="170" fill="#f6cfae"/>
-        <ellipse cx="1083" cy="640" rx="128" ry="68" fill="#f6cfae"/>
+        <ellipse cx="1080" cy="640" rx="128" ry="68" fill="#f6cfae"/>
         <g data-style="shade">
           <path d="M 905 455 Q 1080 485 1255 455 Q 1255 420 1080 405 Q 905 420 905 455 Z" fill="#000000" fill-opacity="0.08"/>
-          <path d="M 960 690 Q 1085 745 1210 690 Q 1085 718 960 690 Z" fill="#000000" fill-opacity="0.08"/>
+          <path d="M 955 690 Q 1080 745 1205 690 Q 1080 718 955 690 Z" fill="#000000" fill-opacity="0.08"/>
         </g>
-        <ellipse cx="985" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
-        <ellipse cx="1195" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
-        <path d="M 1166 548 Q 1216 582 1176 612 Q 1194 582 1166 548 Z" fill="#e8b093"/>
-        <path d="M 1170 552 Q 1210 582 1178 608" fill="none" stroke="#d99a7a" stroke-width="8" stroke-linecap="round"/>
+        <ellipse cx="980" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
+        <ellipse cx="1180" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
+        <path d="M 1062 594 Q 1080 612 1098 594" fill="none" stroke="#d99a7a" stroke-width="9" stroke-linecap="round"/>
 
         <!-- eyes -->
         <g id="part:eyes" data-pivot="1080 525">
           <g id="shape:eyes:open">
-            <ellipse cx="1005" cy="527" rx="44" ry="54" fill="#ffffff"/>
-            <circle cx="1011" cy="532" r="28" fill="#5a3a22"/>
-            <circle cx="1013" cy="534" r="13" fill="#1a1210"/>
-            <circle cx="999" cy="516" r="9" fill="#ffffff"/>
-            <ellipse cx="1150" cy="527" rx="50" ry="60" fill="#ffffff"/>
-            <circle cx="1157" cy="532" r="32" fill="#5a3a22"/>
-            <circle cx="1159" cy="534" r="15" fill="#1a1210"/>
-            <circle cx="1143" cy="513" r="10" fill="#ffffff"/>
+            <ellipse cx="1005" cy="527" rx="50" ry="60" fill="#ffffff"/>
+            <circle cx="1010" cy="532" r="32" fill="#5a3a22"/>
+            <circle cx="1012" cy="534" r="15" fill="#1a1210"/>
+            <circle cx="998" cy="513" r="10" fill="#ffffff"/>
+            <ellipse cx="1155" cy="527" rx="50" ry="60" fill="#ffffff"/>
+            <circle cx="1150" cy="532" r="32" fill="#5a3a22"/>
+            <circle cx="1148" cy="534" r="15" fill="#1a1210"/>
+            <circle cx="1138" cy="513" r="10" fill="#ffffff"/>
           </g>
           <g id="shape:eyes:closed">
-            <path d="M 963 530 Q 1005 566 1047 530" fill="none" stroke="#3d2415" stroke-width="10" stroke-linecap="round"/>
-            <path d="M 1102 532 Q 1150 570 1198 532" fill="none" stroke="#3d2415" stroke-width="10" stroke-linecap="round"/>
+            <path d="M 960 530 Q 1005 566 1050 530" fill="none" stroke="#3d2415" stroke-width="10" stroke-linecap="round"/>
+            <path d="M 1110 530 Q 1155 566 1200 530" fill="none" stroke="#3d2415" stroke-width="10" stroke-linecap="round"/>
           </g>
           <g id="shape:eyes:wink">
-            <ellipse cx="1005" cy="527" rx="44" ry="54" fill="#ffffff"/>
-            <circle cx="1011" cy="532" r="28" fill="#5a3a22"/>
-            <circle cx="1013" cy="534" r="13" fill="#1a1210"/>
-            <circle cx="999" cy="516" r="9" fill="#ffffff"/>
-            <path d="M 1102 532 Q 1150 570 1198 532" fill="none" stroke="#3d2415" stroke-width="10" stroke-linecap="round"/>
+            <ellipse cx="1005" cy="527" rx="50" ry="60" fill="#ffffff"/>
+            <circle cx="1010" cy="532" r="32" fill="#5a3a22"/>
+            <circle cx="1012" cy="534" r="15" fill="#1a1210"/>
+            <circle cx="998" cy="513" r="10" fill="#ffffff"/>
+            <path d="M 1110 530 Q 1155 566 1200 530" fill="none" stroke="#3d2415" stroke-width="10" stroke-linecap="round"/>
           </g>
           <g id="shape:eyes:happy">
-            <path d="M 963 540 Q 1005 496 1047 540" fill="none" stroke="#3d2415" stroke-width="11" stroke-linecap="round"/>
-            <path d="M 1102 542 Q 1150 494 1198 542" fill="none" stroke="#3d2415" stroke-width="11" stroke-linecap="round"/>
+            <path d="M 960 540 Q 1005 496 1050 540" fill="none" stroke="#3d2415" stroke-width="11" stroke-linecap="round"/>
+            <path d="M 1110 540 Q 1155 496 1200 540" fill="none" stroke="#3d2415" stroke-width="11" stroke-linecap="round"/>
           </g>
         </g>
 
         <!-- mouth -->
-        <g id="part:mouth" data-pivot="1105 640">
+        <g id="part:mouth" data-pivot="1080 640">
+          <g transform="translate(-25 0)">
           <g id="shape:mouth:smile">
             <path d="M 1020 620 Q 1105 728 1190 620 Q 1105 642 1020 620 Z" fill="#5a1f24"/>
             <path d="M 1034 625 Q 1105 645 1176 625 Q 1105 690 1034 625 Z" fill="#ffffff"/>
@@ -228,6 +223,7 @@
             <path d="M 1032 642 Q 1110 708 1190 616" fill="none" stroke="#c9605c" stroke-width="14" stroke-linecap="round"/>
           </g>
         </g>
+        </g>
 
         <!-- fringe: a row of curls along the hairline, parted on the far side -->
         <path d="M 858 470 C 866 400 930 325 1010 310 C 1090 292 1200 300 1270 360 C 1300 390 1302 430 1292 452 L 1292 410 L 858 425 Z" fill="#4a2c1a"/>
@@ -246,10 +242,10 @@
 
         <!-- brows -->
         <g id="part:brow-far" data-pivot="1005 452">
-          <path d="M 955 466 Q 1005 436 1055 462" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
+          <path d="M 950 464 Q 1005 430 1062 468" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
         </g>
-        <g id="part:brow-near" data-pivot="1145 452">
-          <path d="M 1090 464 Q 1145 430 1202 468" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
+        <g id="part:brow-near" data-pivot="1155 452">
+          <path d="M 1098 468 Q 1155 430 1210 464" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
         </g>
 
         <!-- curls beside the face, down to the shoulders, on springs -->
@@ -257,18 +253,15 @@
           <circle cx="868" cy="640" r="62" fill="#4a2c1a"/>
           <circle cx="846" cy="712" r="56" fill="#4a2c1a"/>
           <circle cx="880" cy="780" r="50" fill="#4a2c1a"/>
-          <circle cx="850" cy="838" r="44" fill="#4a2c1a"/>
-          <g data-style="shade">
+                    <g data-style="shade">
             <circle cx="846" cy="712" r="56" fill="#000000" fill-opacity="0.10"/>
-            <circle cx="850" cy="838" r="44" fill="#000000" fill-opacity="0.10"/>
-          </g>
+                      </g>
         </g>
         <g id="part:curl-near" data-pivot="1265 560">
           <circle cx="1292" cy="640" r="64" fill="#4a2c1a"/>
           <circle cx="1316" cy="712" r="58" fill="#4a2c1a"/>
           <circle cx="1282" cy="782" r="52" fill="#4a2c1a"/>
-          <circle cx="1312" cy="840" r="46" fill="#4a2c1a"/>
-        </g>
+                  </g>
       </g>
     </g>
   </g>
