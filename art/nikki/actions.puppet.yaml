@@ -1,0 +1,19 @@
+# Nikki's keys (spec 07, 9.1, the 2D puppet pipeline). Frames are the Blender frames actions.yaml
+# names. Every action starts and ends on the home pose; the renderer keys that itself.
+springs:
+  - {part: curl-near, gain: 0.5, stiffness: 0.2, damping: 0.75, settle: 8}
+  - {part: curl-far, gain: 0.5, stiffness: 0.2, damping: 0.75, settle: 8}
+actions:
+  idle: {}
+  talk: {}
+  listen: {}
+  point: {}
+  present: {}
+  wave: {}
+  thumbs-up: {}
+  clap: {}
+  celebrate: {}
+  shrug: {}
+  think: {}
+  walk: {}
+  sit: {}

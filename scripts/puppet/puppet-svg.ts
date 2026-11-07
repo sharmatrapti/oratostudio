@@ -246,6 +246,8 @@ export interface PoseOptions {
   layer?: Layer
   /** Flip the whole drawing left to right (the right slot's view). */
   mirror?: boolean
+  /** Hide every <g data-style="..."> whose style is listed: the drawing's optional layers. */
+  hide?: string[]
 }
 
 /** The posed SVG text for one frame. */
@@ -289,6 +291,10 @@ export function poseSvg(doc: PuppetDoc, pose: Pose, opts: PoseOptions = {}): str
         const part = doc.parts.get(t.shape.part)!
         const shown = pose.shapes.get(t.shape.part) ?? part.shapes[0]
         if (shown !== t.shape.name) inject.push('display="none"')
+      }
+      const style = t.attrs.get('data-style')
+      if (style && opts.hide?.includes(style) && !inject.includes('display="none"')) {
+        inject.push('display="none"')
       }
       if (inject.length > 0) {
         raw = raw.replace(/\s*\/?>$/, (end) => ` ${inject.join(' ')}${end.trim()}`)

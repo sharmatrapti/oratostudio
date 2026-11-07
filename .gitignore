@@ -13,9 +13,17 @@ Thumbs.db
 fixtures/media/gen/
 videos/
 __pycache__/
-# Character source art (.blend, textures, render/ PNGs): large, rebuilt from Blender, backed up
-# outside git. Only the packed folder in packages/assets/characters/ is committed (spec 9.1).
-art/
+# Character source art: the .blend, textures and render/ PNGs are large, rebuilt from Blender
+# and backed up outside git; only the packed folder in packages/assets/characters/ is committed
+# (spec 9.1). A 2D puppet's source is small text and is committed: puppet.svg, its keys,
+# actions.yaml and LICENSE (decided 2026-11-07, WP 2.7).
+art/*
+!art/*/
+art/*/*
+!art/*/puppet.svg
+!art/*/actions.puppet.yaml
+!art/*/actions.yaml
+!art/*/LICENSE
 # Nikki's packed folder is re-packed after every new action while the art track runs; it is
 # committed once, when she is final, at the Stage 2 gate (decided 2026-11-01, docs/08 WP 2.5).
 packages/assets/characters/nikki/
