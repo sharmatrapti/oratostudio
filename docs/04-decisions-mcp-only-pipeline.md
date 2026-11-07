@@ -405,3 +405,15 @@ The gate question (do rungs 1 and 2 really differ, given their near-equal times?
 | 2, `prefer-software` | 7.18 s (2.8x) | **0%** (one 6 to 7% blip from the probe's own test encode, present on both) | 13 to 34% (software encode + raster) |
 
 Chrome honours `prefer-hardware`: rung 1 encodes on the GTX 1650 Ti, rung 2 on the CPU. The times are close because the encoder is idle most of the time; the loop spends about 9 ms per frame in the Playwright `evaluate` round trip and `VideoFrame` creation, so the pipeline, not the encoder, sets the speed. Consequence: the probe's `defaultRung: 1` and its hardware label are correct. If Stage 1 ever needs rung 1 faster, the lever is batching several frames per `evaluate` call, not the encoder. Not open.
+
+## 2026-11-07, dev laptop, WP 2.6 puppet rasterising
+
+`scripts/puppet/render-puppet.ts` on the synthetic 216 px puppet (`scripts/puppet/fixture-puppet.ts`) scaled up with `--size`, the 30-frame `wave` in both layers, wall time per PNG written (pose, `@resvg/resvg-js` rasterise, PNG encode, write), single thread:
+
+| Render width | ms per file |
+|---|---|
+| 540 | 13.7 |
+| 1080 | 56.5 |
+| 2160 | 307.4 |
+
+At 2160 the cost is PNG encoding of a 2160 square, not the vector work (the drawing has a dozen shapes). The template's 1110 frames in two layers are about 2220 files, so a full 13-action character renders in about 12 minutes at 2160; Nikki's own drawing, with many more paths, is measured when she is packed (WP 2.8). The first run of the renderer took 170 ms per file at 108 px because resvg scanned the system fonts on every call; `loadSystemFonts: false` removed it (the puppet draws no text).

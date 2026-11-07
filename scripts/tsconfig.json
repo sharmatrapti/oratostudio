@@ -7,5 +7,11 @@
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": false
   },
-  "include": ["*.ts", "*.d.mts", "../fixtures/e2e/pack-character.e2e.test.ts"]
+  "include": [
+    "*.ts",
+    "*.d.mts",
+    "puppet/*.ts",
+    "../fixtures/e2e/pack-character.e2e.test.ts",
+    "../fixtures/e2e/puppet.e2e.test.ts"
+  ]
 }
