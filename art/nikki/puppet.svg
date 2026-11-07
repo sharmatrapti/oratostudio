@@ -16,6 +16,8 @@
         <line x1="1010" y1="1190" x2="988" y2="1600" stroke="#000000" stroke-opacity="0.12" stroke-width="130" stroke-linecap="round"/>
       </g>
       <g id="part:shin-far" data-pivot="988 1600">
+        <circle cx="988" cy="1600" r="64" fill="#8a8178"/>
+        <g data-style="shade"><circle cx="988" cy="1600" r="64" fill="#000000" fill-opacity="0.12"/></g>
         <line x1="988" y1="1600" x2="1000" y2="1995" stroke="#8a8178" stroke-width="110" stroke-linecap="round"/>
         <g data-style="shade">
           <line x1="988" y1="1600" x2="1000" y2="1995" stroke="#000000" stroke-opacity="0.12" stroke-width="110" stroke-linecap="round"/>
@@ -34,6 +36,7 @@
     <g id="part:leg-near" data-pivot="1150 1190">
       <line x1="1150" y1="1190" x2="1182" y2="1600" stroke="#8a8178" stroke-width="130" stroke-linecap="round"/>
       <g id="part:shin-near" data-pivot="1182 1600">
+        <circle cx="1182" cy="1600" r="64" fill="#8a8178"/>
         <line x1="1182" y1="1600" x2="1180" y2="1995" stroke="#8a8178" stroke-width="110" stroke-linecap="round"/>
         <g id="part:sneaker-near" data-pivot="1180 1990">
           <path d="M 1115 1985 L 1245 1985 Q 1315 1995 1327 2040 Q 1327 2074 1295 2074 L 1125 2074 Q 1105 2074 1105 2050 Z" fill="#efebe5"/>
@@ -89,21 +92,21 @@
       </g>
 
       <!-- cream top with a scoop neckline -->
-      <path d="M 870 790 Q 880 740 940 735 L 1030 735 Q 1085 795 1140 735 L 1220 735 Q 1280 740 1290 790 L 1256 1160 L 904 1160 Z" fill="#f3e8d2"/>
+      <path d="M 876 802 Q 884 748 944 738 L 1030 735 Q 1085 795 1140 735 L 1220 735 Q 1276 748 1284 802 L 1256 1160 L 904 1160 Z" fill="#f3e8d2"/>
       <g data-style="shade">
         <path d="M 1000 760 Q 1085 830 1170 760 Q 1085 770 1000 760 Z" fill="#000000" fill-opacity="0.08"/>
       </g>
 
       <!-- cropped jacket, the tint zone, drawn near white -->
       <g id="part:jacket" data-pivot="1080 780" data-tint="1">
-        <path d="M 870 790 Q 880 740 940 735 L 1062 735 L 1032 1092 Q 1030 1112 1008 1112 L 905 1112 Q 880 1112 882 1086 Z" fill="#f4f4f4"/>
-        <path d="M 1108 735 L 1220 735 Q 1280 740 1290 790 L 1278 1086 Q 1280 1112 1255 1112 L 1152 1112 Q 1130 1112 1132 1092 Z" fill="#f4f4f4"/>
+        <path d="M 876 802 Q 884 748 944 738 L 1062 735 L 1032 1092 Q 1030 1112 1008 1112 L 905 1112 Q 880 1112 882 1086 Z" fill="#f4f4f4"/>
+        <path d="M 1108 735 L 1220 735 Q 1276 748 1284 802 L 1278 1086 Q 1280 1112 1255 1112 L 1152 1112 Q 1130 1112 1132 1092 Z" fill="#f4f4f4"/>
         <!-- lapels, a touch darker so the fold reads after the multiply -->
         <path d="M 1062 735 L 1000 860 L 1046 870 Z" fill="#e4e4e4"/>
         <path d="M 1108 735 L 1176 862 L 1124 872 Z" fill="#e4e4e4"/>
         <g data-style="shade">
           <path d="M 1062 735 L 1032 1092 Q 1030 1112 1008 1112 L 990 1112 L 1022 740 Z" fill="#000000" fill-opacity="0.07"/>
-          <path d="M 870 790 Q 880 740 940 735 L 955 735 L 930 1112 L 905 1112 Q 880 1112 882 1086 Z" fill="#000000" fill-opacity="0.07"/>
+          <path d="M 876 802 Q 884 748 944 738 L 955 735 L 930 1112 L 905 1112 Q 880 1112 882 1086 Z" fill="#000000" fill-opacity="0.07"/>
         </g>
       </g>
 
@@ -162,15 +165,8 @@
         </g>
         <ellipse cx="985" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
         <ellipse cx="1195" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
-        <path d="M 1172 560 Q 1204 585 1174 602" fill="none" stroke="#d99a7a" stroke-width="9" stroke-linecap="round"/>
-
-        <!-- brows -->
-        <g id="part:brow-far" data-pivot="1005 452">
-          <path d="M 955 466 Q 1005 436 1055 462" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
-        </g>
-        <g id="part:brow-near" data-pivot="1145 452">
-          <path d="M 1090 464 Q 1145 430 1202 468" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
-        </g>
+        <path d="M 1166 548 Q 1216 582 1176 612 Q 1194 582 1166 548 Z" fill="#e8b093"/>
+        <path d="M 1170 552 Q 1210 582 1178 608" fill="none" stroke="#d99a7a" stroke-width="8" stroke-linecap="round"/>
 
         <!-- eyes -->
         <g id="part:eyes" data-pivot="1080 525">
@@ -233,10 +229,27 @@
           </g>
         </g>
 
-        <!-- fringe, three soft scallops, parted on the far side and swept toward screen right -->
-        <path d="M 858 470 C 866 400 930 325 1010 310 C 1090 292 1200 300 1270 360 C 1300 390 1302 430 1292 452 Q 1230 400 1170 450 Q 1110 390 1050 440 Q 990 390 935 450 Q 900 430 858 470 Z" fill="#4a2c1a"/>
+        <!-- fringe: a row of curls along the hairline, parted on the far side -->
+        <path d="M 858 470 C 866 400 930 325 1010 310 C 1090 292 1200 300 1270 360 C 1300 390 1302 430 1292 452 L 1292 410 L 858 425 Z" fill="#4a2c1a"/>
+        <circle cx="882" cy="440" r="44" fill="#4a2c1a"/>
+        <circle cx="936" cy="396" r="48" fill="#4a2c1a"/>
+        <circle cx="996" cy="378" r="54" fill="#4a2c1a"/>
+        <circle cx="1060" cy="368" r="56" fill="#4a2c1a"/>
+        <circle cx="1124" cy="372" r="54" fill="#4a2c1a"/>
+        <circle cx="1186" cy="386" r="50" fill="#4a2c1a"/>
+        <circle cx="1244" cy="410" r="46" fill="#4a2c1a"/>
+        <circle cx="1288" cy="444" r="40" fill="#4a2c1a"/>
         <g data-style="shade">
-          <path d="M 858 470 C 866 400 930 325 1010 310 C 990 350 975 385 965 410 Q 940 420 905 436 Q 880 450 858 470 Z" fill="#000000" fill-opacity="0.07"/>
+          <circle cx="882" cy="440" r="44" fill="#000000" fill-opacity="0.10"/>
+          <circle cx="936" cy="396" r="48" fill="#000000" fill-opacity="0.08"/>
+        </g>
+
+        <!-- brows -->
+        <g id="part:brow-far" data-pivot="1005 452">
+          <path d="M 955 466 Q 1005 436 1055 462" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
+        </g>
+        <g id="part:brow-near" data-pivot="1145 452">
+          <path d="M 1090 464 Q 1145 430 1202 468" fill="none" stroke="#3d2415" stroke-width="22" stroke-linecap="round"/>
         </g>
 
         <!-- curls beside the face, down to the shoulders, on springs -->
