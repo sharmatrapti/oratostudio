@@ -144,30 +144,32 @@ actions:
       - {at: 604, part: hand-near, shape: point}
       - {at: 667, part: hand-near, shape: rest}
   present: {}
-  # 1001..1060, loop 1013..1048: the near arm swings up, the open hand waves three times in the
-  # loop (one wave every 12 frames), the head tilts to that side, the curls bounce on their
-  # springs, the eyes go happy for the loop
+  # 1001..1060, loop 1013..1048: the near upper arm comes out to the side, about 30 degrees
+  # above level, the forearm folds up to vertical and swings 20 degrees either side of it
+  # three times a loop (one wave every 12 frames) with the open hand flapping against it; the
+  # head tilts that way, the curls bounce on their springs, the eyes go happy for the loop
   wave:
     keys:
-      - {at: 1013, part: arm-near, rotate: -140, ease: out}
-      - {at: 1049, part: arm-near, rotate: -140}
+      - {at: 1007, part: arm-near, rotate: -60, ease: out}
+      - {at: 1013, part: arm-near, rotate: -110, ease: out}
+      - {at: 1049, part: arm-near, rotate: -110}
       - {at: 1060, part: arm-near, rotate: 0, ease: in}
-      - {at: 1007, part: forearm-near, rotate: -30, ease: out}
-      - {at: 1013, part: forearm-near, rotate: -10}
-      - {at: 1019, part: forearm-near, rotate: 40}
-      - {at: 1025, part: forearm-near, rotate: -10}
-      - {at: 1031, part: forearm-near, rotate: 40}
-      - {at: 1037, part: forearm-near, rotate: -10}
-      - {at: 1043, part: forearm-near, rotate: 40}
-      - {at: 1049, part: forearm-near, rotate: -10}
+      - {at: 1007, part: forearm-near, rotate: -80, ease: out}
+      - {at: 1013, part: forearm-near, rotate: -45}
+      - {at: 1019, part: forearm-near, rotate: -78}
+      - {at: 1025, part: forearm-near, rotate: -45}
+      - {at: 1031, part: forearm-near, rotate: -78}
+      - {at: 1037, part: forearm-near, rotate: -45}
+      - {at: 1043, part: forearm-near, rotate: -78}
+      - {at: 1049, part: forearm-near, rotate: -45}
       - {at: 1060, part: forearm-near, rotate: 0, ease: in}
-      - {at: 1013, part: hand-near, rotate: -18}
-      - {at: 1019, part: hand-near, rotate: 18}
-      - {at: 1025, part: hand-near, rotate: -18}
-      - {at: 1031, part: hand-near, rotate: 18}
-      - {at: 1037, part: hand-near, rotate: -18}
-      - {at: 1043, part: hand-near, rotate: 18}
-      - {at: 1049, part: hand-near, rotate: -18}
+      - {at: 1013, part: hand-near, rotate: 12}
+      - {at: 1019, part: hand-near, rotate: -12}
+      - {at: 1025, part: hand-near, rotate: 12}
+      - {at: 1031, part: hand-near, rotate: -12}
+      - {at: 1037, part: hand-near, rotate: 12}
+      - {at: 1043, part: hand-near, rotate: -12}
+      - {at: 1049, part: hand-near, rotate: 12}
       - {at: 1060, part: hand-near, rotate: 0}
       - {at: 1013, part: head, rotate: 4, ease: out}
       - {at: 1031, part: head, rotate: 2.5}

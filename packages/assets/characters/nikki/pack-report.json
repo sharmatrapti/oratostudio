@@ -8,42 +8,42 @@
   "files": [
     {
       "file": "high.webm",
-      "bytes": 3019715,
-      "mbPerMinute": 15,
-      "encodeSeconds": 60.5
+      "bytes": 3009939,
+      "mbPerMinute": 14.9,
+      "encodeSeconds": 60
     },
     {
       "file": "mid.webm",
-      "bytes": 1432513,
+      "bytes": 1430968,
       "mbPerMinute": 7.1,
-      "encodeSeconds": 20.8
+      "encodeSeconds": 22.8
     },
     {
       "file": "low.webm",
-      "bytes": 644812,
+      "bytes": 643888,
       "mbPerMinute": 3.2,
-      "encodeSeconds": 11.7
+      "encodeSeconds": 13.3
     },
     {
       "file": "high.mask.webm",
-      "bytes": 736871,
-      "mbPerMinute": 3.7,
-      "encodeSeconds": 36.3
+      "bytes": 732089,
+      "mbPerMinute": 3.6,
+      "encodeSeconds": 51.4
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 317563,
+      "bytes": 315726,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 13.2
+      "encodeSeconds": 14.6
     },
     {
       "file": "low.mask.webm",
-      "bytes": 166559,
+      "bytes": 165105,
       "mbPerMinute": 0.8,
-      "encodeSeconds": 6.7
+      "encodeSeconds": 6.8
     }
   ],
-  "totalBytes": 6318033,
+  "totalBytes": 6297715,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -69,7 +69,7 @@
       "name": "wave",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.007610222436529068
+      "loopSeam": 0.004381643221031887
     }
   ],
   "info": {
