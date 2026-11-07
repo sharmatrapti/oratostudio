@@ -152,15 +152,15 @@
         </g>
 
         <!-- face -->
-        <ellipse cx="1080" cy="532" rx="186" ry="170" fill="#f6cfae"/>
-        <ellipse cx="1080" cy="640" rx="128" ry="68" fill="#f6cfae"/>
+        <ellipse cx="1080" cy="536" rx="170" ry="188" fill="#f6cfae"/>
+        <ellipse cx="1080" cy="658" rx="116" ry="72" fill="#f6cfae"/>
         <g data-style="shade">
           <path d="M 905 455 Q 1080 485 1255 455 Q 1255 420 1080 405 Q 905 420 905 455 Z" fill="#000000" fill-opacity="0.08"/>
-          <path d="M 955 690 Q 1080 745 1205 690 Q 1080 718 955 690 Z" fill="#000000" fill-opacity="0.08"/>
+          <path d="M 968 708 Q 1080 766 1192 708 Q 1080 736 968 708 Z" fill="#000000" fill-opacity="0.08"/>
         </g>
-        <ellipse cx="980" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
-        <ellipse cx="1180" cy="600" rx="42" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
-        <path d="M 1062 594 Q 1080 612 1098 594" fill="none" stroke="#d99a7a" stroke-width="9" stroke-linecap="round"/>
+        <ellipse cx="985" cy="610" rx="40" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
+        <ellipse cx="1175" cy="610" rx="40" ry="22" fill="#f2a9a0" fill-opacity="0.65"/>
+        <path d="M 1062 602 Q 1080 620 1098 602" fill="none" stroke="#d99a7a" stroke-width="9" stroke-linecap="round"/>
 
         <!-- eyes -->
         <g id="part:eyes" data-pivot="1080 525">
@@ -192,8 +192,8 @@
         </g>
 
         <!-- mouth -->
-        <g id="part:mouth" data-pivot="1080 640">
-          <g transform="translate(-25 0)">
+        <g id="part:mouth" data-pivot="1080 652">
+          <g transform="translate(-25 12)">
           <g id="shape:mouth:smile">
             <path d="M 1020 620 Q 1105 728 1190 620 Q 1105 642 1020 620 Z" fill="#5a1f24"/>
             <path d="M 1034 625 Q 1105 645 1176 625 Q 1105 690 1034 625 Z" fill="#ffffff"/>
