@@ -13,6 +13,6 @@
     "puppet/*.ts",
     "../fixtures/e2e/pack-character.e2e.test.ts",
     "../fixtures/e2e/puppet.e2e.test.ts",
-    "../fixtures/e2e/nikki.e2e.test.ts"
+    "../fixtures/e2e/nikki.e2e.test.ts", "../fixtures/e2e/nikki-gate.e2e.test.ts"
   ]
 }

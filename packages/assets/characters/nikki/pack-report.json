@@ -1,0 +1,125 @@
+{
+  "name": "nikki",
+  "out": "D:\\workspaces\\oratostudio\\packages\\assets\\characters\\nikki",
+  "frames": 363,
+  "seconds": 12.1,
+  "crf": 24,
+  "keyframes": 30,
+  "files": [
+    {
+      "file": "high.webm",
+      "bytes": 3019715,
+      "mbPerMinute": 15,
+      "encodeSeconds": 60.5
+    },
+    {
+      "file": "mid.webm",
+      "bytes": 1432513,
+      "mbPerMinute": 7.1,
+      "encodeSeconds": 20.8
+    },
+    {
+      "file": "low.webm",
+      "bytes": 644812,
+      "mbPerMinute": 3.2,
+      "encodeSeconds": 11.7
+    },
+    {
+      "file": "high.mask.webm",
+      "bytes": 736871,
+      "mbPerMinute": 3.7,
+      "encodeSeconds": 36.3
+    },
+    {
+      "file": "mid.mask.webm",
+      "bytes": 317563,
+      "mbPerMinute": 1.6,
+      "encodeSeconds": 13.2
+    },
+    {
+      "file": "low.mask.webm",
+      "bytes": 166559,
+      "mbPerMinute": 0.8,
+      "encodeSeconds": 6.7
+    }
+  ],
+  "totalBytes": 6318033,
+  "errors": [],
+  "warnings": [],
+  "validation": [
+    {
+      "name": "idle",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0
+    },
+    {
+      "name": "talk",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0
+    },
+    {
+      "name": "point",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.00002096480010063104
+    },
+    {
+      "name": "wave",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.007610222436529068
+    }
+  ],
+  "info": {
+    "name": "nikki",
+    "fps": 30,
+    "size": {
+      "width": 2160,
+      "height": 2160
+    },
+    "facing": "right",
+    "seatY": 1500,
+    "tint": {
+      "mask": "mask",
+      "default": "#3B6EA8"
+    },
+    "actions": {
+      "idle": {
+        "start": 0,
+        "end": 4,
+        "loop": {
+          "start": 0,
+          "end": 4
+        },
+        "default": true
+      },
+      "talk": {
+        "start": 4,
+        "end": 7.6,
+        "loop": {
+          "start": 4.3,
+          "end": 7.3
+        }
+      },
+      "point": {
+        "start": 7.6,
+        "end": 10.1,
+        "loop": {
+          "start": 8.1,
+          "end": 9.6
+        }
+      },
+      "wave": {
+        "start": 10.1,
+        "end": 12.1,
+        "loop": {
+          "start": 10.5,
+          "end": 11.7
+        }
+      }
+    },
+    "groundY": 2073
+  }
+}

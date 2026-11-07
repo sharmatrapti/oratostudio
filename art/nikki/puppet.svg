@@ -125,8 +125,24 @@
             <line x1="1318" y1="1045" x2="1302" y2="1170" stroke="#f4f4f4" stroke-width="108" stroke-linecap="round"/>
           </g>
           <g id="part:hand-near" data-pivot="1290 1272">
-            <ellipse cx="1286" cy="1318" rx="48" ry="58" fill="#f6cfae"/>
-            <ellipse cx="1250" cy="1288" rx="16" ry="26" fill="#f6cfae"/>
+            <!-- shapes: rest (default), point (index finger out, along the forearm), open (spread palm) -->
+            <g id="shape:hand-near:rest">
+              <ellipse cx="1286" cy="1318" rx="48" ry="58" fill="#f6cfae"/>
+              <ellipse cx="1250" cy="1288" rx="16" ry="26" fill="#f6cfae"/>
+            </g>
+            <g id="shape:hand-near:point">
+              <ellipse cx="1286" cy="1312" rx="46" ry="48" fill="#f6cfae"/>
+              <line x1="1286" y1="1330" x2="1286" y2="1428" stroke="#f6cfae" stroke-width="34" stroke-linecap="round"/>
+              <ellipse cx="1246" cy="1296" rx="16" ry="26" fill="#f6cfae"/>
+            </g>
+            <g id="shape:hand-near:open">
+              <ellipse cx="1286" cy="1318" rx="50" ry="50" fill="#f6cfae"/>
+              <line x1="1254" y1="1348" x2="1236" y2="1404" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1276" y1="1356" x2="1270" y2="1422" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1298" y1="1356" x2="1306" y2="1420" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1318" y1="1346" x2="1336" y2="1398" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <line x1="1250" y1="1300" x2="1220" y2="1328" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+            </g>
           </g>
         </g>
       </g>

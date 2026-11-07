@@ -24,6 +24,5 @@ art/*/*
 !art/*/actions.puppet.yaml
 !art/*/actions.yaml
 !art/*/LICENSE
-# Nikki's packed folder is re-packed after every new action while the art track runs; it is
-# committed once, when she is final, at the Stage 2 gate (decided 2026-11-01, docs/08 WP 2.5).
-packages/assets/characters/nikki/
+# Nikki's packed folder (packages/assets/characters/nikki/) is committed in plain git since the
+# Stage 2 gate (2026-11-07, WP 2.9): each new action re-packs it and commits the new files.

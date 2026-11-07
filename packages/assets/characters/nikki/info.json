@@ -1,0 +1,50 @@
+{
+  "name": "nikki",
+  "fps": 30,
+  "size": {
+    "width": 2160,
+    "height": 2160
+  },
+  "facing": "right",
+  "seatY": 1500,
+  "tint": {
+    "mask": "mask",
+    "default": "#3B6EA8"
+  },
+  "actions": {
+    "idle": {
+      "start": 0,
+      "end": 4,
+      "loop": {
+        "start": 0,
+        "end": 4
+      },
+      "default": true
+    },
+    "talk": {
+      "start": 4,
+      "end": 7.6,
+      "loop": {
+        "start": 4.3,
+        "end": 7.3
+      }
+    },
+    "point": {
+      "start": 7.6,
+      "end": 10.1,
+      "loop": {
+        "start": 8.1,
+        "end": 9.6
+      }
+    },
+    "wave": {
+      "start": 10.1,
+      "end": 12.1,
+      "loop": {
+        "start": 10.5,
+        "end": 11.7
+      }
+    }
+  },
+  "groundY": 2073
+}

@@ -99,6 +99,8 @@ The `scene-schema` deliverable landed as WP 0.2 on 2026-10-29 (D14 order). The p
 - "Put the character on the right and make her point at the title" resolves in one or two tool calls.
 - The same video renders from a CreateStudio alpha export dropped into `media/`, proving the element is source-agnostic (D8).
 
+**Passed 2026-11-07** (WP 2.9; the numbers under that date in `04-decisions`). Nikki ships with idle, talk, wave and point; listen and thumbs-up from the deliverable list follow in WP 2.10 with the other actions, which the gate did not wait for.
+
 ### Stage 2b: the 3D look (after the gate, beside Stages 3 and 4)
 
 **Goal:** the same character in the soft-3D look of the brief, `nikki-3d`, through the same packer and element.

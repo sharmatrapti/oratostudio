@@ -103,9 +103,87 @@ actions:
       - {at: 250, part: eyes, shape: closed}
       - {at: 254, part: eyes, shape: open}
   listen: {}
-  point: {}
+  # 601..675, loop 616..660: the near arm comes up and aims inward and up, about 30 degrees
+  # above level, where a title sits; the finger points along the forearm; the hand bobs twice
+  # in the loop, the head and torso lean after it, the brows pop once on the way up
+  point:
+    keys:
+      - {at: 608, part: arm-near, rotate: -70, ease: out}
+      - {at: 616, part: arm-near, rotate: -100, ease: out}
+      - {at: 627, part: arm-near, rotate: -104}
+      - {at: 638, part: arm-near, rotate: -100}
+      - {at: 649, part: arm-near, rotate: -104}
+      - {at: 660, part: arm-near, rotate: -100}
+      - {at: 675, part: arm-near, rotate: 0, ease: in}
+      - {at: 608, part: forearm-near, rotate: -40, ease: out}
+      - {at: 616, part: forearm-near, rotate: -24, ease: out}
+      - {at: 627, part: forearm-near, rotate: -18}
+      - {at: 638, part: forearm-near, rotate: -24}
+      - {at: 649, part: forearm-near, rotate: -18}
+      - {at: 660, part: forearm-near, rotate: -24}
+      - {at: 675, part: forearm-near, rotate: 0, ease: in}
+      - {at: 616, part: hand-near, rotate: -8, ease: out}
+      - {at: 660, part: hand-near, rotate: -8}
+      - {at: 675, part: hand-near, rotate: 0, ease: in}
+      - {at: 611, part: head, rotate: 3, ease: out}
+      - {at: 660, part: head, rotate: 3}
+      - {at: 675, part: head, rotate: 0}
+      - {at: 611, part: torso, rotate: 2, ease: out}
+      - {at: 660, part: torso, rotate: 2}
+      - {at: 675, part: torso, rotate: 0}
+      - {at: 604, part: brow-near, y: 0}
+      - {at: 609, part: brow-near, y: -14, ease: out}
+      - {at: 615, part: brow-near, y: 0}
+      - {at: 604, part: brow-far, y: 0}
+      - {at: 609, part: brow-far, y: -12, ease: out}
+      - {at: 615, part: brow-far, y: 0}
+      - {at: 611, part: arm-far, rotate: 3, ease: out}
+      - {at: 660, part: arm-far, rotate: 3}
+      - {at: 675, part: arm-far, rotate: 0}
+    shapes:
+      - {at: 604, part: hand-near, shape: point}
+      - {at: 667, part: hand-near, shape: rest}
   present: {}
-  wave: {}
+  # 1001..1060, loop 1013..1048: the near arm swings up, the open hand waves three times in the
+  # loop (one wave every 12 frames), the head tilts to that side, the curls bounce on their
+  # springs, the eyes go happy for the loop
+  wave:
+    keys:
+      - {at: 1013, part: arm-near, rotate: -140, ease: out}
+      - {at: 1049, part: arm-near, rotate: -140}
+      - {at: 1060, part: arm-near, rotate: 0, ease: in}
+      - {at: 1007, part: forearm-near, rotate: -30, ease: out}
+      - {at: 1013, part: forearm-near, rotate: -10}
+      - {at: 1019, part: forearm-near, rotate: 40}
+      - {at: 1025, part: forearm-near, rotate: -10}
+      - {at: 1031, part: forearm-near, rotate: 40}
+      - {at: 1037, part: forearm-near, rotate: -10}
+      - {at: 1043, part: forearm-near, rotate: 40}
+      - {at: 1049, part: forearm-near, rotate: -10}
+      - {at: 1060, part: forearm-near, rotate: 0, ease: in}
+      - {at: 1013, part: hand-near, rotate: -18}
+      - {at: 1019, part: hand-near, rotate: 18}
+      - {at: 1025, part: hand-near, rotate: -18}
+      - {at: 1031, part: hand-near, rotate: 18}
+      - {at: 1037, part: hand-near, rotate: -18}
+      - {at: 1043, part: hand-near, rotate: 18}
+      - {at: 1049, part: hand-near, rotate: -18}
+      - {at: 1060, part: hand-near, rotate: 0}
+      - {at: 1013, part: head, rotate: 4, ease: out}
+      - {at: 1031, part: head, rotate: 2.5}
+      - {at: 1049, part: head, rotate: 4}
+      - {at: 1060, part: head, rotate: 0}
+      - {at: 1013, part: torso, rotate: 2, ease: out}
+      - {at: 1049, part: torso, rotate: 2}
+      - {at: 1060, part: torso, rotate: 0}
+      - {at: 1013, part: arm-far, rotate: 4, ease: out}
+      - {at: 1049, part: arm-far, rotate: 4}
+      - {at: 1060, part: arm-far, rotate: 0}
+    shapes:
+      - {at: 1005, part: hand-near, shape: open}
+      - {at: 1010, part: eyes, shape: happy}
+      - {at: 1052, part: eyes, shape: open}
+      - {at: 1056, part: hand-near, shape: rest}
   thumbs-up: {}
   clap: {}
   celebrate: {}
