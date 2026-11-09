@@ -169,12 +169,11 @@
                    curled fingers scalloping the +x edge (toward her body when the forearm is
                    folded up), the thumb standing out along +y, the forearm's direction, from
                    the -x corner so the fist's flat top shows as a ledge beside it -->
-              <rect x="1228" y="1276" width="124" height="104" rx="30" fill="#f6cfae"/>
-              <circle cx="1352" cy="1296" r="16" fill="#f6cfae"/>
-              <circle cx="1358" cy="1320" r="16" fill="#f6cfae"/>
-              <circle cx="1356" cy="1344" r="16" fill="#f6cfae"/>
-              <circle cx="1348" cy="1366" r="15" fill="#f6cfae"/>
-              <line x1="1252" y1="1348" x2="1242" y2="1414" stroke="#f6cfae" stroke-width="34" stroke-linecap="round"/>
+              <rect x="1215" y="1284" width="150" height="128" rx="40" fill="#f6cfae"/>
+              <circle cx="1360" cy="1308" r="20" fill="#f6cfae"/>
+              <circle cx="1366" cy="1348" r="20" fill="#f6cfae"/>
+              <circle cx="1356" cy="1388" r="19" fill="#f6cfae"/>
+              <line x1="1246" y1="1382" x2="1236" y2="1462" stroke="#f6cfae" stroke-width="44" stroke-linecap="round"/>
             </g>
           </g>
         </g>

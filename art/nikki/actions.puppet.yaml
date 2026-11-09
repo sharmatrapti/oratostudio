@@ -284,8 +284,8 @@ actions:
   # the way in; the fist pumps twice a loop; the head tilts toward it with a sideways grin
   thumbs-up:
     keys:
-      - {at: 1213, part: arm-near, rotate: -28, ease: out}
-      - {at: 1257, part: arm-near, rotate: -28}
+      - {at: 1213, part: arm-near, rotate: -36, ease: out}
+      - {at: 1257, part: arm-near, rotate: -36}
       - {at: 1269, part: arm-near, rotate: 0, ease: in}
       - {at: 1207, part: forearm-near, rotate: -110, ease: out}
       - {at: 1213, part: forearm-near, rotate: -152, ease: out}
@@ -294,11 +294,11 @@ actions:
       - {at: 1246, part: forearm-near, rotate: -142}
       - {at: 1257, part: forearm-near, rotate: -152}
       - {at: 1269, part: forearm-near, rotate: 0, ease: in}
-      - {at: 1213, part: hand-near, rotate: -6, ease: out}
-      - {at: 1224, part: hand-near, rotate: -12}
-      - {at: 1235, part: hand-near, rotate: -6}
-      - {at: 1246, part: hand-near, rotate: -12}
-      - {at: 1257, part: hand-near, rotate: -6}
+      - {at: 1213, part: hand-near, rotate: -2, ease: out}
+      - {at: 1224, part: hand-near, rotate: -8}
+      - {at: 1235, part: hand-near, rotate: -2}
+      - {at: 1246, part: hand-near, rotate: -8}
+      - {at: 1257, part: hand-near, rotate: -2}
       - {at: 1269, part: hand-near, rotate: 0}
       - {at: 1213, part: head, rotate: 4, ease: out}
       - {at: 1257, part: head, rotate: 4}
