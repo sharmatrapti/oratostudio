@@ -480,3 +480,32 @@ Every boundary changes less than an ordinary step inside the loop it sits in: no
 3. **The CreateStudio export.** The same scene with Jack's folder (`art/createstudio/jack`, D8: never shipped) dropped into `media/jack/` in place of hers: the same four actions through the same element land at 0, 4, 7 and 15 s and a draft renders. His version runs 19 s because his talk is 8 s (CreateStudio exports it no shorter) and the timeline snaps each action to whole loops. His hand-written `info.json` has no `facing`, so in the left slot he points away from the title; one `facing: "left"` line would fix that, the element needs nothing. **Passed.**
 
 4. **`mid` at 1080p.** 60 consecutive seeks through `mid.webm` with its mask cost **158.9 ms per frame** on the first run, 185.8 on the second and 235.5 on the third, the same evening with other work on the laptop (the spread says the number is noisy, the floor is what counts), including the Playwright round trip (156 ms in WP 2.8 with two actions: the file's length does not matter, its edges do). That is 0.2x real time for any scene with a character at 1080p, against 0.56x for a plain full-frame video (2026-10-29) and the 9 ms per frame the loop itself costs. The `VideoDecoder` lever, open since WP 1.1 and promised for "WP 2.x alongside the character element", is now the one thing between a character scene and real-time rendering: a forward decode through WebCodecs hands the next frame without a seek, and the character element plays its video forward inside each loop pass by construction. **Proposed, not decided:** WP 2.11, a `VideoDecoder` path behind the same element interface for `character2d` (and the plain video element with it), measured against these 159 to 236 ms; it can run beside WP 2.10 and Stage 3.
+
+## 2026-11-09, dev laptop, WP 2.10 batch 1 (listen, present, thumbs-up)
+
+`listen`, `present` and `thumbs-up` keyed in `art/nikki/actions.puppet.yaml` on 2026-11-07 (`puppet.svg` gained `rest` and `open` shapes for the far hand and a `thumb` shape for the near hand), reviewed on the desk 2026-11-09: the thumbs-up was redrawn twice the same day (the first thumb was as thick as a fist no wider than the forearm and leaned at 45 degrees; the second, a boxy fist with the thumb at its corner, still vanished into the arm; the third is a fist 150 by 128 with a clear wrist step, a thumb 44 wide standing 70 out of the far corner, three finger rolls, the forearm folded to vertical with the elbow out at -36 so the hand clears the hair). Rendered by `render-puppet.ts --only listen,present,thumbs-up` at 2160 in both layers: 258 frames, 516 files, 54.3 s. Then `node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk,listen,point,present,wave,thumbs-up`: 621 frames, 20.7 s, the validation pass silent on the first pack (no loop-wrap or home-pose warning on any of the three).
+
+| File | MB | MB per minute | Encode s |
+|---|---|---|---|
+| high.webm (2160) | 5.22 | 15.1 | 99.9 |
+| mid.webm (1080) | 2.50 | 7.3 | 40.8 |
+| low.webm (540) | 1.14 | 3.3 | 21.5 |
+| high.mask.webm | 1.19 | 3.4 | 63.9 |
+| mid.mask.webm | 0.52 | 1.5 | 20.7 |
+| low.mask.webm | 0.27 | 0.8 | 10.3 |
+
+The six files are 10.8 MB for 20.7 s, the same 31 MB per minute as the four-action pack (6.6 MB for 12.1 s). The folder is committed with this batch, as decided in WP 2.9.
+
+**Each action in a short scene** (`fixtures/e2e/nikki-actions.e2e.test.ts`, results in `fixtures/out/nikki-actions/measure.json`): every packed action but idle in a 1080p scene, idle one loop then the action for two loops; mean absolute RGB change over her box.
+
+| Action | Frames intro+loop+exit | Usual change inside idle | Inside its loop | Across the cut from idle | Across its loop wrap | Mid-loop frame against idle |
+|---|---|---|---|---|---|---|
+| `talk` | 9+90+9 | 0.077 | 0.285 | 0.062 | 0.060 | 3.70 |
+| `listen` | 12+90+12 | 0.077 | 0.151 | 0.060 | 0.043 | 2.50 |
+| `point` | 15+45+15 | 0.077 | 0.065 | 0.064 | 0.077 | 5.55 |
+| `present` | 15+45+15 | 0.077 | 0.427 | 0.065 | 0.068 | 7.47 |
+| `wave` | 12+36+12 | 0.077 | 0.689 | 0.067 | 0.371 | 5.67 |
+| `thumbs-up` | 12+45+12 | 0.077 | 0.140 | 0.067 | 0.066 | 5.27 |
+
+Every cut and wrap sits at or under the idle step, the wave's wrap under its own step; every action differs from idle by at least 30 times the idle step (listen the least, moving only the head). The three new actions chained (idle 4 s, listen 6.8 s, present 4 s, thumbs-up 3.8 s) rendered as a 558-frame draft at 480p (`fixtures/out/nikki-actions/nikki-actions-draft.mp4`). The seven tests ran in 60 s.
+

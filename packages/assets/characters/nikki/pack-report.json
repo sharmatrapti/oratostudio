@@ -1,49 +1,49 @@
 {
   "name": "nikki",
   "out": "D:\\workspaces\\oratostudio\\packages\\assets\\characters\\nikki",
-  "frames": 363,
-  "seconds": 12.1,
+  "frames": 621,
+  "seconds": 20.7,
   "crf": 24,
   "keyframes": 30,
   "files": [
     {
       "file": "high.webm",
-      "bytes": 3162634,
-      "mbPerMinute": 15.7,
-      "encodeSeconds": 62.1
+      "bytes": 5220801,
+      "mbPerMinute": 15.1,
+      "encodeSeconds": 99.9
     },
     {
       "file": "mid.webm",
-      "bytes": 1500291,
-      "mbPerMinute": 7.4,
-      "encodeSeconds": 21.4
+      "bytes": 2503687,
+      "mbPerMinute": 7.3,
+      "encodeSeconds": 40.8
     },
     {
       "file": "low.webm",
-      "bytes": 674167,
+      "bytes": 1144289,
       "mbPerMinute": 3.3,
-      "encodeSeconds": 12.2
+      "encodeSeconds": 21.5
     },
     {
       "file": "high.mask.webm",
-      "bytes": 732089,
-      "mbPerMinute": 3.6,
-      "encodeSeconds": 40.6
+      "bytes": 1190059,
+      "mbPerMinute": 3.4,
+      "encodeSeconds": 63.9
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 315726,
-      "mbPerMinute": 1.6,
-      "encodeSeconds": 12.7
+      "bytes": 523790,
+      "mbPerMinute": 1.5,
+      "encodeSeconds": 20.7
     },
     {
       "file": "low.mask.webm",
-      "bytes": 165105,
+      "bytes": 273948,
       "mbPerMinute": 0.8,
-      "encodeSeconds": 6.2
+      "encodeSeconds": 10.3
     }
   ],
-  "totalBytes": 6550012,
+  "totalBytes": 10856574,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -60,7 +60,19 @@
       "loopSeam": 0
     },
     {
+      "name": "listen",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0
+    },
+    {
       "name": "point",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.00002096480010063104
+    },
+    {
+      "name": "present",
       "startDiff": 0,
       "endDiff": 0,
       "loopSeam": 0.00002096480010063104
@@ -70,6 +82,12 @@
       "startDiff": 0,
       "endDiff": 0,
       "loopSeam": 0.0042139248202268395
+    },
+    {
+      "name": "thumbs-up",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0
     }
   ],
   "info": {
@@ -103,20 +121,44 @@
           "end": 7.3
         }
       },
-      "point": {
+      "listen": {
         "start": 7.6,
-        "end": 10.1,
+        "end": 11.4,
         "loop": {
-          "start": 8.1,
-          "end": 9.6
+          "start": 8,
+          "end": 11
+        }
+      },
+      "point": {
+        "start": 11.4,
+        "end": 13.9,
+        "loop": {
+          "start": 11.9,
+          "end": 13.4
+        }
+      },
+      "present": {
+        "start": 13.9,
+        "end": 16.4,
+        "loop": {
+          "start": 14.4,
+          "end": 15.9
         }
       },
       "wave": {
-        "start": 10.1,
-        "end": 12.1,
+        "start": 16.4,
+        "end": 18.4,
         "loop": {
-          "start": 10.5,
-          "end": 11.7
+          "start": 16.8,
+          "end": 18
+        }
+      },
+      "thumbs-up": {
+        "start": 18.4,
+        "end": 20.7,
+        "loop": {
+          "start": 18.8,
+          "end": 20.3
         }
       }
     },

@@ -29,20 +29,44 @@
         "end": 7.3
       }
     },
-    "point": {
+    "listen": {
       "start": 7.6,
-      "end": 10.1,
+      "end": 11.4,
       "loop": {
-        "start": 8.1,
-        "end": 9.6
+        "start": 8,
+        "end": 11
+      }
+    },
+    "point": {
+      "start": 11.4,
+      "end": 13.9,
+      "loop": {
+        "start": 11.9,
+        "end": 13.4
+      }
+    },
+    "present": {
+      "start": 13.9,
+      "end": 16.4,
+      "loop": {
+        "start": 14.4,
+        "end": 15.9
       }
     },
     "wave": {
-      "start": 10.1,
-      "end": 12.1,
+      "start": 16.4,
+      "end": 18.4,
       "loop": {
-        "start": 10.5,
-        "end": 11.7
+        "start": 16.8,
+        "end": 18
+      }
+    },
+    "thumbs-up": {
+      "start": 18.4,
+      "end": 20.7,
+      "loop": {
+        "start": 18.8,
+        "end": 20.3
       }
     }
   },
