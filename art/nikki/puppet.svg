@@ -165,13 +165,16 @@
               <line x1="1322" y1="1298" x2="1354" y2="1324" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
             </g>
             <g id="shape:hand-near:thumb">
-              <!-- a fist with the thumb along +y, the forearm's direction: up when the forearm is up -->
-              <ellipse cx="1282" cy="1322" rx="44" ry="50" fill="#f6cfae"/>
-              <circle cx="1250" cy="1290" r="15" fill="#f6cfae"/>
-              <circle cx="1246" cy="1314" r="15" fill="#f6cfae"/>
-              <circle cx="1248" cy="1338" r="15" fill="#f6cfae"/>
-              <circle cx="1254" cy="1360" r="14" fill="#f6cfae"/>
-              <line x1="1300" y1="1310" x2="1304" y2="1392" stroke="#f6cfae" stroke-width="44" stroke-linecap="round"/>
+              <!-- thumbs-up, seen from the side: a boxy fist wider than the forearm, the four
+                   curled fingers scalloping the +x edge (toward her body when the forearm is
+                   folded up), the thumb standing out along +y, the forearm's direction, from
+                   the -x corner so the fist's flat top shows as a ledge beside it -->
+              <rect x="1228" y="1276" width="124" height="104" rx="30" fill="#f6cfae"/>
+              <circle cx="1352" cy="1296" r="16" fill="#f6cfae"/>
+              <circle cx="1358" cy="1320" r="16" fill="#f6cfae"/>
+              <circle cx="1356" cy="1344" r="16" fill="#f6cfae"/>
+              <circle cx="1348" cy="1366" r="15" fill="#f6cfae"/>
+              <line x1="1252" y1="1348" x2="1242" y2="1414" stroke="#f6cfae" stroke-width="34" stroke-linecap="round"/>
             </g>
           </g>
         </g>
