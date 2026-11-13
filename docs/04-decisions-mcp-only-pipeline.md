@@ -509,3 +509,15 @@ The six files are 10.8 MB for 20.7 s, the same 31 MB per minute as the four-acti
 
 Every cut and wrap sits at or under the idle step, the wave's wrap under its own step; every action differs from idle by at least 30 times the idle step (listen the least, moving only the head). The three new actions chained (idle 4 s, listen 6.8 s, present 4 s, thumbs-up 3.8 s) rendered as a 558-frame draft at 480p (`fixtures/out/nikki-actions/nikki-actions-draft.mp4`). The seven tests ran in 60 s.
 
+
+## 2026-11-10, dev laptop, WP 2.10 motion check (scripts/puppet/motion.ts)
+
+Reviewing the batch 1 draft MP4 showed why a renderer draft is a poor place to judge a hand: at 480p in `character-left` on the scene's dark background Nikki stands about 250 px tall, her shoes on the bottom edge. `scripts/puppet/motion.ts` looks at an action straight from `puppet.svg` and the keys instead, no pack and no Chrome: a strip of stamped frames per action (loop frames on a blue band), a clip of the intro, the loop twice and the exit, the chosen actions chained, and `motion.md` with the numbers. `--only listen,present,thumbs-up` at 480 px, tinted, in both layers:
+
+| Action | Frames | Usual loop step | Loop wrap | Motion from frame 1 | Seconds |
+|---|---|---|---|---|---|
+| listen | 114 | 0.073 | 0.008 | 3.33 | 6.0 |
+| present | 75 | 0.091 | 0.009 | 6.84 | 4.1 |
+| thumbs-up | 69 | 0.023 | 0.007 | 4.70 | 3.9 |
+
+14.7 s for the three (about 57 ms per frame in two layers at 480 px, with the tint multiplied in and the PNG written), against 60 s for the e2e proof through the packed files and Chrome. The wrap numbers agree with the packer's silent validation pass and the e2e test's seam check: every wrap is under an ordinary frame step. The strip is also where the thumbs-up intro was seen to swing the thumb hand through a hang-loose silhouette around frame 1207; a note for the keys, not yet changed.
