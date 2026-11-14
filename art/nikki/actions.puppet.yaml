@@ -316,9 +316,346 @@ actions:
       - {at: 1206, part: mouth, shape: grin-side}
       - {at: 1262, part: mouth, shape: smile}
       - {at: 1265, part: hand-near, shape: rest}
-  clap: {}
-  celebrate: {}
-  shrug: {}
+  # 1401..1463, loop 1410..1454: both forearms angle up and the side-on hands meet palm to palm
+  # about shoulder height beside her chin on the far side, where the far hand still shows (the
+  # far arm is drawn behind the body); the wrists bend back about 45 degrees so the hands stand up;
+  # five claps a loop, one every 9 frames, the hands meeting at 1410 + 9k and apart 4 frames
+  # later; she bounces up on her toes with each clap, the eyes happy, the mouth open
+  clap:
+    keys:
+      - {at: 1406, part: arm-near, rotate: 4, ease: out}
+      - {at: 1410, part: arm-near, rotate: 3}
+      - {at: 1414, part: arm-near, rotate: -5}
+      - {at: 1419, part: arm-near, rotate: 3}
+      - {at: 1423, part: arm-near, rotate: -5}
+      - {at: 1428, part: arm-near, rotate: 3}
+      - {at: 1432, part: arm-near, rotate: -5}
+      - {at: 1437, part: arm-near, rotate: 3}
+      - {at: 1441, part: arm-near, rotate: -5}
+      - {at: 1446, part: arm-near, rotate: 3}
+      - {at: 1450, part: arm-near, rotate: -5}
+      - {at: 1454, part: arm-near, rotate: 1.4}
+      - {at: 1463, part: arm-near, rotate: 0, ease: in}
+      - {at: 1406, part: forearm-near, rotate: 70, ease: out}
+      - {at: 1410, part: forearm-near, rotate: 94}
+      - {at: 1414, part: forearm-near, rotate: 98}
+      - {at: 1419, part: forearm-near, rotate: 94}
+      - {at: 1423, part: forearm-near, rotate: 98}
+      - {at: 1428, part: forearm-near, rotate: 94}
+      - {at: 1432, part: forearm-near, rotate: 98}
+      - {at: 1437, part: forearm-near, rotate: 94}
+      - {at: 1441, part: forearm-near, rotate: 98}
+      - {at: 1446, part: forearm-near, rotate: 94}
+      - {at: 1450, part: forearm-near, rotate: 98}
+      - {at: 1454, part: forearm-near, rotate: 94.8}
+      - {at: 1463, part: forearm-near, rotate: 0, ease: in}
+      - {at: 1406, part: hand-near, rotate: 30, ease: out}
+      - {at: 1410, part: hand-near, rotate: 66}
+      - {at: 1414, part: hand-near, rotate: 70}
+      - {at: 1419, part: hand-near, rotate: 66}
+      - {at: 1423, part: hand-near, rotate: 70}
+      - {at: 1428, part: hand-near, rotate: 66}
+      - {at: 1432, part: hand-near, rotate: 70}
+      - {at: 1437, part: hand-near, rotate: 66}
+      - {at: 1441, part: hand-near, rotate: 70}
+      - {at: 1446, part: hand-near, rotate: 66}
+      - {at: 1450, part: hand-near, rotate: 70}
+      - {at: 1454, part: hand-near, rotate: 66.8}
+      - {at: 1463, part: hand-near, rotate: 0, ease: in}
+      - {at: 1406, part: arm-far, rotate: 10, ease: out}
+      - {at: 1410, part: arm-far, rotate: 5}
+      - {at: 1414, part: arm-far, rotate: 20}
+      - {at: 1419, part: arm-far, rotate: 5}
+      - {at: 1423, part: arm-far, rotate: 20}
+      - {at: 1428, part: arm-far, rotate: 5}
+      - {at: 1432, part: arm-far, rotate: 20}
+      - {at: 1437, part: arm-far, rotate: 5}
+      - {at: 1441, part: arm-far, rotate: 20}
+      - {at: 1446, part: arm-far, rotate: 5}
+      - {at: 1450, part: arm-far, rotate: 20}
+      - {at: 1454, part: arm-far, rotate: 8.0}
+      - {at: 1463, part: arm-far, rotate: 0, ease: in}
+      - {at: 1406, part: forearm-far, rotate: -80, ease: out}
+      - {at: 1410, part: forearm-far, rotate: -111}
+      - {at: 1414, part: forearm-far, rotate: -119}
+      - {at: 1419, part: forearm-far, rotate: -111}
+      - {at: 1423, part: forearm-far, rotate: -119}
+      - {at: 1428, part: forearm-far, rotate: -111}
+      - {at: 1432, part: forearm-far, rotate: -119}
+      - {at: 1437, part: forearm-far, rotate: -111}
+      - {at: 1441, part: forearm-far, rotate: -119}
+      - {at: 1446, part: forearm-far, rotate: -111}
+      - {at: 1450, part: forearm-far, rotate: -119}
+      - {at: 1454, part: forearm-far, rotate: -112.6}
+      - {at: 1463, part: forearm-far, rotate: 0, ease: in}
+      - {at: 1406, part: hand-far, rotate: -30, ease: out}
+      - {at: 1410, part: hand-far, rotate: -60}
+      - {at: 1414, part: hand-far, rotate: -72}
+      - {at: 1419, part: hand-far, rotate: -60}
+      - {at: 1423, part: hand-far, rotate: -72}
+      - {at: 1428, part: hand-far, rotate: -60}
+      - {at: 1432, part: hand-far, rotate: -72}
+      - {at: 1437, part: hand-far, rotate: -60}
+      - {at: 1441, part: hand-far, rotate: -72}
+      - {at: 1446, part: hand-far, rotate: -60}
+      - {at: 1450, part: hand-far, rotate: -72}
+      - {at: 1454, part: hand-far, rotate: -62.4}
+      - {at: 1463, part: hand-far, rotate: 0, ease: in}
+      - {at: 1410, part: root, y: -14}
+      - {at: 1414, part: root, y: 0}
+      - {at: 1419, part: root, y: -14}
+      - {at: 1423, part: root, y: 0}
+      - {at: 1428, part: root, y: -14}
+      - {at: 1432, part: root, y: 0}
+      - {at: 1437, part: root, y: -14}
+      - {at: 1441, part: root, y: 0}
+      - {at: 1446, part: root, y: -14}
+      - {at: 1450, part: root, y: 0}
+      - {at: 1454, part: root, y: -11.2}
+      - {at: 1463, part: root, y: 0}
+      - {at: 1406, part: head, rotate: -3, ease: out}
+      - {at: 1410, part: head, rotate: -4}
+      - {at: 1414, part: head, rotate: -1}
+      - {at: 1419, part: head, rotate: -4}
+      - {at: 1423, part: head, rotate: -1}
+      - {at: 1428, part: head, rotate: -4}
+      - {at: 1432, part: head, rotate: -1}
+      - {at: 1437, part: head, rotate: -4}
+      - {at: 1441, part: head, rotate: -1}
+      - {at: 1446, part: head, rotate: -4}
+      - {at: 1450, part: head, rotate: -1}
+      - {at: 1454, part: head, rotate: -3.4}
+      - {at: 1463, part: head, rotate: 0, ease: in}
+      - {at: 1406, part: arm-far-front, rotate: 10, ease: out}
+      - {at: 1410, part: arm-far-front, rotate: 5}
+      - {at: 1414, part: arm-far-front, rotate: 20}
+      - {at: 1419, part: arm-far-front, rotate: 5}
+      - {at: 1423, part: arm-far-front, rotate: 20}
+      - {at: 1428, part: arm-far-front, rotate: 5}
+      - {at: 1432, part: arm-far-front, rotate: 20}
+      - {at: 1437, part: arm-far-front, rotate: 5}
+      - {at: 1441, part: arm-far-front, rotate: 20}
+      - {at: 1446, part: arm-far-front, rotate: 5}
+      - {at: 1450, part: arm-far-front, rotate: 20}
+      - {at: 1454, part: arm-far-front, rotate: 8.0}
+      - {at: 1463, part: arm-far-front, rotate: 0, ease: in}
+      - {at: 1406, part: forearm-far-front, rotate: -80, ease: out}
+      - {at: 1410, part: forearm-far-front, rotate: -111}
+      - {at: 1414, part: forearm-far-front, rotate: -119}
+      - {at: 1419, part: forearm-far-front, rotate: -111}
+      - {at: 1423, part: forearm-far-front, rotate: -119}
+      - {at: 1428, part: forearm-far-front, rotate: -111}
+      - {at: 1432, part: forearm-far-front, rotate: -119}
+      - {at: 1437, part: forearm-far-front, rotate: -111}
+      - {at: 1441, part: forearm-far-front, rotate: -119}
+      - {at: 1446, part: forearm-far-front, rotate: -111}
+      - {at: 1450, part: forearm-far-front, rotate: -119}
+      - {at: 1454, part: forearm-far-front, rotate: -112.6}
+      - {at: 1463, part: forearm-far-front, rotate: 0, ease: in}
+      - {at: 1406, part: hand-far-front, rotate: -30, ease: out}
+      - {at: 1410, part: hand-far-front, rotate: -60}
+      - {at: 1414, part: hand-far-front, rotate: -72}
+      - {at: 1419, part: hand-far-front, rotate: -60}
+      - {at: 1423, part: hand-far-front, rotate: -72}
+      - {at: 1428, part: hand-far-front, rotate: -60}
+      - {at: 1432, part: hand-far-front, rotate: -72}
+      - {at: 1437, part: hand-far-front, rotate: -60}
+      - {at: 1441, part: hand-far-front, rotate: -72}
+      - {at: 1446, part: hand-far-front, rotate: -60}
+      - {at: 1450, part: hand-far-front, rotate: -72}
+      - {at: 1454, part: hand-far-front, rotate: -62.4}
+      - {at: 1463, part: hand-far-front, rotate: 0, ease: in}
+      - {at: 1410, part: torso, rotate: -1.5, ease: out}
+      - {at: 1454, part: torso, rotate: -1.5}
+      - {at: 1463, part: torso, rotate: 0}
+    shapes:
+      - {at: 1404, part: hand-near, shape: flat}
+      - {at: 1404, part: hand-far, shape: flat}
+      - {at: 1404, part: hand-far-front, shape: flat}
+      - {at: 1403, part: arm-far-front, shape: on}
+      - {at: 1406, part: eyes, shape: happy}
+      - {at: 1406, part: mouth, shape: talk-a}
+      - {at: 1458, part: eyes, shape: open}
+      - {at: 1458, part: mouth, shape: smile}
+      - {at: 1460, part: hand-near, shape: rest}
+      - {at: 1460, part: hand-far, shape: rest}
+      - {at: 1460, part: hand-far-front, shape: rest}
+      - {at: 1461, part: arm-far-front, shape: off}
+  # 1601..1672, loop 1613..1657: a hop in the intro (up 70 px, landing at 1611), the near
+  # fist punched up and out past her hair (the head is drawn over the near arm), then pumped
+  # three times a loop, pulled down at 1620 + 15k; the far fist low beside her hip; the eyes happy,
+  # the mouth open, the brows up
+  celebrate:
+    keys:
+      - {at: 1603, part: root, y: 8}
+      - {at: 1606, part: root, y: -70, ease: out}
+      - {at: 1610, part: root, y: 4, ease: in}
+      - {at: 1608, part: arm-near, rotate: -150, ease: out}
+      - {at: 1613, part: arm-near, rotate: -135}
+      - {at: 1620, part: arm-near, rotate: -122}
+      - {at: 1628, part: arm-near, rotate: -135}
+      - {at: 1635, part: arm-near, rotate: -122}
+      - {at: 1643, part: arm-near, rotate: -135}
+      - {at: 1650, part: arm-near, rotate: -122}
+      - {at: 1657, part: arm-near, rotate: -133.38}
+      - {at: 1672, part: arm-near, rotate: 0, ease: in}
+      - {at: 1608, part: forearm-near, rotate: -20, ease: out}
+      - {at: 1613, part: forearm-near, rotate: -35}
+      - {at: 1620, part: forearm-near, rotate: -8}
+      - {at: 1628, part: forearm-near, rotate: -35}
+      - {at: 1635, part: forearm-near, rotate: -8}
+      - {at: 1643, part: forearm-near, rotate: -35}
+      - {at: 1650, part: forearm-near, rotate: -8}
+      - {at: 1657, part: forearm-near, rotate: -31.62}
+      - {at: 1672, part: forearm-near, rotate: 0, ease: in}
+      - {at: 1613, part: hand-near, rotate: 0, ease: out}
+      - {at: 1620, part: hand-near, rotate: 8}
+      - {at: 1628, part: hand-near, rotate: 0}
+      - {at: 1635, part: hand-near, rotate: 8}
+      - {at: 1643, part: hand-near, rotate: 0}
+      - {at: 1650, part: hand-near, rotate: 8}
+      - {at: 1657, part: hand-near, rotate: 1.0}
+      - {at: 1672, part: hand-near, rotate: 0, ease: in}
+      - {at: 1608, part: arm-far, rotate: 14, ease: out}
+      - {at: 1613, part: arm-far, rotate: 12}
+      - {at: 1620, part: arm-far, rotate: 8}
+      - {at: 1628, part: arm-far, rotate: 12}
+      - {at: 1635, part: arm-far, rotate: 8}
+      - {at: 1643, part: arm-far, rotate: 12}
+      - {at: 1650, part: arm-far, rotate: 8}
+      - {at: 1657, part: arm-far, rotate: 11.5}
+      - {at: 1672, part: arm-far, rotate: 0, ease: in}
+      - {at: 1608, part: forearm-far, rotate: 20, ease: out}
+      - {at: 1613, part: forearm-far, rotate: 16}
+      - {at: 1620, part: forearm-far, rotate: 10}
+      - {at: 1628, part: forearm-far, rotate: 16}
+      - {at: 1635, part: forearm-far, rotate: 10}
+      - {at: 1643, part: forearm-far, rotate: 16}
+      - {at: 1650, part: forearm-far, rotate: 10}
+      - {at: 1657, part: forearm-far, rotate: 15.25}
+      - {at: 1672, part: forearm-far, rotate: 0, ease: in}
+      - {at: 1608, part: head, rotate: -5, ease: out}
+      - {at: 1613, part: head, rotate: -4}
+      - {at: 1620, part: head, rotate: -1}
+      - {at: 1628, part: head, rotate: -4}
+      - {at: 1635, part: head, rotate: -1}
+      - {at: 1643, part: head, rotate: -4}
+      - {at: 1650, part: head, rotate: -1}
+      - {at: 1657, part: head, rotate: -3.62}
+      - {at: 1672, part: head, rotate: 0, ease: in}
+      - {at: 1608, part: torso, rotate: -2.5, ease: out}
+      - {at: 1613, part: torso, rotate: -2}
+      - {at: 1620, part: torso, rotate: -0.5}
+      - {at: 1628, part: torso, rotate: -2}
+      - {at: 1635, part: torso, rotate: -0.5}
+      - {at: 1643, part: torso, rotate: -2}
+      - {at: 1650, part: torso, rotate: -0.5}
+      - {at: 1657, part: torso, rotate: -1.81}
+      - {at: 1672, part: torso, rotate: 0, ease: in}
+      - {at: 1613, part: root, y: -6, ease: out}
+      - {at: 1620, part: root, y: 0}
+      - {at: 1628, part: root, y: -6}
+      - {at: 1635, part: root, y: 0}
+      - {at: 1643, part: root, y: -6}
+      - {at: 1650, part: root, y: 0}
+      - {at: 1657, part: root, y: -5.25}
+      - {at: 1672, part: root, y: 0}
+      - {at: 1604, part: brow-near, y: -14, ease: out}
+      - {at: 1657, part: brow-near, y: -14}
+      - {at: 1672, part: brow-near, y: 0}
+      - {at: 1604, part: brow-far, y: -12, ease: out}
+      - {at: 1657, part: brow-far, y: -12}
+      - {at: 1672, part: brow-far, y: 0}
+    shapes:
+      - {at: 1604, part: eyes, shape: happy}
+      - {at: 1604, part: mouth, shape: talk-a}
+      - {at: 1666, part: eyes, shape: open}
+      - {at: 1666, part: mouth, shape: smile}
+  # 1801..1854, loop 1813..1842: the elbows tucked at her sides and lifted 28 px, the forearms
+  # out and a little up toward the camera (scaleY 0.55 foreshortens them and the palms-up hands),
+  # the head sunk 30 px so the neck disappears between the shoulders and tilted 10 degrees, the
+  # near brow raised and arched well above the far, a lopsided grin; one small bob a loop
+  shrug:
+    keys:
+      - {at: 1808, part: arm-near, rotate: -4.0, ease: out}
+      - {at: 1813, part: arm-near, rotate: -5}
+      - {at: 1827, part: arm-near, rotate: -3}
+      - {at: 1842, part: arm-near, rotate: -4.87}
+      - {at: 1854, part: arm-near, rotate: 0, ease: in}
+      - {at: 1808, part: forearm-near, rotate: -89.6, ease: out}
+      - {at: 1813, part: forearm-near, rotate: -112}
+      - {at: 1827, part: forearm-near, rotate: -104}
+      - {at: 1842, part: forearm-near, rotate: -111.47}
+      - {at: 1854, part: forearm-near, rotate: 0, ease: in}
+      - {at: 1808, part: hand-near, rotate: 8.0, ease: out}
+      - {at: 1813, part: hand-near, rotate: 10}
+      - {at: 1827, part: hand-near, rotate: 4}
+      - {at: 1842, part: hand-near, rotate: 9.6}
+      - {at: 1854, part: hand-near, rotate: 0, ease: in}
+      - {at: 1808, part: arm-far, rotate: 4.0, ease: out}
+      - {at: 1813, part: arm-far, rotate: 5}
+      - {at: 1827, part: arm-far, rotate: 3}
+      - {at: 1842, part: arm-far, rotate: 4.87}
+      - {at: 1854, part: arm-far, rotate: 0, ease: in}
+      - {at: 1808, part: forearm-far, rotate: 91.2, ease: out}
+      - {at: 1813, part: forearm-far, rotate: 114}
+      - {at: 1827, part: forearm-far, rotate: 106}
+      - {at: 1842, part: forearm-far, rotate: 113.47}
+      - {at: 1854, part: forearm-far, rotate: 0, ease: in}
+      - {at: 1808, part: hand-far, rotate: -8.0, ease: out}
+      - {at: 1813, part: hand-far, rotate: -10}
+      - {at: 1827, part: hand-far, rotate: -4}
+      - {at: 1842, part: hand-far, rotate: -9.6}
+      - {at: 1854, part: hand-far, rotate: 0, ease: in}
+      - {at: 1808, part: head, rotate: 8.0, ease: out}
+      - {at: 1813, part: head, rotate: 10}
+      - {at: 1827, part: head, rotate: 7}
+      - {at: 1842, part: head, rotate: 9.8}
+      - {at: 1854, part: head, rotate: 0, ease: in}
+      - {at: 1808, part: torso, rotate: -1.2, ease: out}
+      - {at: 1813, part: torso, rotate: -1.5}
+      - {at: 1827, part: torso, rotate: -1}
+      - {at: 1842, part: torso, rotate: -1.47}
+      - {at: 1854, part: torso, rotate: 0, ease: in}
+      - {at: 1809, part: arm-near, y: -28, ease: out}
+      - {at: 1813, part: arm-near, y: -28}
+      - {at: 1827, part: arm-near, y: -20}
+      - {at: 1842, part: arm-near, y: -27.47}
+      - {at: 1854, part: arm-near, y: 0, ease: in}
+      - {at: 1809, part: arm-far, y: -28, ease: out}
+      - {at: 1813, part: arm-far, y: -28}
+      - {at: 1827, part: arm-far, y: -20}
+      - {at: 1842, part: arm-far, y: -27.47}
+      - {at: 1854, part: arm-far, y: 0, ease: in}
+      - {at: 1809, part: head, y: 30, ease: out}
+      - {at: 1813, part: head, y: 30}
+      - {at: 1827, part: head, y: 22}
+      - {at: 1842, part: head, y: 29.47}
+      - {at: 1854, part: head, y: 0, ease: in}
+      - {at: 1807, part: brow-near, y: -32, ease: out}
+      - {at: 1842, part: brow-near, y: -32}
+      - {at: 1854, part: brow-near, y: 0}
+      - {at: 1807, part: brow-far, y: -6, ease: out}
+      - {at: 1842, part: brow-far, y: -6}
+      - {at: 1854, part: brow-far, y: 0}
+      - {at: 1807, part: brow-near, rotate: -8, ease: out}
+      - {at: 1842, part: brow-near, rotate: -8}
+      - {at: 1854, part: brow-near, rotate: 0}
+      - {at: 1808, part: forearm-near, scaleY: 0.7, ease: out}
+      - {at: 1813, part: forearm-near, scaleY: 0.55}
+      - {at: 1842, part: forearm-near, scaleY: 0.55}
+      - {at: 1854, part: forearm-near, scaleY: 1, ease: in}
+      - {at: 1808, part: forearm-far, scaleY: 0.7, ease: out}
+      - {at: 1813, part: forearm-far, scaleY: 0.55}
+      - {at: 1842, part: forearm-far, scaleY: 0.55}
+      - {at: 1854, part: forearm-far, scaleY: 1, ease: in}
+    shapes:
+      - {at: 1805, part: hand-near, shape: up}
+      - {at: 1805, part: hand-far, shape: up}
+      - {at: 1806, part: mouth, shape: grin-side}
+      - {at: 1848, part: mouth, shape: smile}
+      - {at: 1850, part: hand-near, shape: rest}
+      - {at: 1850, part: hand-far, shape: rest}
   think: {}
   walk: {}
   sit: {}

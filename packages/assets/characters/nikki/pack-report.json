@@ -1,49 +1,49 @@
 {
   "name": "nikki",
   "out": "D:\\workspaces\\oratostudio\\packages\\assets\\characters\\nikki",
-  "frames": 621,
-  "seconds": 20.7,
+  "frames": 810,
+  "seconds": 27,
   "crf": 24,
   "keyframes": 30,
   "files": [
     {
       "file": "high.webm",
-      "bytes": 5561116,
-      "mbPerMinute": 16.1,
-      "encodeSeconds": 108.6
+      "bytes": 7741742,
+      "mbPerMinute": 17.2,
+      "encodeSeconds": 139.7
     },
     {
       "file": "mid.webm",
-      "bytes": 2648025,
-      "mbPerMinute": 7.7,
-      "encodeSeconds": 50.5
+      "bytes": 3686330,
+      "mbPerMinute": 8.2,
+      "encodeSeconds": 67.7
     },
     {
       "file": "low.webm",
-      "bytes": 1196504,
-      "mbPerMinute": 3.5,
-      "encodeSeconds": 44.5
+      "bytes": 1684632,
+      "mbPerMinute": 3.7,
+      "encodeSeconds": 33.2
     },
     {
       "file": "high.mask.webm",
-      "bytes": 1190059,
-      "mbPerMinute": 3.4,
-      "encodeSeconds": 100.4
+      "bytes": 1781154,
+      "mbPerMinute": 4,
+      "encodeSeconds": 98.6
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 523790,
-      "mbPerMinute": 1.5,
-      "encodeSeconds": 38.5
+      "bytes": 791638,
+      "mbPerMinute": 1.8,
+      "encodeSeconds": 30.5
     },
     {
       "file": "low.mask.webm",
-      "bytes": 273948,
-      "mbPerMinute": 0.8,
-      "encodeSeconds": 20.4
+      "bytes": 413643,
+      "mbPerMinute": 0.9,
+      "encodeSeconds": 14.3
     }
   ],
-  "totalBytes": 11393442,
+  "totalBytes": 16099139,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -85,6 +85,24 @@
     },
     {
       "name": "thumbs-up",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0
+    },
+    {
+      "name": "clap",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.005868642304170482
+    },
+    {
+      "name": "celebrate",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.022829434778989428
+    },
+    {
+      "name": "shrug",
       "startDiff": 0,
       "endDiff": 0,
       "loopSeam": 0
@@ -159,6 +177,30 @@
         "loop": {
           "start": 18.8,
           "end": 20.3
+        }
+      },
+      "clap": {
+        "start": 20.7,
+        "end": 22.8,
+        "loop": {
+          "start": 21,
+          "end": 22.5
+        }
+      },
+      "celebrate": {
+        "start": 22.8,
+        "end": 25.2,
+        "loop": {
+          "start": 23.2,
+          "end": 24.7
+        }
+      },
+      "shrug": {
+        "start": 25.2,
+        "end": 27,
+        "loop": {
+          "start": 25.6,
+          "end": 26.6
         }
       }
     },

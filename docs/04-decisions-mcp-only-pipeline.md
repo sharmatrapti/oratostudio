@@ -553,3 +553,42 @@ The hands were redrawn over five rounds of desk review (2026-11-13 and 14), with
 | `thumbs-up` | 0.081 | 0.119 | 0.070 | 0.066 | 5.10 |
 
 Every cut and wrap at or under the idle step, the wave's wrap under its own loop step, as before. The gate's seek measurement for `mid` at 1080p with the mask came out at 305.8 ms per frame in this run, against 159 to 236 ms on 2026-11-07; one run, taken straight after the 7.5 min pack, so not yet a regression claim; it is the number WP 2.11 is about.
+
+## 2026-11-14, dev laptop, WP 2.10 batch 2 rendered and packed (clap, celebrate, shrug)
+
+`clap`, `celebrate` and `shrug` keyed in `art/nikki/actions.puppet.yaml` on the new hand model, reviewed on the desk over three rounds the same day before any render. What the rounds settled:
+
+- **Clap.** The far arm is drawn behind the body, so a clap in front of the chest lost the far hand, and one at shoulder height went behind the curls (the head is drawn over both arms). `puppet.svg` gained a stand-in far forearm and hand drawn between the jacket and the near arm (`arm-far-front`, off unless an action shows it, keyed exactly as the far arm; spec 07). The hands are a new side-on `flat` shape with a heel as wide as the wrist and the thumb along it. The arm angles are solved for the wrist positions (contact: the near arm 3 and forearm 94 degrees, the far arm 5 and forearm -111), the hands stand up from the near-level forearms with a 60 to 70 degree wrist bend, and between claps they part upright about 70 px rather than opening into a V; five claps a loop, a bounce and a nod on each.
+- **Celebrate.** A 70 px hop in the intro, the near fist (the closed `rest` shape) punched up and out past the hair and pumped three times a loop, the far fist low beside the hip.
+- **Shrug.** The first versions held the forearms straight out to the sides and read as airplane arms. Now the elbows are tucked at the sides and lifted 28 px, the forearms point out and toward the camera, foreshortened with `scaleY` 0.55 (the hands with them), with a new palms-up `up` shape; the head sinks 30 px so the neck disappears and tilts 10 degrees, and the near brow rises 32 px with an arch.
+
+**Render.** All ten actions at 2160 in both layers, one action per run (as on 2026-11-14 above): 810 frames per layer, every run clean.
+
+**Pack.** `node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk,listen,point,present,wave,thumbs-up,clap,celebrate,shrug`, 810 frames, 27.0 s; no errors or warnings, every action's start and end match home exactly, the largest loop seam 0.023 (celebrate):
+
+| File | MB | MB per minute | Encode s |
+|---|---|---|---|
+| high.webm (2160) | 7.74 | 17.2 | 139.7 |
+| mid.webm (1080) | 3.69 | 8.2 | 67.7 |
+| low.webm (540) | 1.68 | 3.7 | 33.2 |
+| high.mask.webm | 1.78 | 4.0 | 98.6 |
+| mid.mask.webm | 0.79 | 1.8 | 30.5 |
+| low.mask.webm | 0.41 | 0.9 | 14.3 |
+
+16.1 MB for 27 s, 36 MB per minute, up from 33 for the seven actions: the three new actions move more of the frame per step than the earlier ones.
+
+**Proofs.** `fixtures/e2e/nikki-actions.e2e.test.ts` (which takes its actions from the packed `info.json`, so the three new ones are covered with no change) and `fixtures/e2e/nikki-gate.e2e.test.ts`: 17 tests passed in 278 s.
+
+| Action | Frames intro+loop+exit | Usual change inside idle | Inside its loop | Across the cut from idle | Across its loop wrap | Mid-loop frame against idle |
+|---|---|---|---|---|---|---|
+| `talk` | 9+90+9 | 0.081 | 0.330 | 0.062 | 0.063 | 4.16 |
+| `listen` | 12+90+12 | 0.081 | 0.151 | 0.064 | 0.043 | 2.58 |
+| `point` | 15+45+15 | 0.081 | 0.066 | 0.065 | 0.079 | 5.95 |
+| `present` | 15+45+15 | 0.081 | 0.541 | 0.066 | 0.073 | 8.46 |
+| `wave` | 12+36+12 | 0.081 | 0.886 | 0.071 | 0.473 | 6.20 |
+| `thumbs-up` | 12+45+12 | 0.081 | 0.119 | 0.070 | 0.066 | 5.10 |
+| `clap` | 9+45+9 | 0.081 | 0.894 | 0.068 | 0.685 | 4.78 |
+| `celebrate` | 12+45+15 | 0.081 | 1.841 | 0.081 | 1.244 | 6.25 |
+| `shrug` | 12+30+12 | 0.081 | 0.206 | 0.078 | 0.189 | 5.20 |
+
+Every cut at or under the idle step; every wrap under its own loop step. The six new actions since the gate chained (listen, present, thumbs-up, clap, celebrate, shrug) rendered as an 867-frame draft at 480p. The gate's seek measurement for `mid` at 1080p with the mask: 171 ms per frame this run, inside the 159 to 236 ms of 2026-11-07; the 305.8 ms of the run above was taken straight after a pack and is not a regression.

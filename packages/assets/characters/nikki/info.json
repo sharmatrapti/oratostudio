@@ -68,6 +68,30 @@
         "start": 18.8,
         "end": 20.3
       }
+    },
+    "clap": {
+      "start": 20.7,
+      "end": 22.8,
+      "loop": {
+        "start": 21,
+        "end": 22.5
+      }
+    },
+    "celebrate": {
+      "start": 22.8,
+      "end": 25.2,
+      "loop": {
+        "start": 23.2,
+        "end": 24.7
+      }
+    },
+    "shrug": {
+      "start": 25.2,
+      "end": 27,
+      "loop": {
+        "start": 25.6,
+        "end": 26.6
+      }
     }
   },
   "groundY": 2073
