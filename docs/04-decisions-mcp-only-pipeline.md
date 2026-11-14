@@ -521,3 +521,35 @@ Reviewing the batch 1 draft MP4 showed why a renderer draft is a poor place to j
 | thumbs-up | 69 | 0.023 | 0.007 | 4.70 | 3.9 |
 
 14.7 s for the three (about 57 ms per frame in two layers at 480 px, with the tint multiplied in and the PNG written), against 60 s for the e2e proof through the packed files and Chrome. The wrap numbers agree with the packer's silent validation pass and the e2e test's seam check: every wrap is under an ordinary frame step. The strip is also where the thumbs-up intro was seen to swing the thumb hand through a hang-loose silhouette around frame 1207; a note for the keys, not yet changed.
+
+## 2026-11-14, dev laptop, WP 2.10 hands redrawn and the seven actions re-packed
+
+The hands were redrawn over five rounds of desk review (2026-11-13 and 14), with no change to the keys. The faults reviewed: the far hand was shaded on its palm but not its fingers, so it read half dark and half light; each shape had been drawn on its own (the rest palm 100 px, the thumbs-up fist 150 px, against a 96 px forearm); the forearm was a straight tube ending in a blob with no wrist; the fingers were uniform 26 px strokes fanned from an ellipse, which read as a claw. Now every hand shape is drawn on one hand model in its own frame (the wrist pivot at the origin, +y along the forearm), placed by one transform, and built from overlapping pieces in a single skin colour with light crease lines. The proportions, in the model's units at scale 1.06: palm 96 from the wrist to the knuckles and 116 wide; a finger a quarter of the palm's width; the middle finger 0.9 of the palm's length; the closed fist about as long as it is wide; the thumbs-up thumb standing out of the fist by 0.6 of the fist's length; the pointing index coming out of the fist's end (not its side) with the three curled fingers as one creased band. Both forearms taper from the elbow (r 48) to the wrist (r 37). Both hands and both forearms' skin are the same colour, with no shade (the review read a darker far hand as a fault).
+
+**Render.** At 2160 in both layers, one run of all seven actions segfaulted in the native rasteriser after about 290 of the 621 frames (exit 139, nothing written to the log); batch 1's 258 frames had rendered in one run. Rendered one action per run instead, every run clean: 621 frames in each layer.
+
+**Pack.** `node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk,listen,point,present,wave,thumbs-up`, 621 frames, 20.7 s, 7 min 34 s; no errors or warnings, every action's start and end match home exactly, the largest loop seam 2.1e-5:
+
+| File | MB | MB per minute | Encode s |
+|---|---|---|---|
+| high.webm (2160) | 5.56 | 16.1 | 108.6 |
+| mid.webm (1080) | 2.65 | 7.7 | 50.5 |
+| low.webm (540) | 1.20 | 3.5 | 44.5 |
+| high.mask.webm | 1.19 | 3.4 | 100.4 |
+| mid.mask.webm | 0.52 | 1.5 | 38.5 |
+| low.mask.webm | 0.27 | 0.8 | 20.4 |
+
+11.4 MB for the six files against 10.8 MB before: the creases and finger detail cost 3 to 6 percent on the beauty files, and the masks are unchanged.
+
+**Proofs re-run.** `fixtures/e2e/nikki-actions.e2e.test.ts` and `fixtures/e2e/nikki-gate.e2e.test.ts`, 14 tests passed in 400 s. Each action in a short 1080p scene, mean absolute RGB change over her box:
+
+| Action | Usual change inside idle | Inside its loop | Across the cut from idle | Across its loop wrap | Mid-loop frame against idle |
+|---|---|---|---|---|---|
+| `talk` | 0.081 | 0.330 | 0.062 | 0.063 | 4.16 |
+| `listen` | 0.081 | 0.151 | 0.064 | 0.043 | 2.58 |
+| `point` | 0.081 | 0.066 | 0.065 | 0.079 | 5.95 |
+| `present` | 0.081 | 0.541 | 0.066 | 0.073 | 8.46 |
+| `wave` | 0.081 | 0.886 | 0.071 | 0.473 | 6.20 |
+| `thumbs-up` | 0.081 | 0.119 | 0.070 | 0.066 | 5.10 |
+
+Every cut and wrap at or under the idle step, the wave's wrap under its own loop step, as before. The gate's seek measurement for `mid` at 1080p with the mask came out at 305.8 ms per frame in this run, against 159 to 236 ms on 2026-11-07; one run, taken straight after the 7.5 min pack, so not yet a regression claim; it is the number WP 2.11 is about.

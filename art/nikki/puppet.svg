@@ -64,10 +64,7 @@
           </g>
         </g>
         <g id="part:forearm-far" data-pivot="850 1045">
-          <line x1="850" y1="1045" x2="884" y2="1262" stroke="#f6cfae" stroke-width="96" stroke-linecap="round"/>
-          <g data-style="shade">
-            <line x1="850" y1="1045" x2="884" y2="1262" stroke="#000000" stroke-opacity="0.12" stroke-width="96" stroke-linecap="round"/>
-          </g>
+          <path data-arm="far" d="M 897.5 1037.9 L 920.7 1266.5 A 37.1 37.1 0 0 1 847.3 1277.5 L 802.5 1052.1 A 48 48 0 0 1 897.5 1037.9 Z" fill="#f6cfae"/>
           <g id="part:cuff-far" data-pivot="850 1045" data-tint="1">
             <line x1="850" y1="1045" x2="870" y2="1170" stroke="#f4f4f4" stroke-width="108" stroke-linecap="round"/>
             <g data-style="shade">
@@ -75,22 +72,34 @@
             </g>
           </g>
           <g id="part:hand-far" data-pivot="884 1272">
+            <!-- the near hand mirrored, in the same skin colour as the near hand: no shade on it or on
+                 the far forearm's skin (review 2026-11-14: a darker far hand read as a fault) -->
             <g id="shape:hand-far:rest">
-              <ellipse cx="888" cy="1318" rx="48" ry="58" fill="#f6cfae"/>
-              <ellipse cx="924" cy="1288" rx="16" ry="26" fill="#f6cfae"/>
-              <g data-style="shade">
-                <ellipse cx="888" cy="1318" rx="48" ry="58" fill="#000000" fill-opacity="0.12"/>
+              <g transform="translate(884 1272) rotate(-8.9) scale(-1 1)">
+                <path d="M -33.9 -14.8 L 33.9 -14.8 C 50.9 -6.4 59.4 8.5 61.5 27.6 L 61.5 74.2 C 61.5 91.2 53 97.5 38.2 97.5 L -38.2 97.5 C -53 97.5 -61.5 91.2 -61.5 74.2 L -61.5 27.6 C -59.4 8.5 -50.9 -6.4 -33.9 -14.8 Z" fill="#f6cfae"/>
+                <path d="M 60.9 88.2 L 59.3 100.9 A 14.8 14.8 0 0 1 29.7 98.4 L 30.3 85.6 A 15.4 15.4 0 0 1 60.9 88.2 Z" fill="#f6cfae"/>
+                <path d="M 30.7 89 L 30.2 103.9 A 15.4 15.4 0 0 1 -0.5 103.9 L -1.1 89 A 15.9 15.9 0 0 1 30.7 89 Z" fill="#f6cfae"/>
+                <path d="M 0 89 L -0.5 102.8 A 15.4 15.4 0 0 1 -31.3 102.8 L -31.8 89 A 15.9 15.9 0 0 1 0 89 Z" fill="#f6cfae"/>
+                <path d="M -31.3 86.2 L -32.9 96.8 A 13.8 13.8 0 0 1 -60.4 94 L -59.8 83.4 A 14.3 14.3 0 0 1 -31.3 86.2 Z" fill="#f6cfae"/>
+                <path d="M -35.1 25.8 L -30.8 83.3 A 13.8 13.8 0 0 1 -58.2 86.3 L -66.7 29.3 A 15.9 15.9 0 0 1 -35.1 25.8 Z" fill="#f6cfae"/>
+                <path d="M 30.7 82.7 L 29.7 110.2" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 0 84.8 L 0 114.5" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -30.7 82.7 L -31.8 110.2" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -36 31.8 Q -31.8 59.4 -33.9 82.7" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
               </g>
             </g>
             <g id="shape:hand-far:open">
-              <ellipse cx="888" cy="1318" rx="50" ry="48" fill="#f6cfae"/>
-              <line x1="856" y1="1348" x2="838" y2="1404" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="876" y1="1356" x2="868" y2="1422" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="898" y1="1356" x2="906" y2="1420" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="920" y1="1346" x2="938" y2="1398" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="924" y1="1298" x2="956" y2="1324" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <g data-style="shade">
-                <ellipse cx="888" cy="1318" rx="50" ry="48" fill="#000000" fill-opacity="0.12"/>
+              <g transform="translate(884 1272) rotate(-8.9) scale(-1 1)">
+                <path d="M -33.9 -14.8 L 33.9 -14.8 C 50.9 -6.4 59.4 10.6 61.5 31.8 L 61.5 89 C 61.5 97.5 57.2 101.8 48.8 101.8 L -48.8 101.8 C -57.2 101.8 -61.5 97.5 -61.5 89 L -61.5 31.8 C -59.4 10.6 -50.9 -6.4 -33.9 -14.8 Z" fill="#f6cfae"/>
+                <path d="M 60.9 88.3 L 63.1 175.3 A 13.3 13.3 0 0 1 36.6 176.6 L 30.2 89.8 A 15.4 15.4 0 0 1 60.9 88.3 Z" fill="#f6cfae"/>
+                <path d="M 30.7 91 L 29.7 190.7 A 13.8 13.8 0 0 1 2.1 190.9 L -1.1 91.3 A 15.9 15.9 0 0 1 30.7 91 Z" fill="#f6cfae"/>
+                <path d="M -0.5 91.5 L -4.8 182.6 A 13.3 13.3 0 0 1 -31.3 182 L -31.3 90.8 A 15.4 15.4 0 0 1 -0.5 91.5 Z" fill="#f6cfae"/>
+                <path d="M -31.9 88.1 L -40.3 160 A 11.7 11.7 0 0 1 -63.6 158 L -59.3 85.7 A 13.8 13.8 0 0 1 -31.9 88.1 Z" fill="#f6cfae"/>
+                <path d="M 65.5 11 L 106.4 67.1 A 14.3 14.3 0 0 1 84.4 85.5 L 36.3 35.6 A 19.1 19.1 0 0 1 65.5 11 Z" fill="#f6cfae"/>
+                <path d="M 36 31.8 Q 21.2 55.1 25.4 84.8" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 30.7 106 L 31.8 129.3" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 0 108.1 L 0 133.6" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -31.8 106 L -33.9 127.2" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
               </g>
             </g>
           </g>
@@ -133,47 +142,72 @@
           </g>
         </g>
         <g id="part:forearm-near" data-pivot="1318 1045">
-          <line x1="1318" y1="1045" x2="1290" y2="1262" stroke="#f6cfae" stroke-width="96" stroke-linecap="round"/>
+          <path data-arm="near" d="M 1365.6 1050.9 L 1326.8 1276.5 A 37.1 37.1 0 0 1 1253.2 1267.5 L 1270.4 1039.1 A 48 48 0 0 1 1365.6 1050.9 Z" fill="#f6cfae"/>
           <g id="part:cuff-near" data-pivot="1318 1045" data-tint="1">
             <line x1="1318" y1="1045" x2="1302" y2="1170" stroke="#f4f4f4" stroke-width="108" stroke-linecap="round"/>
           </g>
           <g id="part:hand-near" data-pivot="1290 1272">
-            <!-- shapes: rest (default), point (index finger out, along the forearm), open (spread palm) -->
+            <!-- One hand model (redrawn 2026-11-13): each shape is one outline in the hand's own
+                 frame, the wrist pivot at the origin and +y along the forearm to the fingertips,
+                 placed by the inner transform. Every shape shares the palm width and the wrist.
+                 rest: the back of the hand, fingers together, the thumb on the body side.
+                 open: palm out, the thumb on the +x side, toward her head when the arm is up.
+                 point: the index along the forearm, three fingers curled, the thumb folded forward.
+                 thumb: thumbs-up from the side, curled fingers on the +x edge, the thumb along +y. -->
             <g id="shape:hand-near:rest">
-              <ellipse cx="1286" cy="1318" rx="48" ry="58" fill="#f6cfae"/>
-              <ellipse cx="1250" cy="1288" rx="16" ry="26" fill="#f6cfae"/>
+              <g transform="translate(1290 1272) rotate(7.4)">
+                <path d="M -33.9 -14.8 L 33.9 -14.8 C 50.9 -6.4 59.4 8.5 61.5 27.6 L 61.5 74.2 C 61.5 91.2 53 97.5 38.2 97.5 L -38.2 97.5 C -53 97.5 -61.5 91.2 -61.5 74.2 L -61.5 27.6 C -59.4 8.5 -50.9 -6.4 -33.9 -14.8 Z" fill="#f6cfae"/>
+                <path d="M 60.9 88.2 L 59.3 100.9 A 14.8 14.8 0 0 1 29.7 98.4 L 30.3 85.6 A 15.4 15.4 0 0 1 60.9 88.2 Z" fill="#f6cfae"/>
+                <path d="M 30.7 89 L 30.2 103.9 A 15.4 15.4 0 0 1 -0.5 103.9 L -1.1 89 A 15.9 15.9 0 0 1 30.7 89 Z" fill="#f6cfae"/>
+                <path d="M 0 89 L -0.5 102.8 A 15.4 15.4 0 0 1 -31.3 102.8 L -31.8 89 A 15.9 15.9 0 0 1 0 89 Z" fill="#f6cfae"/>
+                <path d="M -31.3 86.2 L -32.9 96.8 A 13.8 13.8 0 0 1 -60.4 94 L -59.8 83.4 A 14.3 14.3 0 0 1 -31.3 86.2 Z" fill="#f6cfae"/>
+                <path d="M -35.1 25.8 L -30.8 83.3 A 13.8 13.8 0 0 1 -58.2 86.3 L -66.7 29.3 A 15.9 15.9 0 0 1 -35.1 25.8 Z" fill="#f6cfae"/>
+                <path d="M 30.7 82.7 L 29.7 110.2" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 0 84.8 L 0 114.5" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -30.7 82.7 L -31.8 110.2" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -36 31.8 Q -31.8 59.4 -33.9 82.7" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
             </g>
             <g id="shape:hand-near:point">
-              <!-- local +y runs along the forearm (the pointing direction); +x is the side that
-                   faces up when the arm points up and inward: the index and thumb sit there,
-                   the three curled fingers on the other side -->
-              <ellipse cx="1284" cy="1312" rx="44" ry="46" fill="#f6cfae"/>
-              <circle cx="1252" cy="1334" r="16" fill="#f6cfae"/>
-              <circle cx="1268" cy="1350" r="16" fill="#f6cfae"/>
-              <circle cx="1288" cy="1356" r="15" fill="#f6cfae"/>
-              <line x1="1312" y1="1322" x2="1318" y2="1428" stroke="#f6cfae" stroke-width="32" stroke-linecap="round"/>
-              <line x1="1302" y1="1288" x2="1340" y2="1262" stroke="#f6cfae" stroke-width="28" stroke-linecap="round"/>
+              <g transform="translate(1290 1272) rotate(7.4)">
+                <path d="M -33.9 -14.8 L 33.9 -14.8 C 50.9 -6.4 59.4 8.5 61.5 27.6 L 61.5 74.2 C 61.5 91.2 53 97.5 38.2 97.5 L -38.2 97.5 C -53 97.5 -61.5 91.2 -61.5 74.2 L -61.5 27.6 C -59.4 8.5 -50.9 -6.4 -33.9 -14.8 Z" fill="#f6cfae"/>
+                <path d="M 56.2 88 L 54.6 109.4 A 17.5 17.5 0 0 1 19.6 111.1 L 15.9 90 A 20.1 20.1 0 0 1 56.2 88 Z" fill="#f6cfae"/>
+                <path d="M 53 73.6 L 54.1 188.2 A 13.8 13.8 0 0 1 26.5 189.2 L 19.1 74.8 A 17 17 0 0 1 53 73.6 Z" fill="#f6cfae"/>
+                <path d="M 19.1 82.7 L 19.1 101.8 C 19.1 114.5 12.7 118.7 4.2 118.7 L -46.6 116.6 C -57.2 116.6 -61.5 108.1 -61.5 97.5 L -61.5 82.7 Z" fill="#f6cfae"/>
+                <path d="M 19.1 91.2 L 19.1 106" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -8.5 95.4 L -8.5 116.6" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -35 95.4 L -35 114.5" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 29.7 139.9 Q 39.2 143.1 48.8 139.9" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
             </g>
             <g id="shape:hand-near:open">
-              <!-- palm out, fingers along +y, the thumb on the +x side, toward her head when
-                   the arm is up -->
-              <ellipse cx="1286" cy="1318" rx="50" ry="48" fill="#f6cfae"/>
-              <line x1="1318" y1="1348" x2="1336" y2="1404" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1298" y1="1356" x2="1306" y2="1422" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1276" y1="1356" x2="1270" y2="1420" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1254" y1="1346" x2="1236" y2="1398" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
-              <line x1="1322" y1="1298" x2="1354" y2="1324" stroke="#f6cfae" stroke-width="26" stroke-linecap="round"/>
+              <g transform="translate(1290 1272) rotate(7.4)">
+                <path d="M -33.9 -14.8 L 33.9 -14.8 C 50.9 -6.4 59.4 10.6 61.5 31.8 L 61.5 89 C 61.5 97.5 57.2 101.8 48.8 101.8 L -48.8 101.8 C -57.2 101.8 -61.5 97.5 -61.5 89 L -61.5 31.8 C -59.4 10.6 -50.9 -6.4 -33.9 -14.8 Z" fill="#f6cfae"/>
+                <path d="M 60.9 88.3 L 63.1 175.3 A 13.3 13.3 0 0 1 36.6 176.6 L 30.2 89.8 A 15.4 15.4 0 0 1 60.9 88.3 Z" fill="#f6cfae"/>
+                <path d="M 30.7 91 L 29.7 190.7 A 13.8 13.8 0 0 1 2.1 190.9 L -1.1 91.3 A 15.9 15.9 0 0 1 30.7 91 Z" fill="#f6cfae"/>
+                <path d="M -0.5 91.5 L -4.8 182.6 A 13.3 13.3 0 0 1 -31.3 182 L -31.3 90.8 A 15.4 15.4 0 0 1 -0.5 91.5 Z" fill="#f6cfae"/>
+                <path d="M -31.9 88.1 L -40.3 160 A 11.7 11.7 0 0 1 -63.6 158 L -59.3 85.7 A 13.8 13.8 0 0 1 -31.9 88.1 Z" fill="#f6cfae"/>
+                <path d="M 65.5 11 L 106.4 67.1 A 14.3 14.3 0 0 1 84.4 85.5 L 36.3 35.6 A 19.1 19.1 0 0 1 65.5 11 Z" fill="#f6cfae"/>
+                <path d="M 36 31.8 Q 21.2 55.1 25.4 84.8" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 30.7 106 L 31.8 129.3" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 0 108.1 L 0 133.6" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -31.8 106 L -33.9 127.2" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
             </g>
             <g id="shape:hand-near:thumb">
-              <!-- thumbs-up, seen from the side: a boxy fist wider than the forearm, the four
-                   curled fingers scalloping the +x edge (toward her body when the forearm is
-                   folded up), the thumb standing out along +y, the forearm's direction, from
-                   the -x corner so the fist's flat top shows as a ledge beside it -->
-              <rect x="1215" y="1284" width="150" height="128" rx="40" fill="#f6cfae"/>
-              <circle cx="1360" cy="1308" r="20" fill="#f6cfae"/>
-              <circle cx="1366" cy="1348" r="20" fill="#f6cfae"/>
-              <circle cx="1356" cy="1388" r="19" fill="#f6cfae"/>
-              <line x1="1246" y1="1382" x2="1236" y2="1462" stroke="#f6cfae" stroke-width="44" stroke-linecap="round"/>
+              <g transform="translate(1290 1272) rotate(7.4)">
+                <path d="M -33.9 -14.8 L 33.9 -14.8 C 50.9 -6.4 59.4 8.5 61.5 27.6 L 61.5 74.2 C 61.5 91.2 53 97.5 38.2 97.5 L -38.2 97.5 C -53 97.5 -61.5 91.2 -61.5 74.2 L -61.5 27.6 C -59.4 8.5 -50.9 -6.4 -33.9 -14.8 Z" fill="#f6cfae"/>
+                <path d="M 25.4 1.1 L 59.4 1.1 A 13.8 13.8 0 0 1 59.4 28.6 L 25.4 28.6 A 13.8 13.8 0 0 1 25.4 1.1 Z" fill="#f6cfae"/>
+                <path d="M 25.4 28.1 L 61.5 28.1 A 14.3 14.3 0 0 1 61.5 56.7 L 25.4 56.7 A 14.3 14.3 0 0 1 25.4 28.1 Z" fill="#f6cfae"/>
+                <path d="M 25.4 55.1 L 59.4 55.1 A 13.8 13.8 0 0 1 59.4 82.7 L 25.4 82.7 A 13.8 13.8 0 0 1 25.4 55.1 Z" fill="#f6cfae"/>
+                <path d="M 23.3 79 L 53 79 A 12.2 12.2 0 0 1 53 103.4 L 23.3 103.4 A 12.2 12.2 0 0 1 23.3 79 Z" fill="#f6cfae"/>
+                <path d="M -18.1 86.1 L -26.5 149.5 A 15.9 15.9 0 0 1 -58.3 147.3 L -58.3 83.5 A 20.1 20.1 0 0 1 -18.1 86.1 Z" fill="#f6cfae"/>
+                <path d="M 70 28.6 L 44.5 28.6" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 72.1 55.1 L 46.6 55.1" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M 67.8 80.6 L 44.5 80.6" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -19.1 93.3 Q -17 103.9 -25.4 112.4" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+                <path d="M -31.8 127.2 Q -26.5 135.7 -31.8 144.2" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/>
+              </g>
             </g>
           </g>
         </g>

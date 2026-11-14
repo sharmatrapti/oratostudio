@@ -8,42 +8,42 @@
   "files": [
     {
       "file": "high.webm",
-      "bytes": 5220801,
-      "mbPerMinute": 15.1,
-      "encodeSeconds": 99.9
+      "bytes": 5561116,
+      "mbPerMinute": 16.1,
+      "encodeSeconds": 108.6
     },
     {
       "file": "mid.webm",
-      "bytes": 2503687,
-      "mbPerMinute": 7.3,
-      "encodeSeconds": 40.8
+      "bytes": 2648025,
+      "mbPerMinute": 7.7,
+      "encodeSeconds": 50.5
     },
     {
       "file": "low.webm",
-      "bytes": 1144289,
-      "mbPerMinute": 3.3,
-      "encodeSeconds": 21.5
+      "bytes": 1196504,
+      "mbPerMinute": 3.5,
+      "encodeSeconds": 44.5
     },
     {
       "file": "high.mask.webm",
       "bytes": 1190059,
       "mbPerMinute": 3.4,
-      "encodeSeconds": 63.9
+      "encodeSeconds": 100.4
     },
     {
       "file": "mid.mask.webm",
       "bytes": 523790,
       "mbPerMinute": 1.5,
-      "encodeSeconds": 20.7
+      "encodeSeconds": 38.5
     },
     {
       "file": "low.mask.webm",
       "bytes": 273948,
       "mbPerMinute": 0.8,
-      "encodeSeconds": 10.3
+      "encodeSeconds": 20.4
     }
   ],
-  "totalBytes": 10856574,
+  "totalBytes": 11393442,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -69,19 +69,19 @@
       "name": "point",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.00002096480010063104
+      "loopSeam": 0.000020810788312661285
     },
     {
       "name": "present",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.00002096480010063104
+      "loopSeam": 0.000020810788312661285
     },
     {
       "name": "wave",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.0042139248202268395
+      "loopSeam": 0.0054524265379172565
     },
     {
       "name": "thumbs-up",
