@@ -592,3 +592,44 @@ Every cut and wrap at or under the idle step, the wave's wrap under its own loop
 | `shrug` | 12+30+12 | 0.081 | 0.206 | 0.078 | 0.189 | 5.20 |
 
 Every cut at or under the idle step; every wrap under its own loop step. The six new actions since the gate chained (listen, present, thumbs-up, clap, celebrate, shrug) rendered as an 867-frame draft at 480p. The gate's seek measurement for `mid` at 1080p with the mask: 171 ms per frame this run, inside the 159 to 236 ms of 2026-11-07; the 305.8 ms of the run above was taken straight after a pack and is not a regression.
+
+## 2026-11-15, dev laptop, WP 2.10 the neck, shoulders and torso redrawn; thumbs-up with both hands; ten actions re-packed
+
+Five rounds of desk review the same day, all in `art/nikki/puppet.svg` and `actions.puppet.yaml`, before any render:
+
+- **Neck.** The chin sat level with the jacket's shoulder line, so there was no neck, and the shrug's 30 px head sink set the face into the collar. The whole head (every coordinate and pivot in `part:head`) is 60 px higher. The neck is a path, straight under the jaw and flaring into the shoulders, running down under the top's neckline. The chin casts a shadow across its top, and the far side has a soft edge. The floating under-chin shade was pulled inside the chin.
+- **Shoulders and collar.** The sleeves' round caps stood about 40 px outside the jacket and read as humps. The jacket fronts now run out to take in the caps: one curve from the sleeve to a collar that slopes up to the neck and ends in crisp points. The collar is the jacket's own colour, marked by one fold line. The armpits are smooth curves, so a raised arm leaves no corner.
+- **Torso.** The top's hem had shown as a flat full-width bar under the jacket. It is now narrower with rounded corners, with a soft shadow cast by the jacket fronts. The jacket has a fold line at its hem, and the near sleeve has a crease on its inner side so the arm reads apart from the body. The sleeve's shading strips sit inside the sleeve.
+- **Shrug.** A small dip, then the shoulders pop up past the pose and settle: the arms lift 34 px and the jacket 18 px with them, and the head drops only 13 px, so the neck shortens but the chin stays clear of the collar.
+- **Thumbs-up.** Both hands. The far arm mirrors the near one (arm 36, forearm 152 pumping to 142), with a new far `thumb` shape written by the hand generator. The torso lean is gone so the pose is symmetrical.
+
+**Render.** All ten actions at 2160 in both layers, one action per run: 810 frames per layer, 206 s, every run clean.
+
+**Pack.** `node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk,listen,point,present,wave,thumbs-up,clap,celebrate,shrug`: 810 frames, 27.0 s, 706 s. No errors or warnings, and every action starts and ends exactly on home. The largest loop seam is 0.024 (celebrate). `info.json` is unchanged.
+
+| File | MB | MB per minute | Encode s |
+|---|---|---|---|
+| high.webm (2160) | 8.32 | 18.5 | 211.2 |
+| mid.webm (1080) | 3.96 | 8.8 | 98.5 |
+| low.webm (540) | 1.79 | 4.0 | 60.5 |
+| high.mask.webm | 1.73 | 3.9 | 133.9 |
+| mid.mask.webm | 0.76 | 1.7 | 50.4 |
+| low.mask.webm | 0.40 | 0.9 | 26.6 |
+
+17.0 MB for 27 s (16.1 before). The neck, collar and second hand add detail to the beauty layer; the masks shrank a little.
+
+**Proofs.** Both Nikki e2e proofs were run straight after the pack. `nikki-actions` passed. In `nikki-gate`, the 15 s draft hit its 600 s test timeout and fell to rung 3; the run took 860 s against 278 s on 2026-11-14. Re-run alone 14 minutes later, `nikki-gate` passed all 7 tests in 162 s, with the draft at rung 1. As with the slow seek of 2026-11-14, a run straight after a 12-minute pack is not a measure of the renderer. That makes 17 tests passing.
+
+| Action | Frames intro+loop+exit | Usual change inside idle | Inside its loop | Across the cut from idle | Across its loop wrap | Mid-loop frame against idle |
+|---|---|---|---|---|---|---|
+| `talk` | 9+90+9 | 0.082 | 0.337 | 0.066 | 0.067 | 4.23 |
+| `listen` | 12+90+12 | 0.082 | 0.145 | 0.068 | 0.043 | 2.73 |
+| `point` | 15+45+15 | 0.082 | 0.066 | 0.070 | 0.083 | 6.17 |
+| `present` | 15+45+15 | 0.082 | 0.542 | 0.070 | 0.074 | 8.59 |
+| `wave` | 12+36+12 | 0.082 | 0.886 | 0.076 | 0.476 | 6.40 |
+| `thumbs-up` | 12+45+12 | 0.082 | 0.235 | 0.073 | 0.067 | 6.52 |
+| `clap` | 9+45+9 | 0.082 | 0.917 | 0.070 | 0.702 | 4.94 |
+| `celebrate` | 12+45+15 | 0.082 | 1.880 | 0.085 | 1.267 | 6.29 |
+| `shrug` | 12+30+12 | 0.082 | 0.205 | 0.082 | 0.193 | 4.74 |
+
+Every wrap is under its own loop step. Every cut is at or under the idle step except `celebrate`, at 0.085 against 0.082 (it was 0.081 against 0.081 on 2026-11-14), which is within the proof's bound. `point`'s wrap is 0.083 against a loop step of 0.066, about the idle step, as before. The 1080p seek cost with the mask, `mid` file, was 163.2 ms per frame, inside the 159 to 236 ms of 2026-11-07. The six-action draft rendered 867 frames at 480p.

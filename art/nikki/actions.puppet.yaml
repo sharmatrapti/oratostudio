@@ -280,8 +280,9 @@ actions:
       - {at: 1010, part: eyes, shape: happy}
       - {at: 1052, part: eyes, shape: open}
       - {at: 1056, part: hand-near, shape: rest}
-  # 1201..1269, loop 1213..1257: the near forearm folds up with a fist, the thumb up, a wink on
-  # the way in; the fist pumps twice a loop; the head tilts toward it with a sideways grin
+  # 1201..1269, loop 1213..1257: both forearms fold up with a fist, the thumbs up either side of
+  # her head (two hands since 2026-11-15 on review; the far arm mirrors the near), a wink on the
+  # way in; the fists pump together twice a loop; the head tilts a little with a sideways grin
   thumbs-up:
     keys:
       - {at: 1213, part: arm-near, rotate: -36, ease: out}
@@ -300,17 +301,32 @@ actions:
       - {at: 1246, part: hand-near, rotate: -8}
       - {at: 1257, part: hand-near, rotate: -2}
       - {at: 1269, part: hand-near, rotate: 0}
+      - {at: 1213, part: arm-far, rotate: 36, ease: out}
+      - {at: 1257, part: arm-far, rotate: 36}
+      - {at: 1269, part: arm-far, rotate: 0, ease: in}
+      - {at: 1207, part: forearm-far, rotate: 110, ease: out}
+      - {at: 1213, part: forearm-far, rotate: 152, ease: out}
+      - {at: 1224, part: forearm-far, rotate: 142}
+      - {at: 1235, part: forearm-far, rotate: 152}
+      - {at: 1246, part: forearm-far, rotate: 142}
+      - {at: 1257, part: forearm-far, rotate: 152}
+      - {at: 1269, part: forearm-far, rotate: 0, ease: in}
+      - {at: 1213, part: hand-far, rotate: 2, ease: out}
+      - {at: 1224, part: hand-far, rotate: 8}
+      - {at: 1235, part: hand-far, rotate: 2}
+      - {at: 1246, part: hand-far, rotate: 8}
+      - {at: 1257, part: hand-far, rotate: 2}
+      - {at: 1269, part: hand-far, rotate: 0}
       - {at: 1213, part: head, rotate: 4, ease: out}
       - {at: 1257, part: head, rotate: 4}
       - {at: 1269, part: head, rotate: 0}
-      - {at: 1213, part: torso, rotate: 1.5, ease: out}
-      - {at: 1257, part: torso, rotate: 1.5}
-      - {at: 1269, part: torso, rotate: 0}
       - {at: 1204, part: brow-near, y: 0}
       - {at: 1209, part: brow-near, y: -12, ease: out}
       - {at: 1213, part: brow-near, y: 0}
     shapes:
       - {at: 1204, part: hand-near, shape: thumb}
+      - {at: 1204, part: hand-far, shape: thumb}
+      - {at: 1265, part: hand-far, shape: rest}
       - {at: 1206, part: eyes, shape: wink}
       - {at: 1213, part: eyes, shape: open}
       - {at: 1206, part: mouth, shape: grin-side}
@@ -571,10 +587,12 @@ actions:
       - {at: 1604, part: mouth, shape: talk-a}
       - {at: 1666, part: eyes, shape: open}
       - {at: 1666, part: mouth, shape: smile}
-  # 1801..1854, loop 1813..1842: the elbows tucked at her sides and lifted 28 px, the forearms
-  # out and a little up toward the camera (scaleY 0.55 foreshortens them and the palms-up hands),
-  # the head sunk 30 px so the neck disappears between the shoulders and tilted 10 degrees, the
-  # near brow raised and arched well above the far, a lopsided grin; one small bob a loop
+  # 1801..1854, loop 1813..1842: a small dip, then the shoulders pop up past the pose and settle:
+  # the arms lift 34 px and the jacket 18 px with them, the head drops only 13 px so the neck
+  # shortens but the chin stays clear of the collar (review 2026-11-15: the old 30 px sink set
+  # the head on the shoulders); the elbows tucked, the forearms out and a little up toward the
+  # camera (scaleY 0.55 foreshortens them and the palms-up hands), the head tilted 10 degrees,
+  # the near brow raised and arched well above the far, a lopsided grin; one small bob a loop
   shrug:
     keys:
       - {at: 1808, part: arm-near, rotate: -4.0, ease: out}
@@ -617,20 +635,29 @@ actions:
       - {at: 1827, part: torso, rotate: -1}
       - {at: 1842, part: torso, rotate: -1.47}
       - {at: 1854, part: torso, rotate: 0, ease: in}
-      - {at: 1809, part: arm-near, y: -28, ease: out}
-      - {at: 1813, part: arm-near, y: -28}
-      - {at: 1827, part: arm-near, y: -20}
-      - {at: 1842, part: arm-near, y: -27.47}
+      - {at: 1804, part: arm-near, y: 6, ease: out}
+      - {at: 1809, part: arm-near, y: -40, ease: out}
+      - {at: 1813, part: arm-near, y: -34}
+      - {at: 1827, part: arm-near, y: -24}
+      - {at: 1842, part: arm-near, y: -33.4}
       - {at: 1854, part: arm-near, y: 0, ease: in}
-      - {at: 1809, part: arm-far, y: -28, ease: out}
-      - {at: 1813, part: arm-far, y: -28}
-      - {at: 1827, part: arm-far, y: -20}
-      - {at: 1842, part: arm-far, y: -27.47}
+      - {at: 1804, part: arm-far, y: 6, ease: out}
+      - {at: 1809, part: arm-far, y: -40, ease: out}
+      - {at: 1813, part: arm-far, y: -34}
+      - {at: 1827, part: arm-far, y: -24}
+      - {at: 1842, part: arm-far, y: -33.4}
       - {at: 1854, part: arm-far, y: 0, ease: in}
-      - {at: 1809, part: head, y: 30, ease: out}
-      - {at: 1813, part: head, y: 30}
-      - {at: 1827, part: head, y: 22}
-      - {at: 1842, part: head, y: 29.47}
+      - {at: 1804, part: jacket, y: 3, ease: out}
+      - {at: 1809, part: jacket, y: -22, ease: out}
+      - {at: 1813, part: jacket, y: -18}
+      - {at: 1827, part: jacket, y: -12}
+      - {at: 1842, part: jacket, y: -17.6}
+      - {at: 1854, part: jacket, y: 0, ease: in}
+      - {at: 1804, part: head, y: -4, ease: out}
+      - {at: 1809, part: head, y: 16, ease: out}
+      - {at: 1813, part: head, y: 13}
+      - {at: 1827, part: head, y: 8}
+      - {at: 1842, part: head, y: 12.7}
       - {at: 1854, part: head, y: 0, ease: in}
       - {at: 1807, part: brow-near, y: -32, ease: out}
       - {at: 1842, part: brow-near, y: -32}

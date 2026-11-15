@@ -576,10 +576,10 @@ flowchart LR
 | `point` | 0.5 s | 1.5 s | 0.5 s | Arm aims inward and up about 30°, where a title usually sits. |
 | `present` | 0.5 s | 1.5 s | 0.5 s | Two open palms, "ta-da", toward the content area. |
 | `wave` | 0.4 s | 1.2 s | 0.4 s | Big friendly wave; the curls bounce. |
-| `thumbs-up` | 0.4 s | 1.5 s | 0.4 s | A wink on the intro. |
+| `thumbs-up` | 0.4 s | 1.5 s | 0.4 s | Both thumbs up either side of the head; a wink on the intro. |
 | `clap` | 0.3 s | 1.5 s | 0.3 s | Joyful quick claps, on her toes. |
 | `celebrate` | 0.4 s | 1.5 s | 0.5 s | Fist pump with a little hop; the hop is in the intro, the loop is the pumping. |
-| `shrug` | 0.4 s | 1.0 s | 0.4 s | Palms up, brows up, lopsided grin. |
+| `shrug` | 0.4 s | 1.0 s | 0.4 s | Palms up, the shoulders lifted around the neck, brows up, lopsided grin. |
 | `think` | 0.5 s | 2.0 s | 0.5 s | Hand on chin, eyes up and to the side. |
 | `walk` | 0.5 s | 1.0 s | 0.5 s | Bouncy in-place walk cycle toward screen right. |
 | `sit` | 1.0 s | 3.0 s | 1.0 s | Perched pose with nothing rendered under her; `seatY` lets a scene prop line up. |
