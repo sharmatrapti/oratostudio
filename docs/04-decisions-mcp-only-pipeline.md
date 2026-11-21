@@ -633,3 +633,42 @@ Five rounds of desk review the same day, all in `art/nikki/puppet.svg` and `acti
 | `shrug` | 12+30+12 | 0.082 | 0.205 | 0.082 | 0.193 | 4.74 |
 
 Every wrap is under its own loop step. Every cut is at or under the idle step except `celebrate`, at 0.085 against 0.082 (it was 0.081 against 0.081 on 2026-11-14), which is within the proof's bound. `point`'s wrap is 0.083 against a loop step of 0.066, about the idle step, as before. The 1080p seek cost with the mask, `mid` file, was 163.2 ms per frame, inside the 159 to 236 ms of 2026-11-07. The six-action draft rendered 867 frames at 480p.
+
+## 2026-11-21, dev laptop, WP 2.10 the lower body and proportions redrawn; ten actions re-packed
+
+Six rounds of desk review between 2026-11-15 and 2026-11-21, all in `art/nikki/puppet.svg`, before any render. The action keys did not change.
+
+- **Rounds 1 to 4 (2026-11-15), legs and face.** The legs are tapered with no knee bulge. The chinos are straight, with a turned-up cuff and a little ankle showing, and the sneakers face front with a heel tab. The top is tucked into a belt with two loops and a brass buckle. The brows are finer, the eyes have lashes, and the shadow under the fringe is gone (it read as a smear across the forehead). The far leg's shade is lighter (0.07, was 0.12).
+- **Round 5 (2026-11-19), the pelvis.** It had been a flat plate over the tops of the legs: its lower edge showed as a slanted line across the far thigh, and the belt was wider than the hips. Now the waist is narrower (244 px, was 308), and the hips curve out in one line to their widest at the hip joint and run back into the outer line of the thighs. The far half carries the far leg's shade. The pelvis is drawn before the far arm, so the far hand hangs in front of the hip.
+- **Round 6 (2026-11-21), proportions.** Measured on the drawing, her top half was about twice the width of her bottom half (shoulders to hips 1.72 to 1). The legs are thicker (thigh 168, knee 128, ankle 104 px across; were 136, 108, 92) with the same lengths, and the hips wider (332, was 286). Each arm sits 22 px nearer the body, with the jacket shoulders (448, was 492) and the top's shoulder line coming in to match: 1.35 to 1. The forearm and hand coordinates in the hand generator (`art/nikki/preview/hands.mjs`, not committed) moved with the arms, and re-running it reproduces the drawing exactly.
+
+**Render.** All ten actions at 2160 in both layers, one action per run: 810 frames per layer, 176 s, every run clean.
+
+**Pack.** `node scripts/pack-character.ts art/nikki --out packages/assets/characters/nikki --only idle,talk,listen,point,present,wave,thumbs-up,clap,celebrate,shrug`: 810 frames, 27.0 s, 443 s. No errors or warnings, and every action starts and ends exactly on home. `info.json` is unchanged.
+
+| File | MB | MB per minute | Encode s |
+|---|---|---|---|
+| high.webm (2160) | 8.65 | 19.2 | 137.2 |
+| mid.webm (1080) | 4.07 | 9.0 | 52.6 |
+| low.webm (540) | 1.83 | 4.1 | 27.6 |
+| high.mask.webm | 1.69 | 3.8 | 80.0 |
+| mid.mask.webm | 0.74 | 1.6 | 27.7 |
+| low.mask.webm | 0.39 | 0.9 | 13.7 |
+
+17.4 MB for 27 s (17.0 on 2026-11-15). The thicker legs add to the beauty layer; the masks shrank a little.
+
+**Proofs.** Both Nikki e2e proofs pass: `nikki-actions` 10 tests in 73 s, then `nikki-gate` 7 tests in 174 s, run one after the other straight after the pack, the gate's draft at rung 1. That makes 17 tests passing. The puppet and pack unit tests pass (38).
+
+| Action | Frames intro+loop+exit | Usual change inside idle | Inside its loop | Across the cut from idle | Across its loop wrap | Mid-loop frame against idle |
+|---|---|---|---|---|---|---|
+| `talk` | 9+90+9 | 0.087 | 0.342 | 0.069 | 0.069 | 4.17 |
+| `listen` | 12+90+12 | 0.087 | 0.172 | 0.072 | 0.041 | 2.69 |
+| `point` | 15+45+15 | 0.087 | 0.067 | 0.074 | 0.086 | 5.92 |
+| `present` | 15+45+15 | 0.087 | 0.542 | 0.075 | 0.077 | 8.32 |
+| `wave` | 12+36+12 | 0.087 | 0.884 | 0.081 | 0.476 | 6.05 |
+| `thumbs-up` | 12+45+12 | 0.087 | 0.231 | 0.078 | 0.072 | 6.25 |
+| `clap` | 9+45+9 | 0.087 | 0.931 | 0.073 | 0.746 | 4.64 |
+| `celebrate` | 12+45+15 | 0.087 | 1.878 | 0.095 | 1.241 | 5.94 |
+| `shrug` | 12+30+12 | 0.087 | 0.218 | 0.092 | 0.208 | 4.54 |
+
+Every wrap is under its own loop step, except `point`, whose wrap is 0.086 against a loop step of 0.067, about the idle step, as before. Every cut is at or under the idle step of 0.087 except `celebrate` (0.095) and `shrug` (0.092), both within the proof's bound. The idle step itself rose from 0.082 to 0.087 with the wider hips and legs, which move more pixels in the sway. The 1080p seek cost with the mask, `mid` file, was 167 ms per frame, inside the 159 to 236 ms of 2026-11-07. The six-action draft rendered 867 frames at 480p.

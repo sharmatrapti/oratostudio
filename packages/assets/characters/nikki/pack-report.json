@@ -8,42 +8,42 @@
   "files": [
     {
       "file": "high.webm",
-      "bytes": 8318820,
-      "mbPerMinute": 18.5,
-      "encodeSeconds": 211.2
+      "bytes": 8649859,
+      "mbPerMinute": 19.2,
+      "encodeSeconds": 137.2
     },
     {
       "file": "mid.webm",
-      "bytes": 3960606,
-      "mbPerMinute": 8.8,
-      "encodeSeconds": 98.5
+      "bytes": 4066595,
+      "mbPerMinute": 9,
+      "encodeSeconds": 52.6
     },
     {
       "file": "low.webm",
-      "bytes": 1792005,
-      "mbPerMinute": 4,
-      "encodeSeconds": 60.5
+      "bytes": 1830005,
+      "mbPerMinute": 4.1,
+      "encodeSeconds": 27.6
     },
     {
       "file": "high.mask.webm",
-      "bytes": 1733309,
-      "mbPerMinute": 3.9,
-      "encodeSeconds": 133.9
+      "bytes": 1689287,
+      "mbPerMinute": 3.8,
+      "encodeSeconds": 80
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 762994,
-      "mbPerMinute": 1.7,
-      "encodeSeconds": 50.4
+      "bytes": 741469,
+      "mbPerMinute": 1.6,
+      "encodeSeconds": 27.7
     },
     {
       "file": "low.mask.webm",
-      "bytes": 401732,
+      "bytes": 389803,
       "mbPerMinute": 0.9,
-      "encodeSeconds": 26.6
+      "encodeSeconds": 13.7
     }
   ],
-  "totalBytes": 16969466,
+  "totalBytes": 17367018,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -69,7 +69,7 @@
       "name": "point",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.00002023103845920411
+      "loopSeam": 0
     },
     {
       "name": "present",
@@ -81,7 +81,7 @@
       "name": "wave",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.005300532076311477
+      "loopSeam": 0.006120966905280631
     },
     {
       "name": "thumbs-up",
@@ -93,19 +93,19 @@
       "name": "clap",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.005583766614740335
+      "loopSeam": 0.009274821039526922
     },
     {
       "name": "celebrate",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.02367031499726881
+      "loopSeam": 0.022678701110073658
     },
     {
       "name": "shrug",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0.0003527336860670194
     }
   ],
   "info": {
