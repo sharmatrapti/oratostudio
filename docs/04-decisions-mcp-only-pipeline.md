@@ -160,6 +160,20 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 
 **Why 2D by script.** The 3D brief needs modelling, rigging and acting in Blender, which is human work and the longest item left in Stage 2. A flat character does not: it is vector art plus a cut-out puppet animated by numbers, so the whole 2D track is scripts in the repo (`scripts/puppet/`, spec 9.1) that write the same PNG sequences the packer already takes, and every step is reviewable as a picture. Blender stays the tool for the 3D look; the two tracks meet at the packer and never before.
 
+## D17. Physics rules shape character motion at build time, never at render time
+
+**Decision (2026-12-05):** character motion, in the flat 2D look and the soft 3D look alike, follows a fixed set of physics rules: limbs are solved from where the foot or hand is placed, joints stay inside their limits, the body stays in balance, planted feet and resting hands do not slide, parts have weight and follow through, and falls and landings are timed by gravity. The rules are written out in spec 9.1 ("Motion rules") and are binding on every action that is keyed, reviewed or re-keyed from this date, with or without tool support.
+
+**Where they run.** Only in the character build tools (the 2D puppet scripts in `scripts/puppet/`, the Blender scripts at Stage 2b), and the result is baked into the packed clip. The renderer, the render page and the MCP server play clips as before and are not touched. So **render time does not change**, and the same scene still renders the same frames (D3). A simulation (a spring, a baked Blender physics pass) is allowed while building a clip because its output is frozen into keys or frames before packing; nothing is simulated while a video renders.
+
+**Why.** Nikki's `sit` took nine desk reviews (the ninth on 2026-12-05) because every hip, knee and ankle was placed by hand and judged by eye; knees that did not bend, a floating thigh and a pose that read as standing on one leg would each have been caught by a rule before a review. The ideas are borrowed from how physically driven characters work in games (an active ragdoll chases an animated pose through joint motors, with joint limits and per-bone weights; reference read 2026-12-05: `R3X-G1L6AME5H/Godot-Active-Ragdolls`, MIT). **No code is taken**, and no game engine or physics library is added.
+
+**Physics polishes motion, it does not act.** Poses and timing are still designed; the rules check them and add weight and settle. A character is never handed to a free simulation.
+
+**Order.** The rules apply to authoring now. Their tool support in the 2D puppet scripts is WP 2.12 (`docs/08`), after `sit` is signed off and before `think` and `walk`; the 3D look takes the same rules into its Blender scripts at Stage 2b.
+
+**Proof to record under a dated heading when WP 2.12 lands:** the per-frame render cost of the Nikki gate video before and after (159 to 236 ms on 2026-11-07, must stay in range), the motion check of three actions at 480 px (about 15 s on 2026-11-10, within 5%), a full-size render of one action (within 5%), and the ten approved actions rendering identical frames before and after.
+
 ## Milestone 1 acceptance
 
 - [x] `render_probe` on the dev laptop reports a real GPU renderer and hardware H.264 encode; a 10 s 1080p30 render finishes faster than real time. If a rung of the ladder fails, the probe names it and the measured time is recorded here, not assumed. *Checked 2026-10-31 through the MCP server (`fixtures/e2e/m0.e2e.test.ts`):* GTX 1650 Ti over ANGLE D3D11, WebGL hardware, hardware VideoEncoder and NVENC both available, rung 1 by default, no rung failed; 10 s of 1080p30 final in 5.67 s of tool-call wall time (1.76x real time).
@@ -691,3 +705,10 @@ Every wrap is under its own loop step, except `point`, whose wrap is 0.086 again
 | `sit` | 30+90+30 | 0.087 | 0.141 | 0.069 | 0.072 | 17.09 |
 
 Both Nikki e2e proofs pass (18 tests). `sit` wraps at 0.072 against a loop step of 0.141 and cuts in from idle under the idle step; its mid-loop frame is the furthest from idle of any action, as a seated pose should be. The numbers of the older actions moved a little from 2026-11-21 although their source frames did not: the files were encoded again as one longer video. `celebrate` and `shrug` now cut in at 0.095 and 0.092 against an idle step of 0.087, inside the proof's bound. The 1080p seek cost with the mask, `mid` file, was 166.1 ms per frame, inside the 159 to 236 ms of 2026-11-07. The seven-action draft rendered 1107 frames at 480p; the gate draft 450 frames at rung 1.
+
+## 2026-12-05, dev laptop, WP 2.12 first piece (limb targets, contact check): D17 proof so far
+
+- **Old frames unchanged.** Thirteen stills at 2160 px across all eleven packed actions (two of `idle`, two of `sit`, one of each other), rendered with the new tools, are byte-identical to the frames in `art/nikki/render/` that the pack of the same day was made from.
+- **Build time.** The motion check of `listen`, `present` and `thumbs-up` at 480 px: 15.7 and 15.2 s before the change, 15.2 and 16.0 s after (means 15.5 and 15.6 s; about 15 s on 2026-11-10). Inside the 5% limit and inside the spread between runs.
+- **Render time.** Nothing under `packages/` changed, so the gate video's per-frame cost is the 166.1 ms measured above today; it is measured again when the WP closes.
+- **`sit` against the contact rule** (it was keyed before the rule existed): in the loop both feet, both hands and the hips hold to within 2 px. While she sits down and stands up the feet slide toward each other on the floor, the far foot 14 px and the near foot 16 px at 2160 (frames 2401 to 2420 and 2529 to 2550): the knees come together by moving the shins rather than turning them about the planted feet. Left as packed; to be re-keyed with limb targets if the owner wants it.

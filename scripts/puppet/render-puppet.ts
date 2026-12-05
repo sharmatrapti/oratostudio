@@ -23,7 +23,13 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { nearest } from '@oratostudio/scene-schema'
 import { PackError, readActionsFile, type ActionsFileT } from '../pack-character.ts'
-import { posesForAction, readPuppetKeys, type ActionRange, type PuppetKeysT } from './keys.ts'
+import {
+  issuesForAction,
+  posesForAction,
+  readPuppetKeys,
+  type ActionRange,
+  type PuppetKeysT,
+} from './keys.ts'
 import {
   parsePuppet,
   poseSvg,
@@ -65,6 +71,8 @@ export interface RenderReport {
   frames: number
   files: number
   stills: string[]
+  /** Motion rules broken (spec 9.1), one line each; filled by --check. */
+  issues: string[]
   seconds: number
 }
 
@@ -170,6 +178,7 @@ export function renderPuppet(src: string, opts: RenderOptions = {}): RenderRepor
     frames: 0,
     files: 0,
     stills: [],
+    issues: [],
     seconds: 0,
   }
   const write = (dir: string, name: string, pose: Pose, mirror = false): string[] => {
@@ -226,7 +235,10 @@ export function renderPuppet(src: string, opts: RenderOptions = {}): RenderRepor
     const count = a.frames[1] - a.frames[0] + 1
     report.actions.push({ name: a.name, frames: a.frames, count })
     report.frames += count
-    if (opts.check) continue
+    if (opts.check) {
+      report.issues.push(...issuesForAction(doc, keys, a).map((i) => `${a.name}: ${i.message}`))
+      continue
+    }
     for (let f = a.frames[0]; f <= a.frames[1]; f++) {
       const pose = poses.get(f)!
       for (const layer of layers) {
@@ -251,6 +263,7 @@ function printReport(r: RenderReport): void {
   for (const a of r.actions)
     lines.push(`  ${a.name}: frames ${a.frames[0]}..${a.frames[1]} (${a.count})`)
   for (const s of r.stills) lines.push(`  still: ${s}`)
+  for (const i of r.issues) lines.push(`  RULE ${i}`)
   process.stdout.write(lines.join('\n') + '\n')
 }
 

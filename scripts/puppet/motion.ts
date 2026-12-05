@@ -28,7 +28,7 @@ import { pathToFileURL } from 'node:url'
 import { PNG } from 'pngjs'
 import { findFfmpeg } from '@oratostudio/render-host'
 import { nearest } from '@oratostudio/scene-schema'
-import { posesForAction, type ActionRange } from './keys.ts'
+import { issuesForAction, posesForAction, type ActionRange } from './keys.ts'
 import { poseSvg, PuppetError } from './puppet-svg.ts'
 import { loadPuppet, rasterise } from './render-puppet.ts'
 import { tintFrame } from './review.ts'
@@ -68,6 +68,8 @@ export interface ActionMotion {
   seam: boolean
   /** The largest change from the first frame: how far the action moves at all. */
   motion: number
+  /** Motion rules the action breaks (spec 9.1): a foot out of reach, a held part that slides. */
+  issues: string[]
   /** Frame numbers on the strip. */
   stripFrames: number[]
   strip: string
@@ -389,6 +391,7 @@ export function motionCheck(src: string, opts: MotionOptions = {}): MotionReport
       wrap,
       seam: wrap > Math.max(4 * usual, 0.75),
       motion,
+      issues: issuesForAction(doc, keys, a).map((i) => i.message),
       stripFrames: picked,
       strip,
       seconds: 0,
@@ -428,6 +431,12 @@ function reportMarkdown(r: MotionReport): string {
     'Usual step: the median change between consecutive loop frames (mean absolute RGB, 0..255). Loop wrap: the change from the last loop frame to the first. Motion: the largest change from the first frame. A wrap over four times the usual step is flagged.',
     '',
   ]
+  const broken = r.actions.filter((a) => a.issues.length > 0)
+  if (broken.length > 0) {
+    lines.push('## Motion rules broken', '')
+    for (const a of broken) for (const i of a.issues) lines.push(`- **${a.name}:** ${i}`)
+    lines.push('')
+  }
   if (r.all) lines.push(`## All together`, '', `![all](${rel(r.all)})`, '')
   for (const a of r.actions) {
     lines.push(`## ${a.name}`, '')
@@ -445,6 +454,7 @@ function printReport(r: MotionReport): void {
     lines.push(
       `  ${a.name}: frames ${a.frames[0]}..${a.frames[1]}, loop ${a.loop[0]}..${a.loop[1]}; usual step ${a.usual.toFixed(3)}, wrap ${a.wrap.toFixed(3)}${a.seam ? ' SEAM' : ''}, motion ${a.motion.toFixed(2)} (${a.seconds.toFixed(1)} s)`,
     )
+    for (const i of a.issues) lines.push(`    RULE ${i}`)
   }
   lines.push(`  report: ${r.report}`)
   process.stdout.write(lines.join('\n') + '\n')

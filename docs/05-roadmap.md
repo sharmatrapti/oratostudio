@@ -105,7 +105,7 @@ The `scene-schema` deliverable landed as WP 0.2 on 2026-10-29 (D14 order). The p
 
 **Goal:** the same character in the soft-3D look of the brief, `nikki-3d`, through the same packer and element.
 
-**Deliverables:** a concept sheet written from the approved 2D design, a mesh from an image-to-3D service, Mixamo auto-rig and base motions, Blender scripts that import it, put the jacket in `Tint`, retarget the 13 actions and export; the LICENSE lists every service's terms.
+**Deliverables:** a concept sheet written from the approved 2D design, a mesh from an image-to-3D service, Mixamo auto-rig and base motions, Blender scripts that import it, put the jacket in `Tint`, retarget the 13 actions and export; the LICENSE lists every service's terms. The retargeted actions follow the motion rules of spec 9.1 (D17, 2026-12-05): IK for planted feet and resting hands, rotation limits on the rig, spring bones for hair and clothing, the balance check, all baked to keys before export so render time is unchanged.
 
 **Exit gate:** the Stage 2 gate video again from the 3D files, with `mid` decoded at 1080p and its per-frame cost in `docs/04`.
 

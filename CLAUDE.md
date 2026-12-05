@@ -17,6 +17,9 @@ MCP server plus renderer that turns prompts into finished animated videos. No vi
 - Words are first-class values (slots, size words, timing words, preset names). Pixels are an escape hatch (D4, D5).
 - Nothing in `docs/discovery*` is imported by package code. No CreateStudio dependency at runtime (D8).
 - Measurements (probe output, render speed) are written into `docs/04` under a dated heading, never assumed.
+- Character motion follows the motion rules in `docs/07` section 9.1 (D17): limbs solved from where the foot or hand
+  is placed, joint limits, balance, contacts that hold, weight and follow-through, gravity timing. Check every keyed
+  or re-keyed action against them before review. They run in the build tools only, never at render time.
 - Spec first: a WP that needs a schema or tool change edits `docs/07` in the same change.
 
 ## Working agreement

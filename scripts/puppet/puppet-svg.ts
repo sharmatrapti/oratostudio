@@ -201,6 +201,11 @@ export interface Pose {
   parts: Map<string, PartPose>
   /** The shape shown per part; parts without an entry show their default. */
   shapes: Map<string, string>
+  /**
+   * Parts redrawn for this frame (a solved limb, WP 2.12): the drawing replaces the part's
+   * shapes, and `shade` goes on top of it unless the "shade" style is hidden.
+   */
+  drawn?: Map<string, { svg: string; shade: string }>
 }
 
 export type Layer = 'beauty' | 'mask'
@@ -290,7 +295,7 @@ export function poseSvg(doc: PuppetDoc, pose: Pose, opts: PoseOptions = {}): str
       if (t.shape) {
         const part = doc.parts.get(t.shape.part)!
         const shown = pose.shapes.get(t.shape.part) ?? part.shapes[0]
-        if (shown !== t.shape.name) inject.push('display="none"')
+        if (shown !== t.shape.name || pose.drawn?.has(t.shape.part)) inject.push('display="none"')
       }
       const style = t.attrs.get('data-style')
       if (style && opts.hide?.includes(style) && !inject.includes('display="none"')) {
@@ -307,6 +312,12 @@ export function poseSvg(doc: PuppetDoc, pose: Pose, opts: PoseOptions = {}): str
     if (t.name === 'g' && t.kind === 'close') depth--
     push(raw)
     cursor = t.end
+    const drawn = t.part && t.kind === 'open' ? pose.drawn?.get(t.part) : undefined
+    if (drawn) {
+      const part = doc.parts.get(t.part!)!
+      const svg = drawn.svg + (opts.hide?.includes('shade') ? '' : drawn.shade)
+      push(layer === 'mask' ? recolour(svg, part.tint ? 'white' : 'black') : svg)
+    }
   }
   emitText(doc.text.length)
   return out.join('')

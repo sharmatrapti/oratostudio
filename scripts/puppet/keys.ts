@@ -1,13 +1,16 @@
 // actions.puppet.yaml (spec 07, 9.1; WP 2.6): the keys that pose the puppet, per action, in the
 // same Blender frames actions.yaml names. A key is {at, part, rotate, x, y, scale, ease}; a
 // shape step is {at, part, shape}; a spring names a part that follows its own motion through
-// the frame with a damped lag (the curls). Every action's first and last frame is the home
+// the frame with a damped lag (the curls); a target is {at, limb, side, lift, turn} and places
+// the end of a limb defined under `limbs` (WP 2.12); a contact is {part, from, to} and reports
+// a part that slides while it should hold. Every action's first and last frame is the home
 // pose: the poser keys it there itself and refuses a key that says otherwise.
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
 import { nearest } from '@oratostudio/scene-schema'
+import { solveLimb, type LimbGeometry } from './limbs.ts'
 import {
   HOME,
   partName,
@@ -50,11 +53,60 @@ const Spring = z
   })
   .strict()
 
+/** A limb whose end is placed and whose joint follows (limbs.ts; WP 2.12). */
+const Limb = z
+  .object({
+    /** The part from the hip to the knee; its pivot is the hip. Redrawn each frame. */
+    upper: z.string(),
+    /** The part from the knee down, beside `upper` in the same group; its pivot is the knee. */
+    lower: z.string(),
+    /** The foot or hand inside `lower`; its pivot is the point a target places. */
+    end: z.string(),
+    /** A part inside `lower`, at the knee, that the joint is drawn in, over `lower`. */
+    cap: z.string().optional(),
+    hipRadius: z.number().positive(),
+    kneeRadius: z.number().positive(),
+    fill: z.string(),
+    shade: z.number().min(0).max(1).default(0),
+  })
+  .strict()
+
+/** Where a limb's end is at a frame: px to screen right and up from home, and the lower part's turn. */
+const Target = z
+  .object({
+    at: z.number().int().min(0),
+    limb: z.string(),
+    side: z.number().optional(),
+    lift: z.number().optional(),
+    turn: z.number().optional(),
+    ease: Ease.optional(),
+  })
+  .strict()
+
+/** A part that must stay where it is over a run of frames: a planted foot, a resting hand. */
+const Contact = z
+  .object({
+    part: z.string(),
+    from: z.number().int().min(0),
+    to: z.number().int().min(0),
+    /** How far its pivot may drift from where it was at `from`, px. */
+    tolerance: z.number().min(0).default(1),
+  })
+  .strict()
+
 export const PuppetKeys = z
   .object({
     springs: z.array(Spring).default([]),
+    limbs: z.record(Limb).default({}),
     actions: z.record(
-      z.object({ keys: z.array(Key).default([]), shapes: z.array(Step).default([]) }).strict(),
+      z
+        .object({
+          keys: z.array(Key).default([]),
+          shapes: z.array(Step).default([]),
+          targets: z.array(Target).default([]),
+          contacts: z.array(Contact).default([]),
+        })
+        .strict(),
     ),
   })
   .strict()
@@ -275,12 +327,219 @@ function springs(
   return out
 }
 
+// ---- limbs: a placed end, a solved joint (limbs.ts)
+
+/** A motion rule an action breaks (spec 9.1 "Motion rules"): reported, never fixed by the tool. */
+export interface MotionIssue {
+  action: string
+  frame: number
+  part: string
+  rule: 'reach' | 'contact'
+  message: string
+}
+
+const TARGET_CHANNELS = ['side', 'lift', 'turn'] as const
+
+function limbGeometry(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  name: string,
+): LimbGeometry & { group: string } {
+  const def = keys.limbs[name]
+  if (!def) {
+    const near = nearest(name, Object.keys(keys.limbs), {})?.value
+    throw new PuppetError(`no limb "${name}"${near ? `; nearest is "${near}"` : ''}`)
+  }
+  const where = `limbs.${name}`
+  const part = (field: 'upper' | 'lower' | 'end' | 'cap') => {
+    try {
+      return partName(doc, def[field]!)
+    } catch (e) {
+      throw new PuppetError(`${where}.${field}: ${(e as Error).message}`)
+    }
+  }
+  const upper = part('upper')
+  const lower = part('lower')
+  const end = part('end')
+  if (!upper.parent || lower.parent !== upper.parent) {
+    throw new PuppetError(
+      `${where}: ${def.upper} and ${def.lower} must sit side by side in one part`,
+    )
+  }
+  if (end.parent !== lower.name)
+    throw new PuppetError(`${where}: ${def.end} must be inside ${def.lower}`)
+  if (def.cap && part('cap').parent !== lower.name) {
+    throw new PuppetError(`${where}: ${def.cap} must be inside ${def.lower}`)
+  }
+  return {
+    group: upper.parent,
+    hip: upper.pivot,
+    knee: lower.pivot,
+    end: end.pivot,
+    hipRadius: def.hipRadius,
+    kneeRadius: def.kneeRadius,
+    fill: def.fill,
+    shade: def.shade,
+  }
+}
+
+function solveLimbs(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  action: ActionRange,
+  targets: PuppetKeysT['actions'][string]['targets'],
+  poses: Map<number, Pose>,
+): MotionIssue[] {
+  const [a, b] = action.frames
+  const byLimb = new Map<string, Map<(typeof TARGET_CHANNELS)[number], TrackKey[]>>()
+  targets.forEach((t, i) => {
+    const where = `actions.${action.name}.targets[${i}]`
+    if (t.at < a || t.at > b) {
+      throw new PuppetError(`${where}: at ${t.at} is outside frames ${a}..${b} of ${action.name}`)
+    }
+    let tracks = byLimb.get(t.limb)
+    if (!tracks) byLimb.set(t.limb, (tracks = new Map()))
+    let any = false
+    for (const ch of TARGET_CHANNELS) {
+      const v = t[ch]
+      if (v === undefined) continue
+      any = true
+      let tr = tracks.get(ch)
+      if (!tr) tracks.set(ch, (tr = []))
+      if (tr.some((x) => x.at === t.at)) {
+        throw new PuppetError(`${where}: ${t.limb}.${ch} is set twice at frame ${t.at}`)
+      }
+      if ((t.at === a || t.at === b) && v !== 0) {
+        throw new PuppetError(
+          `${where}: ${t.limb}.${ch} at frame ${t.at} is ${v}; the ${t.at === a ? 'first' : 'last'} frame must be the home pose (0)`,
+        )
+      }
+      tr.push({ at: t.at, value: v, ease: t.ease ?? 'in-out' })
+    }
+    if (!any) throw new PuppetError(`${where}: a target needs at least one of side, lift, turn`)
+  })
+  const issues: MotionIssue[] = []
+  for (const [name, tracks] of byLimb) {
+    let g: ReturnType<typeof limbGeometry>
+    try {
+      g = limbGeometry(doc, keys, name)
+    } catch (e) {
+      throw new PuppetError(`actions.${action.name}.targets: ${(e as Error).message}`)
+    }
+    const def = keys.limbs[name]!
+    for (const tr of tracks.values()) {
+      for (const end of [a, b])
+        if (!tr.some((x) => x.at === end)) tr.push({ at: end, value: 0, ease: 'in-out' })
+      tr.sort((x, y) => x.at - y.at)
+    }
+    let worst = { frame: a, beyond: 0 }
+    for (let f = a; f <= b; f++) {
+      const pose = poses.get(f)!
+      if (pose.parts.has(def.lower)) {
+        throw new PuppetError(
+          `actions.${action.name}: ${def.lower} has keys of its own, but the limb "${name}" places it; key the limb's targets instead`,
+        )
+      }
+      const gp = pose.parts.get(g.group) ?? HOME
+      if (gp.rotate !== 0 || gp.scaleX !== 1 || gp.scaleY !== 1) {
+        throw new PuppetError(
+          `actions.${action.name}: ${g.group} is turned or scaled at frame ${f}; the part holding the limb "${name}" may only move`,
+        )
+      }
+      const at = (ch: (typeof TARGET_CHANNELS)[number]) => {
+        const tr = tracks.get(ch)
+        return tr ? valueAt(tr, f) : 0
+      }
+      const sol = solveLimb(
+        g,
+        { x: gp.x, y: gp.y },
+        { side: at('side'), lift: at('lift'), turn: at('turn') },
+      )
+      if (sol.beyond > worst.beyond) worst = { frame: f, beyond: sol.beyond }
+      if (sol.rest) continue
+      pose.parts.set(def.lower, { ...HOME, ...sol.lower })
+      const e = pose.parts.get(def.end) ?? { ...HOME }
+      pose.parts.set(def.end, { ...e, rotate: e.rotate + sol.endRotate })
+      if (!pose.drawn) pose.drawn = new Map()
+      pose.drawn.set(def.upper, sol.upperDrawn)
+      if (def.cap) pose.drawn.set(def.cap, sol.capDrawn)
+    }
+    if (worst.beyond > 0.5) {
+      issues.push({
+        action: action.name,
+        frame: worst.frame,
+        part: def.end,
+        rule: 'reach',
+        message: `${name}: ${def.end} is ${worst.beyond.toFixed(1)} px beyond the limb's reach at frame ${worst.frame}`,
+      })
+    }
+  }
+  return issues
+}
+
+function checkContacts(
+  doc: PuppetDoc,
+  action: ActionRange,
+  contacts: PuppetKeysT['actions'][string]['contacts'],
+  poses: Map<number, Pose>,
+): MotionIssue[] {
+  const [a, b] = action.frames
+  const issues: MotionIssue[] = []
+  contacts.forEach((c, i) => {
+    const where = `actions.${action.name}.contacts[${i}]`
+    try {
+      partName(doc, c.part)
+    } catch (e) {
+      throw new PuppetError(`${where}: ${(e as Error).message}`)
+    }
+    if (c.from < a || c.to > b || c.from > c.to) {
+      throw new PuppetError(
+        `${where}: ${c.from}..${c.to} must lie inside frames ${a}..${b} of ${action.name}`,
+      )
+    }
+    const home = worldPivot(doc, poses.get(c.from)!, c.part)
+    let worst = { frame: c.from, d: 0 }
+    for (let f = c.from + 1; f <= c.to; f++) {
+      const w = worldPivot(doc, poses.get(f)!, c.part)
+      const d = Math.hypot(w.x - home.x, w.y - home.y)
+      if (d > worst.d) worst = { frame: f, d }
+    }
+    if (worst.d > c.tolerance) {
+      issues.push({
+        action: action.name,
+        frame: worst.frame,
+        part: c.part,
+        rule: 'contact',
+        message: `${c.part} is held from ${c.from} to ${c.to} but slides ${worst.d.toFixed(1)} px by frame ${worst.frame}`,
+      })
+    }
+  })
+  return issues
+}
+
 /** Every frame's pose for one action, keyed by Blender frame; the ends are the home pose. */
 export function posesForAction(
   doc: PuppetDoc,
   keys: PuppetKeysT,
   action: ActionRange,
 ): Map<number, Pose> {
+  return solveAction(doc, keys, action).poses
+}
+
+/** The motion rules an action breaks: a foot out of reach, a held part that slides. */
+export function issuesForAction(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  action: ActionRange,
+): MotionIssue[] {
+  return solveAction(doc, keys, action).issues
+}
+
+function solveAction(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  action: ActionRange,
+): { poses: Map<number, Pose>; issues: MotionIssue[] } {
   const entry = keys.actions[action.name]
   if (!entry) {
     const near = nearest(action.name, Object.keys(keys.actions), {})?.value
@@ -303,6 +562,7 @@ export function posesForAction(
     for (const t of shapes) shown.set(t.part, shapeAt(doc, t, f, b))
     poses.set(f, { parts, shapes: shown })
   }
+  const issues = entry.targets.length > 0 ? solveLimbs(doc, keys, action, entry.targets, poses) : []
   if (keys.springs.length > 0) {
     const lag = springs(doc, keys, action, poses)
     for (const [part, rot] of lag) {
@@ -313,5 +573,6 @@ export function posesForAction(
       }
     }
   }
-  return poses
+  issues.push(...checkContacts(doc, action, entry.contacts, poses))
+  return { poses, issues }
 }
