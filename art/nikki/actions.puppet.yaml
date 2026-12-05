@@ -683,6 +683,635 @@ actions:
       - {at: 1848, part: mouth, shape: smile}
       - {at: 1850, part: hand-near, shape: rest}
       - {at: 1850, part: hand-far, shape: rest}
-  think: {}
-  walk: {}
-  sit: {}
+  # 2001..2090, loop 2016..2075: the near elbow comes in across her front and the forearm folds
+  # up so the fist rests under her chin; the far forearm crosses her waist under the near elbow
+  # (drawn in front of the jacket); the eyes look up and to screen right, the near brow lifts,
+  # the mouth closed; the head tilts into the hand. In the loop the fist taps the chin twice,
+  # the head rocks a little, and she blinks once
+  think:
+    keys:
+      - {at: 2014, part: arm-near, rotate: 28, ease: out}
+      - {at: 2075, part: arm-near, rotate: 28}
+      - {at: 2090, part: arm-near, rotate: 0, ease: in}
+      - {at: 2008, part: forearm-near, rotate: 80, ease: out}
+      - {at: 2014, part: forearm-near, rotate: 134, ease: out}
+      - {at: 2016, part: forearm-near, rotate: 134}
+      - {at: 2030, part: forearm-near, rotate: 130}
+      - {at: 2034, part: forearm-near, rotate: 134}
+      - {at: 2056, part: forearm-near, rotate: 130}
+      - {at: 2060, part: forearm-near, rotate: 134}
+      - {at: 2075, part: forearm-near, rotate: 134}
+      - {at: 2090, part: forearm-near, rotate: 0, ease: in}
+      - {at: 2014, part: hand-near, rotate: 0}
+      - {at: 2075, part: hand-near, rotate: 0}
+      - {at: 2008, part: arm-far, rotate: -6, ease: out}
+      - {at: 2014, part: arm-far, rotate: -8}
+      - {at: 2075, part: arm-far, rotate: -8}
+      - {at: 2090, part: arm-far, rotate: 0, ease: in}
+      - {at: 2008, part: arm-far-front, rotate: -6, ease: out}
+      - {at: 2014, part: arm-far-front, rotate: -8}
+      - {at: 2075, part: arm-far-front, rotate: -8}
+      - {at: 2090, part: arm-far-front, rotate: 0, ease: in}
+      - {at: 2008, part: forearm-far, rotate: -50, ease: out}
+      - {at: 2014, part: forearm-far, rotate: -86}
+      - {at: 2075, part: forearm-far, rotate: -86}
+      - {at: 2090, part: forearm-far, rotate: 0, ease: in}
+      - {at: 2008, part: forearm-far-front, rotate: -50, ease: out}
+      - {at: 2014, part: forearm-far-front, rotate: -86}
+      - {at: 2075, part: forearm-far-front, rotate: -86}
+      - {at: 2090, part: forearm-far-front, rotate: 0, ease: in}
+      - {at: 2014, part: hand-far-front, rotate: 6}
+      - {at: 2075, part: hand-far-front, rotate: 6}
+      - {at: 2090, part: hand-far-front, rotate: 0, ease: in}
+      - {at: 2014, part: head, rotate: 8, ease: out}
+      - {at: 2016, part: head, rotate: 8}
+      - {at: 2045, part: head, rotate: 5}
+      - {at: 2075, part: head, rotate: 8}
+      - {at: 2090, part: head, rotate: 0, ease: in}
+      - {at: 2008, part: head, y: 6, ease: out}
+      - {at: 2014, part: head, y: 24, ease: out}
+      - {at: 2075, part: head, y: 24}
+      - {at: 2090, part: head, y: 0, ease: in}
+      - {at: 2014, part: torso, rotate: -1, ease: out}
+      - {at: 2075, part: torso, rotate: -1}
+      - {at: 2090, part: torso, rotate: 0, ease: in}
+      - {at: 2010, part: brow-near, y: -16, ease: out}
+      - {at: 2075, part: brow-near, y: -16}
+      - {at: 2086, part: brow-near, y: 0}
+      - {at: 2010, part: brow-near, rotate: -6, ease: out}
+      - {at: 2075, part: brow-near, rotate: -6}
+      - {at: 2086, part: brow-near, rotate: 0}
+    shapes:
+      - {at: 2006, part: arm-far-front, shape: on}
+      - {at: 2006, part: hand-far-front, shape: rest}
+      - {at: 2008, part: eyes, shape: up}
+      - {at: 2008, part: mouth, shape: closed}
+      - {at: 2048, part: eyes, shape: closed}
+      - {at: 2051, part: eyes, shape: up}
+      - {at: 2082, part: eyes, shape: open}
+      - {at: 2082, part: mouth, shape: smile}
+      - {at: 2086, part: arm-far-front, shape: off}
+  # 2201..2260, loop 2216..2245: a bouncy walk in place toward screen right, one stride a loop:
+  # the near foot forward at 2216 and 2245, the far foot forward at 2230; the swinging leg lifts
+  # and bends a little at the knee as it passes; the shoes stay near level; the body rises at
+  # each passing and dips at each contact; the arms swing against the legs, mostly as the
+  # forward forearm bending up (a big swing of the upper arms crosses the hands in front); one blink
+  walk:
+    keys:
+      - {at: 2216, part: leg-near, rotate: -9, ease: out}
+      - {at: 2223, part: leg-near, rotate: 0}
+      - {at: 2230, part: leg-near, rotate: 8}
+      - {at: 2238, part: leg-near, rotate: 0}
+      - {at: 2245, part: leg-near, rotate: -9}
+      - {at: 2216, part: leg-far, rotate: 8, ease: out}
+      - {at: 2223, part: leg-far, rotate: 0}
+      - {at: 2230, part: leg-far, rotate: -9}
+      - {at: 2238, part: leg-far, rotate: 0}
+      - {at: 2245, part: leg-far, rotate: 8}
+      - {at: 2216, part: shin-near, rotate: 0, ease: out}
+      - {at: 2223, part: shin-near, rotate: 0}
+      - {at: 2230, part: shin-near, rotate: 8}
+      - {at: 2238, part: shin-near, rotate: 10}
+      - {at: 2245, part: shin-near, rotate: 0}
+      - {at: 2216, part: shin-far, rotate: 8, ease: out}
+      - {at: 2223, part: shin-far, rotate: 10}
+      - {at: 2230, part: shin-far, rotate: 0}
+      - {at: 2238, part: shin-far, rotate: 0}
+      - {at: 2245, part: shin-far, rotate: 8}
+      - {at: 2216, part: leg-near, y: 0, ease: out}
+      - {at: 2223, part: leg-near, y: 0}
+      - {at: 2230, part: leg-near, y: 0}
+      - {at: 2238, part: leg-near, y: -26}
+      - {at: 2245, part: leg-near, y: 0}
+      - {at: 2216, part: leg-far, y: 0, ease: out}
+      - {at: 2223, part: leg-far, y: -26}
+      - {at: 2230, part: leg-far, y: 0}
+      - {at: 2238, part: leg-far, y: 0}
+      - {at: 2245, part: leg-far, y: 0}
+      - {at: 2216, part: sneaker-near, rotate: 4, ease: out}
+      - {at: 2223, part: sneaker-near, rotate: 0}
+      - {at: 2230, part: sneaker-near, rotate: -10}
+      - {at: 2238, part: sneaker-near, rotate: -6}
+      - {at: 2245, part: sneaker-near, rotate: 4}
+      - {at: 2216, part: sneaker-far, rotate: -10, ease: out}
+      - {at: 2223, part: sneaker-far, rotate: -6}
+      - {at: 2230, part: sneaker-far, rotate: 4}
+      - {at: 2238, part: sneaker-far, rotate: 0}
+      - {at: 2245, part: sneaker-far, rotate: -10}
+      - {at: 2216, part: torso, y: 4, ease: out}
+      - {at: 2223, part: torso, y: -10}
+      - {at: 2230, part: torso, y: 4}
+      - {at: 2238, part: torso, y: -10}
+      - {at: 2245, part: torso, y: 4}
+      - {at: 2216, part: torso, rotate: -1.2, ease: out}
+      - {at: 2223, part: torso, rotate: 0}
+      - {at: 2230, part: torso, rotate: 1.2}
+      - {at: 2238, part: torso, rotate: 0}
+      - {at: 2245, part: torso, rotate: -1.2}
+      - {at: 2216, part: head, rotate: 2, ease: out}
+      - {at: 2223, part: head, rotate: 0}
+      - {at: 2230, part: head, rotate: -2}
+      - {at: 2238, part: head, rotate: 0}
+      - {at: 2245, part: head, rotate: 2}
+      - {at: 2216, part: arm-near, rotate: 3, ease: out}
+      - {at: 2223, part: arm-near, rotate: 0}
+      - {at: 2230, part: arm-near, rotate: -5}
+      - {at: 2238, part: arm-near, rotate: 0}
+      - {at: 2245, part: arm-near, rotate: 3}
+      - {at: 2216, part: arm-far, rotate: -5, ease: out}
+      - {at: 2223, part: arm-far, rotate: 0}
+      - {at: 2230, part: arm-far, rotate: 3}
+      - {at: 2238, part: arm-far, rotate: 0}
+      - {at: 2245, part: arm-far, rotate: -5}
+      - {at: 2216, part: forearm-near, rotate: -3, ease: out}
+      - {at: 2223, part: forearm-near, rotate: -10}
+      - {at: 2230, part: forearm-near, rotate: -28}
+      - {at: 2238, part: forearm-near, rotate: -10}
+      - {at: 2245, part: forearm-near, rotate: -3}
+      - {at: 2216, part: forearm-far, rotate: -12, ease: out}
+      - {at: 2223, part: forearm-far, rotate: -10}
+      - {at: 2230, part: forearm-far, rotate: -3}
+      - {at: 2238, part: forearm-far, rotate: -10}
+      - {at: 2245, part: forearm-far, rotate: -12}
+    shapes:
+      - {at: 2232, part: eyes, shape: closed}
+      - {at: 2235, part: eyes, shape: open}
+  # 2401..2550, loop 2431..2520 (redrawn 2026-11-21 on review): she sits facing front, as she
+  # is drawn, on a seat that is not drawn (seatY lines a prop up). The hips drop 250 px while the
+  # thighs shorten toward the camera, so the feet stay planted; at the bottom the thighs swap to
+  # their seated shape, seen end-on, and the knees and the lap show in front of the shins. The
+  # knees open -4 degrees each way and the shins come back to hanging straight down, the shoes
+  # still facing front; the forearms come toward the camera so the hands rest on the lap. A
+  # little bounce as she lands. In the loop she sways and breathes, the feet sway a little out
+  # of step, two blinks; on the way out the thighs swap back and she stands straight up
+  sit:
+    # round 8 (2026-12-05), facing the camera, legs crossed: she sits with her knees together, then the
+    # near leg lifts over the far knee, the foot off the floor; she uncrosses before she stands
+    keys:
+      - {at: 2404, part: leg-near, y: 0, ease: linear}
+      - {at: 2404, part: shin-near, rotate: 0, ease: linear}
+      - {at: 2404, part: shin-near, x: 0, ease: linear}
+      - {at: 2404, part: shin-near, y: 0, ease: linear}
+      - {at: 2404, part: sneaker-near, rotate: 0, ease: linear}
+      - {at: 2404, part: leg-far, y: 0, ease: linear}
+      - {at: 2404, part: shin-far, rotate: 0, ease: linear}
+      - {at: 2404, part: shin-far, x: 0, ease: linear}
+      - {at: 2404, part: shin-far, y: 0, ease: linear}
+      - {at: 2404, part: sneaker-far, rotate: 0, ease: linear}
+      - {at: 2404, part: torso, y: 0, ease: linear}
+      - {at: 2407, part: leg-near, y: 21.6, ease: linear}
+      - {at: 2407, part: shin-near, rotate: -0.2, ease: linear}
+      - {at: 2407, part: shin-near, x: -2.2, ease: linear}
+      - {at: 2407, part: shin-near, y: -21.6, ease: linear}
+      - {at: 2407, part: sneaker-near, rotate: 0.2, ease: linear}
+      - {at: 2407, part: leg-far, y: 21.6, ease: linear}
+      - {at: 2407, part: shin-far, rotate: 0.2, ease: linear}
+      - {at: 2407, part: shin-far, x: 2, ease: linear}
+      - {at: 2407, part: shin-far, y: -21.6, ease: linear}
+      - {at: 2407, part: sneaker-far, rotate: -0.2, ease: linear}
+      - {at: 2407, part: torso, y: 21.6, ease: linear}
+      - {at: 2410, part: leg-near, y: 90, ease: linear}
+      - {at: 2410, part: shin-near, rotate: -0.7, ease: linear}
+      - {at: 2410, part: shin-near, x: -9, ease: linear}
+      - {at: 2410, part: shin-near, y: -90, ease: linear}
+      - {at: 2410, part: sneaker-near, rotate: 0.8, ease: linear}
+      - {at: 2410, part: leg-far, y: 90, ease: linear}
+      - {at: 2410, part: shin-far, rotate: 0.8, ease: linear}
+      - {at: 2410, part: shin-far, x: 8.5, ease: linear}
+      - {at: 2410, part: shin-far, y: -90, ease: linear}
+      - {at: 2410, part: sneaker-far, rotate: -0.7, ease: linear}
+      - {at: 2410, part: torso, y: 90, ease: linear}
+      - {at: 2413, part: leg-near, y: 180, ease: linear}
+      - {at: 2413, part: shin-near, rotate: -1.5, ease: linear}
+      - {at: 2413, part: shin-near, x: -18, ease: linear}
+      - {at: 2413, part: shin-near, y: -180, ease: linear}
+      - {at: 2413, part: sneaker-near, rotate: 1.5, ease: linear}
+      - {at: 2413, part: leg-far, y: 180, ease: linear}
+      - {at: 2413, part: shin-far, rotate: 1.5, ease: linear}
+      - {at: 2413, part: shin-far, x: 17, ease: linear}
+      - {at: 2413, part: shin-far, y: -180, ease: linear}
+      - {at: 2413, part: sneaker-far, rotate: -1.5, ease: linear}
+      - {at: 2413, part: torso, y: 180, ease: linear}
+      - {at: 2416, part: leg-near, y: 270, ease: linear}
+      - {at: 2416, part: shin-near, rotate: -2.2, ease: linear}
+      - {at: 2416, part: shin-near, x: -27, ease: linear}
+      - {at: 2416, part: shin-near, y: -270, ease: linear}
+      - {at: 2416, part: sneaker-near, rotate: 2.3, ease: linear}
+      - {at: 2416, part: leg-far, y: 270, ease: linear}
+      - {at: 2416, part: shin-far, rotate: 2.3, ease: linear}
+      - {at: 2416, part: shin-far, x: 25.5, ease: linear}
+      - {at: 2416, part: shin-far, y: -270, ease: linear}
+      - {at: 2416, part: sneaker-far, rotate: -2.2, ease: linear}
+      - {at: 2416, part: torso, y: 270, ease: linear}
+      - {at: 2418, part: leg-near, y: 324, ease: linear}
+      - {at: 2418, part: shin-near, rotate: -2.7, ease: linear}
+      - {at: 2418, part: shin-near, x: -32.4, ease: linear}
+      - {at: 2418, part: shin-near, y: -324, ease: linear}
+      - {at: 2418, part: sneaker-near, rotate: 2.7, ease: linear}
+      - {at: 2418, part: leg-far, y: 324, ease: linear}
+      - {at: 2418, part: shin-far, rotate: 2.7, ease: linear}
+      - {at: 2418, part: shin-far, x: 30.6, ease: linear}
+      - {at: 2418, part: shin-far, y: -324, ease: linear}
+      - {at: 2418, part: sneaker-far, rotate: -2.7, ease: linear}
+      - {at: 2418, part: torso, y: 324, ease: linear}
+      - {at: 2420, part: leg-near, y: 360, ease: linear}
+      - {at: 2420, part: shin-near, rotate: -3, ease: linear}
+      - {at: 2420, part: shin-near, x: -36, ease: linear}
+      - {at: 2420, part: shin-near, y: -360, ease: linear}
+      - {at: 2420, part: sneaker-near, rotate: 3, ease: linear}
+      - {at: 2420, part: leg-far, y: 360, ease: linear}
+      - {at: 2420, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2420, part: shin-far, x: 34, ease: linear}
+      - {at: 2420, part: shin-far, y: -360, ease: linear}
+      - {at: 2420, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2420, part: torso, y: 360, ease: linear}
+      - {at: 2422, part: leg-near, y: 360, ease: linear}
+      - {at: 2422, part: shin-near, rotate: 0.4, ease: linear}
+      - {at: 2422, part: shin-near, x: -68, ease: linear}
+      - {at: 2422, part: shin-near, y: -361.5, ease: linear}
+      - {at: 2422, part: sneaker-near, rotate: -1.9, ease: linear}
+      - {at: 2422, part: leg-far, y: 360, ease: linear}
+      - {at: 2422, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2422, part: shin-far, x: 34, ease: linear}
+      - {at: 2422, part: shin-far, y: -360, ease: linear}
+      - {at: 2422, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2422, part: torso, y: 360, ease: linear}
+      - {at: 2424, part: leg-near, y: 360, ease: linear}
+      - {at: 2424, part: shin-near, rotate: 7.4, ease: linear}
+      - {at: 2424, part: shin-near, x: -131.8, ease: linear}
+      - {at: 2424, part: shin-near, y: -364.5, ease: linear}
+      - {at: 2424, part: sneaker-near, rotate: -11.8, ease: linear}
+      - {at: 2424, part: leg-far, y: 360, ease: linear}
+      - {at: 2424, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2424, part: shin-far, x: 34, ease: linear}
+      - {at: 2424, part: shin-far, y: -360, ease: linear}
+      - {at: 2424, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2424, part: torso, y: 360, ease: linear}
+      - {at: 2426, part: leg-near, y: 360, ease: linear}
+      - {at: 2426, part: shin-near, rotate: 14.3, ease: linear}
+      - {at: 2426, part: shin-near, x: -195.7, ease: linear}
+      - {at: 2426, part: shin-near, y: -367.5, ease: linear}
+      - {at: 2426, part: sneaker-near, rotate: -21.7, ease: linear}
+      - {at: 2426, part: leg-far, y: 360, ease: linear}
+      - {at: 2426, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2426, part: shin-far, x: 34, ease: linear}
+      - {at: 2426, part: shin-far, y: -360, ease: linear}
+      - {at: 2426, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2426, part: torso, y: 360, ease: linear}
+      - {at: 2428, part: leg-near, y: 360, ease: linear}
+      - {at: 2428, part: shin-near, rotate: 18.4, ease: linear}
+      - {at: 2428, part: shin-near, x: -234.1, ease: linear}
+      - {at: 2428, part: shin-near, y: -369.3, ease: linear}
+      - {at: 2428, part: sneaker-near, rotate: -27.7, ease: linear}
+      - {at: 2428, part: leg-far, y: 360, ease: linear}
+      - {at: 2428, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2428, part: shin-far, x: 34, ease: linear}
+      - {at: 2428, part: shin-far, y: -360, ease: linear}
+      - {at: 2428, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2428, part: torso, y: 360, ease: linear}
+      - {at: 2430, part: leg-near, y: 360, ease: linear}
+      - {at: 2430, part: shin-near, rotate: 20, ease: linear}
+      - {at: 2430, part: shin-near, x: -249, ease: linear}
+      - {at: 2430, part: shin-near, y: -370, ease: linear}
+      - {at: 2430, part: sneaker-near, rotate: -30, ease: linear}
+      - {at: 2430, part: leg-far, y: 360, ease: linear}
+      - {at: 2430, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2430, part: shin-far, x: 34, ease: linear}
+      - {at: 2430, part: shin-far, y: -360, ease: linear}
+      - {at: 2430, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2430, part: torso, y: 360, ease: linear}
+      - {at: 2520, part: leg-near, y: 360, ease: linear}
+      - {at: 2520, part: shin-near, rotate: 20, ease: linear}
+      - {at: 2520, part: shin-near, x: -249, ease: linear}
+      - {at: 2520, part: shin-near, y: -370, ease: linear}
+      - {at: 2520, part: sneaker-near, rotate: -30, ease: linear}
+      - {at: 2520, part: leg-far, y: 360, ease: linear}
+      - {at: 2520, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2520, part: shin-far, x: 34, ease: linear}
+      - {at: 2520, part: shin-far, y: -360, ease: linear}
+      - {at: 2520, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2520, part: torso, y: 360, ease: linear}
+      - {at: 2522, part: leg-near, y: 360, ease: linear}
+      - {at: 2522, part: shin-near, rotate: 17.7, ease: linear}
+      - {at: 2522, part: shin-near, x: -227.7, ease: linear}
+      - {at: 2522, part: shin-near, y: -369, ease: linear}
+      - {at: 2522, part: sneaker-near, rotate: -26.7, ease: linear}
+      - {at: 2522, part: leg-far, y: 360, ease: linear}
+      - {at: 2522, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2522, part: shin-far, x: 34, ease: linear}
+      - {at: 2522, part: shin-far, y: -360, ease: linear}
+      - {at: 2522, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2522, part: torso, y: 360, ease: linear}
+      - {at: 2524, part: leg-near, y: 360, ease: linear}
+      - {at: 2524, part: shin-near, rotate: 10.8, ease: linear}
+      - {at: 2524, part: shin-near, x: -163.8, ease: linear}
+      - {at: 2524, part: shin-near, y: -366, ease: linear}
+      - {at: 2524, part: sneaker-near, rotate: -16.8, ease: linear}
+      - {at: 2524, part: leg-far, y: 360, ease: linear}
+      - {at: 2524, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2524, part: shin-far, x: 34, ease: linear}
+      - {at: 2524, part: shin-far, y: -360, ease: linear}
+      - {at: 2524, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2524, part: torso, y: 360, ease: linear}
+      - {at: 2526, part: leg-near, y: 360, ease: linear}
+      - {at: 2526, part: shin-near, rotate: 3.9, ease: linear}
+      - {at: 2526, part: shin-near, x: -99.9, ease: linear}
+      - {at: 2526, part: shin-near, y: -363, ease: linear}
+      - {at: 2526, part: sneaker-near, rotate: -6.9, ease: linear}
+      - {at: 2526, part: leg-far, y: 360, ease: linear}
+      - {at: 2526, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2526, part: shin-far, x: 34, ease: linear}
+      - {at: 2526, part: shin-far, y: -360, ease: linear}
+      - {at: 2526, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2526, part: torso, y: 360, ease: linear}
+      - {at: 2528, part: leg-near, y: 360, ease: linear}
+      - {at: 2528, part: shin-near, rotate: -1.2, ease: linear}
+      - {at: 2528, part: shin-near, x: -53, ease: linear}
+      - {at: 2528, part: shin-near, y: -360.8, ease: linear}
+      - {at: 2528, part: sneaker-near, rotate: 0.4, ease: linear}
+      - {at: 2528, part: leg-far, y: 360, ease: linear}
+      - {at: 2528, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2528, part: shin-far, x: 34, ease: linear}
+      - {at: 2528, part: shin-far, y: -360, ease: linear}
+      - {at: 2528, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2528, part: torso, y: 360, ease: linear}
+      - {at: 2529, part: leg-near, y: 360, ease: linear}
+      - {at: 2529, part: shin-near, rotate: -3, ease: linear}
+      - {at: 2529, part: shin-near, x: -36, ease: linear}
+      - {at: 2529, part: shin-near, y: -360, ease: linear}
+      - {at: 2529, part: sneaker-near, rotate: 3, ease: linear}
+      - {at: 2529, part: leg-far, y: 360, ease: linear}
+      - {at: 2529, part: shin-far, rotate: 3, ease: linear}
+      - {at: 2529, part: shin-far, x: 34, ease: linear}
+      - {at: 2529, part: shin-far, y: -360, ease: linear}
+      - {at: 2529, part: sneaker-far, rotate: -3, ease: linear}
+      - {at: 2529, part: torso, y: 360, ease: linear}
+      - {at: 2532, part: leg-near, y: 324, ease: linear}
+      - {at: 2532, part: shin-near, rotate: -2.7, ease: linear}
+      - {at: 2532, part: shin-near, x: -32.4, ease: linear}
+      - {at: 2532, part: shin-near, y: -324, ease: linear}
+      - {at: 2532, part: sneaker-near, rotate: 2.7, ease: linear}
+      - {at: 2532, part: leg-far, y: 324, ease: linear}
+      - {at: 2532, part: shin-far, rotate: 2.7, ease: linear}
+      - {at: 2532, part: shin-far, x: 30.6, ease: linear}
+      - {at: 2532, part: shin-far, y: -324, ease: linear}
+      - {at: 2532, part: sneaker-far, rotate: -2.7, ease: linear}
+      - {at: 2532, part: torso, y: 324, ease: linear}
+      - {at: 2535, part: leg-near, y: 244.8, ease: linear}
+      - {at: 2535, part: shin-near, rotate: -2, ease: linear}
+      - {at: 2535, part: shin-near, x: -24.5, ease: linear}
+      - {at: 2535, part: shin-near, y: -244.8, ease: linear}
+      - {at: 2535, part: sneaker-near, rotate: 2, ease: linear}
+      - {at: 2535, part: leg-far, y: 244.8, ease: linear}
+      - {at: 2535, part: shin-far, rotate: 2, ease: linear}
+      - {at: 2535, part: shin-far, x: 23.1, ease: linear}
+      - {at: 2535, part: shin-far, y: -244.8, ease: linear}
+      - {at: 2535, part: sneaker-far, rotate: -2, ease: linear}
+      - {at: 2535, part: torso, y: 244.8, ease: linear}
+      - {at: 2538, part: leg-near, y: 144, ease: linear}
+      - {at: 2538, part: shin-near, rotate: -1.2, ease: linear}
+      - {at: 2538, part: shin-near, x: -14.4, ease: linear}
+      - {at: 2538, part: shin-near, y: -144, ease: linear}
+      - {at: 2538, part: sneaker-near, rotate: 1.2, ease: linear}
+      - {at: 2538, part: leg-far, y: 144, ease: linear}
+      - {at: 2538, part: shin-far, rotate: 1.2, ease: linear}
+      - {at: 2538, part: shin-far, x: 13.6, ease: linear}
+      - {at: 2538, part: shin-far, y: -144, ease: linear}
+      - {at: 2538, part: sneaker-far, rotate: -1.2, ease: linear}
+      - {at: 2538, part: torso, y: 144, ease: linear}
+      - {at: 2541, part: leg-near, y: 57.6, ease: linear}
+      - {at: 2541, part: shin-near, rotate: -0.5, ease: linear}
+      - {at: 2541, part: shin-near, x: -5.8, ease: linear}
+      - {at: 2541, part: shin-near, y: -57.6, ease: linear}
+      - {at: 2541, part: sneaker-near, rotate: 0.5, ease: linear}
+      - {at: 2541, part: leg-far, y: 57.6, ease: linear}
+      - {at: 2541, part: shin-far, rotate: 0.5, ease: linear}
+      - {at: 2541, part: shin-far, x: 5.4, ease: linear}
+      - {at: 2541, part: shin-far, y: -57.6, ease: linear}
+      - {at: 2541, part: sneaker-far, rotate: -0.5, ease: linear}
+      - {at: 2541, part: torso, y: 57.6, ease: linear}
+      - {at: 2544, part: leg-near, y: 10.8, ease: linear}
+      - {at: 2544, part: shin-near, rotate: -0.1, ease: linear}
+      - {at: 2544, part: shin-near, x: -1.1, ease: linear}
+      - {at: 2544, part: shin-near, y: -10.8, ease: linear}
+      - {at: 2544, part: sneaker-near, rotate: 0.1, ease: linear}
+      - {at: 2544, part: leg-far, y: 10.8, ease: linear}
+      - {at: 2544, part: shin-far, rotate: 0.1, ease: linear}
+      - {at: 2544, part: shin-far, x: 1, ease: linear}
+      - {at: 2544, part: shin-far, y: -10.8, ease: linear}
+      - {at: 2544, part: sneaker-far, rotate: -0.1, ease: linear}
+      - {at: 2544, part: torso, y: 10.8, ease: linear}
+      - {at: 2546, part: leg-near, y: 0, ease: linear}
+      - {at: 2546, part: shin-near, rotate: 0, ease: linear}
+      - {at: 2546, part: shin-near, x: 0, ease: linear}
+      - {at: 2546, part: shin-near, y: 0, ease: linear}
+      - {at: 2546, part: sneaker-near, rotate: 0, ease: linear}
+      - {at: 2546, part: leg-far, y: 0, ease: linear}
+      - {at: 2546, part: shin-far, rotate: 0, ease: linear}
+      - {at: 2546, part: shin-far, x: 0, ease: linear}
+      - {at: 2546, part: shin-far, y: 0, ease: linear}
+      - {at: 2546, part: sneaker-far, rotate: 0, ease: linear}
+      - {at: 2546, part: torso, y: 0, ease: linear}
+      - {at: 2428, part: arm-near, rotate: 0}
+      - {at: 2520, part: arm-near, rotate: 0}
+      - {at: 2428, part: forearm-near, rotate: 0}
+      - {at: 2520, part: forearm-near, rotate: 0}
+      - {at: 2428, part: arm-far, rotate: -2}
+      - {at: 2520, part: arm-far, rotate: -2}
+      - {at: 2428, part: forearm-far, rotate: -8}
+      - {at: 2520, part: forearm-far, rotate: -8}
+      - {at: 2431, part: torso, rotate: 0}
+      - {at: 2461, part: torso, rotate: 1}
+      - {at: 2491, part: torso, rotate: -1}
+      - {at: 2520, part: torso, rotate: 0}
+      - {at: 2453, part: shin-near, rotate: 23.5}
+      - {at: 2476, part: shin-near, rotate: 17.9}
+      - {at: 2498, part: shin-near, rotate: 22.8}
+      - {at: 2404, part: pelvis, scaleY: 1, ease: linear}
+      - {at: 2417, part: pelvis, scaleY: 0.6, ease: linear}
+      - {at: 2418, part: pelvis, scaleY: 1, ease: linear}
+      - {at: 2530, part: pelvis, scaleY: 1, ease: linear}
+      - {at: 2531, part: pelvis, scaleY: 0.6, ease: linear}
+      - {at: 2546, part: pelvis, scaleY: 1, ease: linear}
+      - {at: 2406, part: torso, scaleY: 1}
+      - {at: 2416, part: torso, scaleY: 0.93}
+      - {at: 2426, part: torso, scaleY: 1}
+      - {at: 2520, part: torso, scaleY: 1}
+      - {at: 2532, part: torso, scaleY: 0.93}
+      - {at: 2544, part: torso, scaleY: 1}
+      - {at: 2406, part: head, y: 0}
+      - {at: 2416, part: head, y: 14}
+      - {at: 2426, part: head, y: 0}
+      - {at: 2520, part: head, y: 0}
+      - {at: 2532, part: head, y: 14}
+      - {at: 2544, part: head, y: 0}
+      - {at: 2424, part: head, rotate: 0}
+      - {at: 2431, part: head, rotate: 0}
+      - {at: 2468, part: head, rotate: 3}
+      - {at: 2498, part: head, rotate: -2}
+      - {at: 2520, part: head, rotate: 0}
+      - {at: 2410, part: forearm-near, scaleY: 1}
+      - {at: 2424, part: forearm-near, scaleY: 0.86}
+      - {at: 2520, part: forearm-near, scaleY: 0.86}
+      - {at: 2546, part: forearm-near, scaleY: 1}
+      - {at: 2424, part: hand-near, rotate: 0}
+      - {at: 2520, part: hand-near, rotate: 0}
+      - {at: 2410, part: forearm-far, scaleY: 1}
+      - {at: 2424, part: forearm-far, scaleY: 0.86}
+      - {at: 2520, part: forearm-far, scaleY: 0.86}
+      - {at: 2546, part: forearm-far, scaleY: 1}
+      - {at: 2424, part: hand-far, rotate: 0}
+      - {at: 2520, part: hand-far, rotate: 0}
+    shapes:
+      - {at: 2418, part: pelvis, shape: sit}
+      - {at: 2531, part: pelvis, shape: stand}
+      - {at: 2425, part: sneaker-near, shape: side}
+      - {at: 2525, part: sneaker-near, shape: front}
+      - {at: 2406, part: thigh-near, shape: s01}
+      - {at: 2406, part: knee-near, shape: s01}
+      - {at: 2408, part: thigh-near, shape: s02}
+      - {at: 2408, part: knee-near, shape: s02}
+      - {at: 2409, part: thigh-near, shape: s04}
+      - {at: 2409, part: knee-near, shape: s04}
+      - {at: 2410, part: thigh-near, shape: s05}
+      - {at: 2410, part: knee-near, shape: s05}
+      - {at: 2411, part: thigh-near, shape: s07}
+      - {at: 2411, part: knee-near, shape: s07}
+      - {at: 2412, part: thigh-near, shape: s08}
+      - {at: 2412, part: knee-near, shape: s08}
+      - {at: 2413, part: thigh-near, shape: s10}
+      - {at: 2413, part: knee-near, shape: s10}
+      - {at: 2414, part: thigh-near, shape: s12}
+      - {at: 2414, part: knee-near, shape: s12}
+      - {at: 2415, part: thigh-near, shape: s13}
+      - {at: 2415, part: knee-near, shape: s13}
+      - {at: 2416, part: thigh-near, shape: s15}
+      - {at: 2416, part: knee-near, shape: s15}
+      - {at: 2417, part: thigh-near, shape: s16}
+      - {at: 2417, part: knee-near, shape: s16}
+      - {at: 2418, part: thigh-near, shape: s18}
+      - {at: 2418, part: knee-near, shape: s18}
+      - {at: 2419, part: thigh-near, shape: s19}
+      - {at: 2419, part: knee-near, shape: s19}
+      - {at: 2420, part: thigh-near, shape: s20}
+      - {at: 2420, part: knee-near, shape: s20}
+      - {at: 2421, part: thigh-near, shape: s21}
+      - {at: 2421, part: knee-near, shape: s21}
+      - {at: 2423, part: thigh-near, shape: s23}
+      - {at: 2423, part: knee-near, shape: s23}
+      - {at: 2424, part: thigh-near, shape: s24}
+      - {at: 2424, part: knee-near, shape: s24}
+      - {at: 2425, part: thigh-near, shape: s26}
+      - {at: 2425, part: knee-near, shape: s26}
+      - {at: 2426, part: thigh-near, shape: s27}
+      - {at: 2426, part: knee-near, shape: s27}
+      - {at: 2427, part: thigh-near, shape: s28}
+      - {at: 2427, part: knee-near, shape: s28}
+      - {at: 2428, part: thigh-near, shape: s29}
+      - {at: 2428, part: knee-near, shape: s29}
+      - {at: 2429, part: thigh-near, shape: s30}
+      - {at: 2429, part: knee-near, shape: s30}
+      - {at: 2521, part: thigh-near, shape: s29}
+      - {at: 2521, part: knee-near, shape: s29}
+      - {at: 2523, part: thigh-near, shape: s27}
+      - {at: 2523, part: knee-near, shape: s27}
+      - {at: 2524, part: thigh-near, shape: s26}
+      - {at: 2524, part: knee-near, shape: s26}
+      - {at: 2525, part: thigh-near, shape: s25}
+      - {at: 2525, part: knee-near, shape: s25}
+      - {at: 2526, part: thigh-near, shape: s23}
+      - {at: 2526, part: knee-near, shape: s23}
+      - {at: 2527, part: thigh-near, shape: s22}
+      - {at: 2527, part: knee-near, shape: s22}
+      - {at: 2528, part: thigh-near, shape: s21}
+      - {at: 2528, part: knee-near, shape: s21}
+      - {at: 2529, part: thigh-near, shape: s20}
+      - {at: 2529, part: knee-near, shape: s20}
+      - {at: 2530, part: thigh-near, shape: s19}
+      - {at: 2530, part: knee-near, shape: s19}
+      - {at: 2532, part: thigh-near, shape: s18}
+      - {at: 2532, part: knee-near, shape: s18}
+      - {at: 2533, part: thigh-near, shape: s17}
+      - {at: 2533, part: knee-near, shape: s17}
+      - {at: 2534, part: thigh-near, shape: s15}
+      - {at: 2534, part: knee-near, shape: s15}
+      - {at: 2535, part: thigh-near, shape: s14}
+      - {at: 2535, part: knee-near, shape: s14}
+      - {at: 2536, part: thigh-near, shape: s12}
+      - {at: 2536, part: knee-near, shape: s12}
+      - {at: 2537, part: thigh-near, shape: s10}
+      - {at: 2537, part: knee-near, shape: s10}
+      - {at: 2538, part: thigh-near, shape: s08}
+      - {at: 2538, part: knee-near, shape: s08}
+      - {at: 2539, part: thigh-near, shape: s06}
+      - {at: 2539, part: knee-near, shape: s06}
+      - {at: 2540, part: thigh-near, shape: s05}
+      - {at: 2540, part: knee-near, shape: s05}
+      - {at: 2541, part: thigh-near, shape: s03}
+      - {at: 2541, part: knee-near, shape: s03}
+      - {at: 2542, part: thigh-near, shape: s02}
+      - {at: 2542, part: knee-near, shape: s02}
+      - {at: 2543, part: thigh-near, shape: s01}
+      - {at: 2543, part: knee-near, shape: s01}
+      - {at: 2545, part: thigh-near, shape: stand}
+      - {at: 2545, part: knee-near, shape: off}
+      - {at: 2406, part: thigh-far, shape: s01}
+      - {at: 2406, part: knee-far, shape: s01}
+      - {at: 2408, part: thigh-far, shape: s02}
+      - {at: 2408, part: knee-far, shape: s02}
+      - {at: 2409, part: thigh-far, shape: s04}
+      - {at: 2409, part: knee-far, shape: s04}
+      - {at: 2410, part: thigh-far, shape: s05}
+      - {at: 2410, part: knee-far, shape: s05}
+      - {at: 2411, part: thigh-far, shape: s07}
+      - {at: 2411, part: knee-far, shape: s07}
+      - {at: 2412, part: thigh-far, shape: s08}
+      - {at: 2412, part: knee-far, shape: s08}
+      - {at: 2413, part: thigh-far, shape: s10}
+      - {at: 2413, part: knee-far, shape: s10}
+      - {at: 2414, part: thigh-far, shape: s12}
+      - {at: 2414, part: knee-far, shape: s12}
+      - {at: 2415, part: thigh-far, shape: s13}
+      - {at: 2415, part: knee-far, shape: s13}
+      - {at: 2416, part: thigh-far, shape: s15}
+      - {at: 2416, part: knee-far, shape: s15}
+      - {at: 2417, part: thigh-far, shape: s16}
+      - {at: 2417, part: knee-far, shape: s16}
+      - {at: 2418, part: thigh-far, shape: s18}
+      - {at: 2418, part: knee-far, shape: s18}
+      - {at: 2419, part: thigh-far, shape: s19}
+      - {at: 2419, part: knee-far, shape: s19}
+      - {at: 2420, part: thigh-far, shape: s20}
+      - {at: 2420, part: knee-far, shape: s20}
+      - {at: 2530, part: thigh-far, shape: s19}
+      - {at: 2530, part: knee-far, shape: s19}
+      - {at: 2532, part: thigh-far, shape: s18}
+      - {at: 2532, part: knee-far, shape: s18}
+      - {at: 2533, part: thigh-far, shape: s17}
+      - {at: 2533, part: knee-far, shape: s17}
+      - {at: 2534, part: thigh-far, shape: s15}
+      - {at: 2534, part: knee-far, shape: s15}
+      - {at: 2535, part: thigh-far, shape: s14}
+      - {at: 2535, part: knee-far, shape: s14}
+      - {at: 2536, part: thigh-far, shape: s12}
+      - {at: 2536, part: knee-far, shape: s12}
+      - {at: 2537, part: thigh-far, shape: s10}
+      - {at: 2537, part: knee-far, shape: s10}
+      - {at: 2538, part: thigh-far, shape: s08}
+      - {at: 2538, part: knee-far, shape: s08}
+      - {at: 2539, part: thigh-far, shape: s06}
+      - {at: 2539, part: knee-far, shape: s06}
+      - {at: 2540, part: thigh-far, shape: s05}
+      - {at: 2540, part: knee-far, shape: s05}
+      - {at: 2541, part: thigh-far, shape: s03}
+      - {at: 2541, part: knee-far, shape: s03}
+      - {at: 2542, part: thigh-far, shape: s02}
+      - {at: 2542, part: knee-far, shape: s02}
+      - {at: 2543, part: thigh-far, shape: s01}
+      - {at: 2543, part: knee-far, shape: s01}
+      - {at: 2545, part: thigh-far, shape: stand}
+      - {at: 2545, part: knee-far, shape: off}
+      - {at: 2450, part: eyes, shape: closed}
+      - {at: 2453, part: eyes, shape: open}
+      - {at: 2500, part: eyes, shape: closed}
+      - {at: 2503, part: eyes, shape: open}

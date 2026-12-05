@@ -6,7 +6,7 @@
     "height": 2160
   },
   "facing": "right",
-  "seatY": 1500,
+  "seatY": 1612,
   "tint": {
     "mask": "mask",
     "default": "#3B6EA8"
@@ -91,6 +91,14 @@
       "loop": {
         "start": 25.6,
         "end": 26.6
+      }
+    },
+    "sit": {
+      "start": 27,
+      "end": 32,
+      "loop": {
+        "start": 28,
+        "end": 31
       }
     }
   },

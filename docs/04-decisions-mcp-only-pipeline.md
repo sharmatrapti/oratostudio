@@ -672,3 +672,22 @@ Six rounds of desk review between 2026-11-15 and 2026-11-21, all in `art/nikki/p
 | `shrug` | 12+30+12 | 0.087 | 0.218 | 0.092 | 0.208 | 4.54 |
 
 Every wrap is under its own loop step, except `point`, whose wrap is 0.086 against a loop step of 0.067, about the idle step, as before. Every cut is at or under the idle step of 0.087 except `celebrate` (0.095) and `shrug` (0.092), both within the proof's bound. The idle step itself rose from 0.082 to 0.087 with the wider hips and legs, which move more pixels in the sway. The 1080p seek cost with the mask, `mid` file, was 167 ms per frame, inside the 159 to 236 ms of 2026-11-07. The six-action draft rendered 867 frames at 480p.
+
+## 2026-12-05, dev laptop, WP 2.10 sit packed (eleven actions)
+
+`sit` rendered at 2160 px (150 frames, beauty and mask, 33.3 s) and packed with the ten actions already there: 960 frames, 32 s, 20.3 MB for the six files (`high` 10.20, `mid` 4.74, `low` 2.12 MB; masks 1.93, 0.84, 0.44 MB), validation silent. The drawing gained shapes for the sit only; eight frames across eight of the ten older actions, rendered from the new drawing, are byte-identical to the frames packed on 2026-11-21. `info.json` gains `sit` (27 to 32 s, loop 28 to 31 s) and `seatY` moves from 1500 to 1612, the top of the seat the review chair was drawn at.
+
+| Action | Frames intro+loop+exit | Usual change inside idle | Inside its loop | Across the cut from idle | Across its loop wrap | Mid-loop frame against idle |
+|---|---|---|---|---|---|---|
+| `talk` | 9+90+9 | 0.087 | 0.342 | 0.069 | 0.069 | 4.17 |
+| `listen` | 12+90+12 | 0.087 | 0.172 | 0.072 | 0.041 | 2.69 |
+| `point` | 15+45+15 | 0.087 | 0.067 | 0.074 | 0.086 | 5.92 |
+| `present` | 15+45+15 | 0.087 | 0.542 | 0.075 | 0.077 | 8.32 |
+| `wave` | 12+36+12 | 0.087 | 0.884 | 0.081 | 0.476 | 6.05 |
+| `thumbs-up` | 12+45+12 | 0.087 | 0.231 | 0.078 | 0.072 | 6.25 |
+| `clap` | 9+45+9 | 0.087 | 0.931 | 0.073 | 0.746 | 4.64 |
+| `celebrate` | 12+45+15 | 0.087 | 1.878 | 0.095 | 1.241 | 5.94 |
+| `shrug` | 12+30+12 | 0.087 | 0.218 | 0.092 | 0.208 | 4.54 |
+| `sit` | 30+90+30 | 0.087 | 0.141 | 0.069 | 0.072 | 17.09 |
+
+Both Nikki e2e proofs pass (18 tests). `sit` wraps at 0.072 against a loop step of 0.141 and cuts in from idle under the idle step; its mid-loop frame is the furthest from idle of any action, as a seated pose should be. The numbers of the older actions moved a little from 2026-11-21 although their source frames did not: the files were encoded again as one longer video. `celebrate` and `shrug` now cut in at 0.095 and 0.092 against an idle step of 0.087, inside the proof's bound. The 1080p seek cost with the mask, `mid` file, was 166.1 ms per frame, inside the 159 to 236 ms of 2026-11-07. The seven-action draft rendered 1107 frames at 480p; the gate draft 450 frames at rung 1.

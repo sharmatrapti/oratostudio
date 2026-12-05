@@ -13,7 +13,7 @@ fps: 30
 size: 2160 # square render, px
 facing: right # the side she faces as rendered; the right slot mirrors her
 groundY: auto # feet row, measured by pack-character on the home pose (near 2074, where setup_scene.py puts the ground line; feet nearer the camera sit a little lower)
-seatY: 1500 # where a prop lines up under sit
+seatY: 1612 # the top of the seat under sit; a scene lines a chair or stool up here
 tint: {mask: mask, default: "#3B6EA8"} # the jacket; the mask file is high.mask.webm
 encode: {crf: 24, keyframes: 30} # VP9 CRF and frames between keyframes (WP 2.4 measured)
 
@@ -30,4 +30,4 @@ actions:
   shrug:     {frames: [1801, 1854], loop: [1813, 1842]} # 0.4 + 1.0 + 0.4 s. Palms up, brows up, lopsided grin.
   think:     {frames: [2001, 2090], loop: [2016, 2075]} # 0.5 + 2.0 + 0.5 s. Hand on chin, eyes up and to the side.
   walk:      {frames: [2201, 2260], loop: [2216, 2245]} # 0.5 + 1.0 + 0.5 s. Bouncy in-place walk cycle toward screen right.
-  sit:       {frames: [2401, 2550], loop: [2431, 2520]} # 1.0 + 3.0 + 1.0 s. Perched pose with nothing under her; seatY lines up a prop.
+  sit:       {frames: [2401, 2550], loop: [2431, 2520]} # 1.0 + 3.0 + 1.0 s. Sits facing the camera, then crosses the near leg over; nothing is drawn under her, seatY lines up a chair.
