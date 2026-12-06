@@ -10,6 +10,7 @@ import { basename } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
 import { nearest } from '@oratostudio/scene-schema'
+import { follow, springFor } from './follow.ts'
 import { solveLimb, type LimbGeometry } from './limbs.ts'
 import {
   HOME,
@@ -94,9 +95,23 @@ const Contact = z
   })
   .strict()
 
+/**
+ * Follow-through for the joints (follow.ts; WP 2.12): each part listed takes a weight (percent of
+ * body mass) and, in an action that turns `follow` on, its turn chases its keys through a spring.
+ */
+const Follow = z
+  .object({
+    weights: z.record(z.number().min(0)).default({}),
+    /** How loose the whole figure is: 0 none, 1 the default. */
+    strength: z.number().min(0).max(2).default(1),
+    settle: z.number().int().min(1).default(6),
+  })
+  .strict()
+
 export const PuppetKeys = z
   .object({
     springs: z.array(Spring).default([]),
+    follow: Follow.default({}),
     limbs: z.record(Limb).default({}),
     actions: z.record(
       z
@@ -105,6 +120,9 @@ export const PuppetKeys = z
           shapes: z.array(Step).default([]),
           targets: z.array(Target).default([]),
           contacts: z.array(Contact).default([]),
+          /** Turn follow-through on for this action; `hold` names parts that keep to their keys. */
+          follow: z.boolean().default(false),
+          hold: z.array(z.string()).default([]),
         })
         .strict(),
     ),
@@ -180,6 +198,8 @@ export function valueAt(track: TrackKey[], frame: number): number {
 export interface ActionRange {
   name: string
   frames: [number, number]
+  /** The part that repeats; follow-through keeps its last frame flowing into its first. */
+  loop?: [number, number]
 }
 
 type Tracks = Map<string, Map<Channel, TrackKey[]>>
@@ -325,6 +345,68 @@ function springs(
     out.set(s.part, rot)
   })
   return out
+}
+
+// ---- follow-through: the joints chase their keys through a spring (follow.ts)
+
+function followThrough(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  action: ActionRange,
+  entry: PuppetKeysT['actions'][string],
+  tracks: Tracks,
+  poses: Map<number, Pose>,
+): void {
+  const [a, b] = action.frames
+  const n = b - a + 1
+  // a limb's parts are placed by its solver, and a held part keeps to its keys
+  const fixed = new Set<string>(entry.hold)
+  entry.hold.forEach((h, i) => {
+    try {
+      partName(doc, h)
+    } catch (e) {
+      throw new PuppetError(`actions.${action.name}.hold[${i}]: ${(e as Error).message}`)
+    }
+  })
+  for (const t of entry.targets) {
+    const def = keys.limbs[t.limb]
+    if (def) for (const p of [def.upper, def.lower, def.end, def.cap]) if (p) fixed.add(p)
+  }
+  const loop: [number, number] | undefined =
+    action.loop && action.loop[0] >= a && action.loop[1] <= b
+      ? [action.loop[0] - a, action.loop[1] - a]
+      : undefined
+  for (const [part, weight] of Object.entries(keys.follow.weights)) {
+    try {
+      partName(doc, part)
+    } catch (e) {
+      throw new PuppetError(`follow.weights: ${(e as Error).message}`)
+    }
+    if (fixed.has(part) || !tracks.get(part)?.has('rotate')) continue
+    const target: number[] = []
+    for (let f = a; f <= b; f++) target.push(poses.get(f)!.parts.get(part)!.rotate)
+    // while the part, or a part it carries, is in contact (a planted foot pins the leg above it,
+    // a resting hand the arm) it holds to its keys
+    const free = new Array<number>(n).fill(1)
+    for (const c of entry.contacts) {
+      let carried = false
+      for (let q = doc.parts.get(c.part); q; q = q.parent ? doc.parts.get(q.parent) : undefined) {
+        if (q.name === part) carried = true
+      }
+      if (!carried) continue
+      for (let f = a; f <= b; f++) {
+        const outside = f < c.from ? c.from - f : f > c.to ? f - c.to : 0
+        free[f - a] = Math.min(free[f - a]!, Math.min(1, outside / 4))
+      }
+    }
+    const turned = follow(target, springFor(weight), {
+      ...(loop ? { loop } : {}),
+      settle: keys.follow.settle,
+      free,
+      strength: keys.follow.strength,
+    })
+    for (let f = a; f <= b; f++) poses.get(f)!.parts.get(part)!.rotate = turned[f - a]!
+  }
 }
 
 // ---- limbs: a placed end, a solved joint (limbs.ts)
@@ -562,6 +644,7 @@ function solveAction(
     for (const t of shapes) shown.set(t.part, shapeAt(doc, t, f, b))
     poses.set(f, { parts, shapes: shown })
   }
+  if (entry.follow) followThrough(doc, keys, action, entry, tracks, poses)
   const issues = entry.targets.length > 0 ? solveLimbs(doc, keys, action, entry.targets, poses) : []
   if (keys.springs.length > 0) {
     const lag = springs(doc, keys, action, poses)

@@ -102,7 +102,11 @@ export function loadPuppet(src: string): LoadedPuppet {
   const keysPath = join(src, 'actions.puppet.yaml')
   if (!existsSync(keysPath)) throw new PuppetError(`no actions.puppet.yaml in ${src}`)
   const keys = readPuppetKeys(keysPath)
-  const actions = Object.entries(file.actions).map(([name, a]) => ({ name, frames: a.frames }))
+  const actions: ActionRange[] = Object.entries(file.actions).map(([name, a]) => ({
+    name,
+    frames: a.frames,
+    ...(a.loop ? { loop: a.loop } : {}),
+  }))
   return { file, doc, keys, actions }
 }
 
