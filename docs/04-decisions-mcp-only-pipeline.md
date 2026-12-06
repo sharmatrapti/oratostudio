@@ -733,3 +733,17 @@ Both Nikki e2e proofs pass (18 tests). `sit` wraps at 0.072 against a loop step 
 
 Both Nikki e2e proofs pass (19 tests). The 1080p seek cost with the mask, `mid` file, was 167.3 ms per frame, inside the 159 to 236 ms of 2026-11-07: the D17 render-time proof, taken after the limb, contact and follow-through tools were built. `render-puppet --check` reports no motion rule broken in `walk` or `sit`: no foot out of reach, no held foot or hand sliding (the 14 and 16 px foot slide found in `sit` on 2026-12-05 is gone).
 
+## 2026-12-06, dev laptop, WP 2.12 tools complete; all thirteen actions checked against the motion rules
+
+Joint limits, the balance check and the gravity eases were added to limb targets, contacts and follow-through; 54 tests in `scripts/puppet`. Then every keyed action was run through `render-puppet --check` with Nikki's limits and weight map:
+
+| Rule | Result over the thirteen actions |
+|---|---|
+| Joint limits | None past a limit. The widest turns: an elbow 152 degrees (`thumbs-up`, limit 155), a wrist 72 (`clap`, limit 75), the head 10 (`shrug`, limit 25). |
+| Balance | Her centre of weight stays within 23 px of the centre line in every frame of every action (1060 to 1105 in `walk`, the widest); the feet span 928 to 1248. In `sit` the seat bears it from frame 2418 to 2531. |
+| Contacts | In the ten actions keyed before the rule, a foot on the floor never moves (0.0 px); the feet leave the floor only in `clap` (14 px, a bounce), `celebrate` (70 px, the hop) and `walk`. |
+| Gravity timing | The hop in `celebrate` already rises on `out` and falls on `in`, 70 px in 3 frames up and 4 down, which is what a 7 cm hop takes at 30 fps. |
+| Follow-through | On in `think` only. With it on everywhere (a trial, not packed) no rule is broken and no loop gains a seam; the largest joint changes are 21 degrees (`celebrate`, upper arm), 15 (`thumbs-up`, forearms), 14 (`talk`, `wave`), 12 (`shrug`), 11 (`clap`), 10 (`point`), 6 (`present`), under 1 in `listen` and none in `idle`. |
+
+Build time: the full `--check` of 1110 frames in thirteen actions takes 0.2 s. Adding the limits, the weight map and the follow weights to `actions.puppet.yaml` leaves the packed actions' frames byte-identical (checked on stills), because no packed action turns follow-through on.
+

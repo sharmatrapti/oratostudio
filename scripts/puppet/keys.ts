@@ -18,12 +18,16 @@ import {
   PuppetError,
   shapeName,
   worldPivot,
+  worldPoint,
   type PartPose,
   type Pose,
   type PuppetDoc,
 } from './puppet-svg.ts'
 
-const Ease = z.enum(['linear', 'in', 'out', 'in-out'])
+// `fall` and `rise` are gravity's own curves (a body dropping gains speed all the way down, one
+// going up loses it all the way), the same shapes as `in` and `out` and named for what they are
+// used for; `land` arrives, sinks a little past its key under its weight and comes back to it.
+const Ease = z.enum(['linear', 'in', 'out', 'in-out', 'fall', 'rise', 'land'])
 export type EaseT = z.infer<typeof Ease>
 
 const Key = z
@@ -108,9 +112,40 @@ const Follow = z
   })
   .strict()
 
+/** How far a joint may turn from its home pose, degrees: [least, most]. */
+const Limit = z.object({ rotate: z.tuple([z.number(), z.number()]) }).strict()
+
+/**
+ * Balance (spec 9.1): the figure's weight as points carried by its parts, and the feet that can
+ * bear it. Her centre of weight must stay over the feet that are on the floor, or over a seat.
+ */
+const Balance = z
+  .object({
+    /** A share of the body's weight at a point drawn in a part's own coordinates. */
+    masses: z.array(
+      z
+        .object({
+          part: z.string(),
+          weight: z.number().positive(),
+          at: z.tuple([z.number(), z.number()]),
+        })
+        .strict(),
+    ),
+    feet: z.array(z.string()),
+    /** Half the width of a foot's footprint, px. */
+    halfWidth: z.number().positive().default(80),
+    /** A foot within this many px of its home height is on the floor. */
+    floor: z.number().min(0).default(6),
+    /** How far outside her support the centre of weight may go before it is reported, px. */
+    margin: z.number().min(0).default(40),
+  })
+  .strict()
+
 export const PuppetKeys = z
   .object({
     springs: z.array(Spring).default([]),
+    limits: z.record(Limit).default({}),
+    balance: Balance.optional(),
     follow: Follow.default({}),
     limbs: z.record(Limb).default({}),
     actions: z.record(
@@ -121,6 +156,15 @@ export const PuppetKeys = z
           targets: z.array(Target).default([]),
           contacts: z.array(Contact).default([]),
           /** Turn follow-through on for this action; `hold` names parts that keep to their keys. */
+          /** A seat that bears her weight over a run of frames: its span across the frame, px. */
+          seat: z
+            .object({
+              from: z.number().int(),
+              to: z.number().int(),
+              x: z.tuple([z.number(), z.number()]),
+            })
+            .strict()
+            .optional(),
           follow: z.boolean().default(false),
           hold: z.array(z.string()).default([]),
         })
@@ -166,9 +210,17 @@ export function ease(kind: EaseT, t: number): number {
     case 'linear':
       return t
     case 'in':
+    case 'fall':
       return t * t
     case 'out':
+    case 'rise':
       return 1 - (1 - t) * (1 - t)
+    case 'land': {
+      // reaches the key at about two thirds of the way, passes it by about 8 percent, returns
+      const c = 1.4
+      const u = t - 1
+      return 1 + (c + 1) * u * u * u + c * u * u
+    }
     case 'in-out':
       return t < 0.5 ? 2 * t * t : 1 - ((-2 * t + 2) * (-2 * t + 2)) / 2
   }
@@ -416,7 +468,7 @@ export interface MotionIssue {
   action: string
   frame: number
   part: string
-  rule: 'reach' | 'contact'
+  rule: 'reach' | 'contact' | 'limit' | 'balance'
   message: string
 }
 
@@ -599,6 +651,100 @@ function checkContacts(
   return issues
 }
 
+function checkLimits(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  action: ActionRange,
+  poses: Map<number, Pose>,
+): MotionIssue[] {
+  const [a, b] = action.frames
+  const issues: MotionIssue[] = []
+  for (const [part, lim] of Object.entries(keys.limits)) {
+    try {
+      partName(doc, part)
+    } catch (e) {
+      throw new PuppetError(`limits: ${(e as Error).message}`)
+    }
+    const [lo, hi] = lim.rotate
+    let worst = { frame: a, over: 0, turn: 0 }
+    for (let f = a; f <= b; f++) {
+      const r = poses.get(f)!.parts.get(part)?.rotate ?? 0
+      const over = Math.max(lo - r, r - hi, 0)
+      if (over > worst.over) worst = { frame: f, over, turn: r }
+    }
+    if (worst.over > 0.05) {
+      issues.push({
+        action: action.name,
+        frame: worst.frame,
+        part,
+        rule: 'limit',
+        message: `${part} turns ${worst.turn.toFixed(1)} degrees at frame ${worst.frame}, ${worst.over.toFixed(1)} past its limit of ${lo}..${hi}`,
+      })
+    }
+  }
+  return issues
+}
+
+function checkBalance(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  action: ActionRange,
+  entry: PuppetKeysT['actions'][string],
+  poses: Map<number, Pose>,
+): MotionIssue[] {
+  const bal = keys.balance
+  if (!bal || bal.masses.length === 0) return []
+  for (const m of bal.masses) {
+    try {
+      partName(doc, m.part)
+    } catch (e) {
+      throw new PuppetError(`balance.masses: ${(e as Error).message}`)
+    }
+  }
+  for (const f of bal.feet) {
+    try {
+      partName(doc, f)
+    } catch (e) {
+      throw new PuppetError(`balance.feet: ${(e as Error).message}`)
+    }
+  }
+  const total = bal.masses.reduce((n, m) => n + m.weight, 0)
+  const [a, b] = action.frames
+  let worst = { frame: a, out: 0 }
+  for (let f = a; f <= b; f++) {
+    const pose = poses.get(f)!
+    let lo = Infinity
+    let hi = -Infinity
+    for (const foot of bal.feet) {
+      const w = worldPivot(doc, pose, foot)
+      if (Math.abs(w.y - doc.parts.get(foot)!.pivot.y) > bal.floor) continue
+      lo = Math.min(lo, w.x - bal.halfWidth)
+      hi = Math.max(hi, w.x + bal.halfWidth)
+    }
+    if (entry.seat && f >= entry.seat.from && f <= entry.seat.to) {
+      lo = Math.min(lo, entry.seat.x[0])
+      hi = Math.max(hi, entry.seat.x[1])
+    }
+    if (lo > hi) continue // in the air: nothing bears her weight, so there is nothing to tip over
+    let cx = 0
+    for (const m of bal.masses) {
+      cx += (worldPoint(doc, pose, m.part, { x: m.at[0], y: m.at[1] }).x * m.weight) / total
+    }
+    const out = Math.max(lo - bal.margin - cx, cx - hi - bal.margin, 0)
+    if (out > worst.out) worst = { frame: f, out }
+  }
+  if (worst.out <= 0.5) return []
+  return [
+    {
+      action: action.name,
+      frame: worst.frame,
+      part: 'root',
+      rule: 'balance',
+      message: `her weight is ${worst.out.toFixed(0)} px outside what holds her up at frame ${worst.frame}`,
+    },
+  ]
+}
+
 /** Every frame's pose for one action, keyed by Blender frame; the ends are the home pose. */
 export function posesForAction(
   doc: PuppetDoc,
@@ -657,5 +803,7 @@ function solveAction(
     }
   }
   issues.push(...checkContacts(doc, action, entry.contacts, poses))
+  issues.push(...checkLimits(doc, keys, action, poses))
+  issues.push(...checkBalance(doc, keys, action, entry, poses))
   return { poses, issues }
 }

@@ -371,8 +371,8 @@ export function partMatrix(pivot: Pivot, p: PartPose): Matrix {
   )
 }
 
-/** Where a part's pivot lands in the frame under a pose. */
-export function worldPivot(doc: PuppetDoc, pose: Pose, name: string): Pivot {
+/** Where a point drawn in a part's own coordinates lands in the frame under a pose. */
+export function worldPoint(doc: PuppetDoc, pose: Pose, name: string, point: Pivot): Pivot {
   const chain: Part[] = []
   for (
     let p: Part | undefined = doc.parts.get(name);
@@ -383,6 +383,10 @@ export function worldPivot(doc: PuppetDoc, pose: Pose, name: string): Pivot {
   }
   let m = I
   for (const p of chain) m = mul(m, partMatrix(p.pivot, pose.parts.get(p.name) ?? HOME))
-  const pv = doc.parts.get(name)!.pivot
-  return { x: m[0] * pv.x + m[2] * pv.y + m[4], y: m[1] * pv.x + m[3] * pv.y + m[5] }
+  return { x: m[0] * point.x + m[2] * point.y + m[4], y: m[1] * point.x + m[3] * point.y + m[5] }
+}
+
+/** Where a part's pivot lands in the frame under a pose. */
+export function worldPivot(doc: PuppetDoc, pose: Pose, name: string): Pivot {
+  return worldPoint(doc, pose, name, doc.parts.get(name)!.pivot)
 }

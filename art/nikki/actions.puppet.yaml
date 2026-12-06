@@ -9,6 +9,52 @@ springs:
 limbs:
   near-leg: {upper: thigh-near, lower: shin-near, end: sneaker-near, cap: knee-near, hipRadius: 84, kneeRadius: 66, fill: "#8a8178"}
   far-leg: {upper: thigh-far, lower: shin-far, end: sneaker-far, cap: knee-far, hipRadius: 84, kneeRadius: 66, fill: "#8a8178", shade: 0.07}
+# follow-through (WP 2.12): the weight of each part, percent of body mass. In an action that sets
+# follow: true these joints chase their keys through a spring: late, a little past, then settled
+follow:
+  weights: {torso: 50, pelvis: 12, head: 8, arm-near: 3, arm-far: 3, arm-far-front: 3, forearm-near: 1.7, forearm-far: 1.7, forearm-far-front: 1.7, hand-near: 0.6, hand-far: 0.6, hand-far-front: 0.6, shin-near: 4.5, shin-far: 4.5, sneaker-near: 1.5, sneaker-far: 1.5}
+# joint limits (WP 2.12, D17): how far each joint may turn from the home pose, degrees, as seen from
+# the front. Guard rails, not targets: a pose past one is reported by the motion check
+limits:
+  head: {rotate: [-25, 25]}
+  torso: {rotate: [-12, 12]}
+  pelvis: {rotate: [-8, 8]}
+  arm-near: {rotate: [-180, 45]}
+  arm-far: {rotate: [-45, 180]}
+  arm-far-front: {rotate: [-45, 180]}
+  forearm-near: {rotate: [-155, 155]}
+  forearm-far: {rotate: [-155, 155]}
+  forearm-far-front: {rotate: [-155, 155]}
+  hand-near: {rotate: [-75, 75]}
+  hand-far: {rotate: [-75, 75]}
+  hand-far-front: {rotate: [-75, 75]}
+  shin-near: {rotate: [-30, 30]}
+  shin-far: {rotate: [-30, 30]}
+  sneaker-near: {rotate: [-45, 45]}
+  sneaker-far: {rotate: [-45, 45]}
+# balance (WP 2.12, D17): her weight as points carried by her parts (percent of body mass, from a
+# body-segment table), and the feet that can bear it. Her centre of weight must stay over the feet
+# that are on the floor, or over a seat an action names
+balance:
+  masses:
+    - {part: head, weight: 8, at: [1082, 480]}
+    - {part: torso, weight: 38, at: [1080, 950]}
+    - {part: pelvis, weight: 12, at: [1080, 1150]}
+    - {part: arm-near, weight: 3, at: [1270, 920]}
+    - {part: forearm-near, weight: 1.7, at: [1282, 1160]}
+    - {part: hand-near, weight: 0.6, at: [1268, 1290]}
+    - {part: arm-far, weight: 3, at: [895, 920]}
+    - {part: forearm-far, weight: 1.7, at: [889, 1160]}
+    - {part: hand-far, weight: 0.6, at: [906, 1290]}
+    - {part: leg-near, weight: 10, at: [1155, 1320]}
+    - {part: shin-near, weight: 4.5, at: [1166, 1780]}
+    - {part: sneaker-near, weight: 1.5, at: [1168, 2020]}
+    - {part: leg-far, weight: 10, at: [1008, 1320]}
+    - {part: shin-far, weight: 4.5, at: [1007, 1780]}
+    - {part: sneaker-far, weight: 1.5, at: [1008, 2020]}
+  feet: [sneaker-near, sneaker-far]
+  halfWidth: 80
+  margin: 40
 actions:
   # 1..120, the whole action loops: a light sway, a breath, a tilt of the head, two blinks
   idle:
@@ -694,6 +740,12 @@ actions:
   # the mouth closed; the head tilts into the hand. In the loop the fist taps the chin twice,
   # the head rocks a little, and she blinks once
   think:
+    # follow-through is on (2026-12-06, D17). The hand on the chin and the hand under the elbow are
+    # contacts: they pin their arms once they land, so an arm does not swing past the face
+    follow: true
+    contacts:
+      - {part: hand-near, from: 2016, to: 2075, tolerance: 24}
+      - {part: hand-far-front, from: 2014, to: 2075, tolerance: 6}
     keys:
       - {at: 2014, part: arm-near, rotate: 28, ease: out}
       - {at: 2075, part: arm-near, rotate: 28}
@@ -1231,6 +1283,7 @@ actions:
   # little bounce as she lands. In the loop she sways and breathes, the feet sway a little out
   # of step, two blinks; on the way out the thighs swap back and she stands straight up
   sit:
+    seat: {from: 2418, to: 2531, x: [850, 1310]}
     # round 8 (2026-12-05), facing the camera, legs crossed: she sits with her knees together, then the
     # near leg lifts over the far knee, the foot off the floor; she uncrosses before she stands. Revised
     # 2026-12-06 to the motion rules (D17): the lower legs turn about the planted feet as the knees come
