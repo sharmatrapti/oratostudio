@@ -601,7 +601,7 @@ Every character action, in either look, is keyed and reviewed against these rule
 | `celebrate` | 0.4 s | 1.5 s | 0.5 s | Fist pump with a little hop; the hop is in the intro, the loop is the pumping. |
 | `shrug` | 0.4 s | 1.0 s | 0.4 s | Palms up, the shoulders lifted around the neck, brows up, lopsided grin. |
 | `think` | 0.5 s | 2.0 s | 0.5 s | Hand on chin, eyes up and to the side. |
-| `walk` | 0.5 s | 1.0 s | 0.5 s | Bouncy in-place walk cycle toward screen right. |
+| `walk` | 0.5 s | 1.0 s | 0.5 s | Bouncy in-place walk cycle. The flat 2D look walks facing the camera, as she is drawn (2026-12-06); toward screen right is kept for the 3D look. |
 | `sit` | 1.0 s | 3.0 s | 1.0 s | Sits facing the camera, then crosses the near leg over the far knee; uncrosses before standing. Nothing is rendered under her: a scene places a chair or stool at `seatY`, and without one the pose does not read as sitting (2026-12-05). |
 
 13 actions; the template's target times total 37 s of video (1110 frames). Size per minute at 2160 px is measured in WP 2.4 (`docs/04`); the vendor's `high.webm` is 247 MB for 113 s.

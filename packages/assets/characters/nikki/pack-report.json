@@ -1,49 +1,49 @@
 {
   "name": "nikki",
   "out": "D:\\workspaces\\oratostudio\\packages\\assets\\characters\\nikki",
-  "frames": 960,
-  "seconds": 32,
+  "frames": 1020,
+  "seconds": 34,
   "crf": 24,
   "keyframes": 30,
   "files": [
     {
       "file": "high.webm",
-      "bytes": 10197892,
-      "mbPerMinute": 19.1,
-      "encodeSeconds": 157.5
+      "bytes": 10888723,
+      "mbPerMinute": 19.2,
+      "encodeSeconds": 175
     },
     {
       "file": "mid.webm",
-      "bytes": 4741444,
+      "bytes": 5067914,
       "mbPerMinute": 8.9,
-      "encodeSeconds": 58.1
+      "encodeSeconds": 63.9
     },
     {
       "file": "low.webm",
-      "bytes": 2123182,
+      "bytes": 2271409,
       "mbPerMinute": 4,
-      "encodeSeconds": 32.7
+      "encodeSeconds": 35
     },
     {
       "file": "high.mask.webm",
-      "bytes": 1928701,
+      "bytes": 2064772,
       "mbPerMinute": 3.6,
-      "encodeSeconds": 95.5
+      "encodeSeconds": 99.9
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 836155,
+      "bytes": 893887,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 34.2
+      "encodeSeconds": 35
     },
     {
       "file": "low.mask.webm",
-      "bytes": 440857,
+      "bytes": 473637,
       "mbPerMinute": 0.8,
-      "encodeSeconds": 16.8
+      "encodeSeconds": 16.9
     }
   ],
-  "totalBytes": 20268231,
+  "totalBytes": 21660342,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -106,6 +106,12 @@
       "startDiff": 0,
       "endDiff": 0,
       "loopSeam": 0.0003527336860670194
+    },
+    {
+      "name": "walk",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.020645295155099077
     },
     {
       "name": "sit",
@@ -209,12 +215,20 @@
           "end": 26.6
         }
       },
-      "sit": {
+      "walk": {
         "start": 27,
-        "end": 32,
+        "end": 29,
         "loop": {
-          "start": 28,
-          "end": 31
+          "start": 27.5,
+          "end": 28.5
+        }
+      },
+      "sit": {
+        "start": 29,
+        "end": 34,
+        "loop": {
+          "start": 30,
+          "end": 33
         }
       }
     },

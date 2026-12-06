@@ -712,3 +712,24 @@ Both Nikki e2e proofs pass (18 tests). `sit` wraps at 0.072 against a loop step 
 - **Build time.** The motion check of `listen`, `present` and `thumbs-up` at 480 px: 15.7 and 15.2 s before the change, 15.2 and 16.0 s after (means 15.5 and 15.6 s; about 15 s on 2026-11-10). Inside the 5% limit and inside the spread between runs.
 - **Render time.** Nothing under `packages/` changed, so the gate video's per-frame cost is the 166.1 ms measured above today; it is measured again when the WP closes.
 - **`sit` against the contact rule** (it was keyed before the rule existed): in the loop both feet, both hands and the hips hold to within 2 px. While she sits down and stands up the feet slide toward each other on the floor, the far foot 14 px and the near foot 16 px at 2160 (frames 2401 to 2420 and 2529 to 2550): the knees come together by moving the shins rather than turning them about the planted feet. Left as packed; to be re-keyed with limb targets if the owner wants it.
+
+## 2026-12-06, dev laptop, WP 2.10 walk packed and sit revised to the motion rules (twelve actions)
+
+`walk` (60 frames, 12.4 s to render at 2160 px) and the revised `sit` (150 frames, 33.5 s) packed with the other ten: 1020 frames, 34 s, 21.7 MB for the six files (`high` 10.89, `mid` 5.07, `low` 2.27 MB; masks 2.06, 0.89, 0.47 MB), validation silent. Eight stills across the older actions are byte-identical to the frames packed before.
+
+| Action | Frames intro+loop+exit | Usual change inside idle | Inside its loop | Across the cut from idle | Across its loop wrap | Mid-loop frame against idle |
+|---|---|---|---|---|---|---|
+| `talk` | 9+90+9 | 0.087 | 0.342 | 0.069 | 0.069 | 4.17 |
+| `listen` | 12+90+12 | 0.087 | 0.172 | 0.072 | 0.041 | 2.69 |
+| `point` | 15+45+15 | 0.087 | 0.067 | 0.074 | 0.086 | 5.92 |
+| `present` | 15+45+15 | 0.087 | 0.542 | 0.075 | 0.077 | 8.32 |
+| `wave` | 12+36+12 | 0.087 | 0.884 | 0.081 | 0.476 | 6.05 |
+| `thumbs-up` | 12+45+12 | 0.087 | 0.231 | 0.078 | 0.072 | 6.25 |
+| `clap` | 9+45+9 | 0.087 | 0.931 | 0.073 | 0.746 | 4.64 |
+| `celebrate` | 12+45+15 | 0.087 | 1.878 | 0.095 | 1.241 | 5.94 |
+| `shrug` | 12+30+12 | 0.087 | 0.218 | 0.092 | 0.208 | 4.54 |
+| `walk` | 15+30+15 | 0.087 | 1.538 | 0.069 | 1.331 | 3.97 |
+| `sit` | 30+90+30 | 0.087 | 0.128 | 0.069 | 0.073 | 16.59 |
+
+Both Nikki e2e proofs pass (19 tests). The 1080p seek cost with the mask, `mid` file, was 167.3 ms per frame, inside the 159 to 236 ms of 2026-11-07: the D17 render-time proof, taken after the limb, contact and follow-through tools were built. `render-puppet --check` reports no motion rule broken in `walk` or `sit`: no foot out of reach, no held foot or hand sliding (the 14 and 16 px foot slide found in `sit` on 2026-12-05 is gone).
+
