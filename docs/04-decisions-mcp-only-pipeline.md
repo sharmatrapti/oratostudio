@@ -764,3 +764,7 @@ At the owner's direction follow-through is on by default and the motion rules ar
 
 Render time has not moved: the renderer plays the same six files at the same sizes.
 
+## 2026-12-06, dev laptop, `think` packed: WP 2.10 done, thirteen actions
+
+`think` approved on its first review and packed with the other twelve: 1110 frames, 37 s; high 11.64, mid 5.38, low 2.42 MB, masks 2.24, 0.97, 0.51 MB (23.2 MB); validation silent. No motion rule reported. Both Nikki e2e proofs pass (20 tests). The 1080p seek cost with the mask, `mid` file, read 198.8 ms per frame, taken straight after the six encodes as the 234.5 ms reading earlier the same day was; inside 159 to 236. The quiet-machine figure of the same day is 166.9 ms; the renderer and the files' sizes per frame are unchanged, so the spread is the machine's load.
+

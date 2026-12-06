@@ -1,49 +1,49 @@
 {
   "name": "nikki",
   "out": "D:\\workspaces\\oratostudio\\packages\\assets\\characters\\nikki",
-  "frames": 1020,
-  "seconds": 34,
+  "frames": 1110,
+  "seconds": 37,
   "crf": 24,
   "keyframes": 30,
   "files": [
     {
       "file": "high.webm",
-      "bytes": 10954927,
-      "mbPerMinute": 19.3,
-      "encodeSeconds": 166.1
+      "bytes": 11639997,
+      "mbPerMinute": 18.9,
+      "encodeSeconds": 183.6
     },
     {
       "file": "mid.webm",
-      "bytes": 5083908,
-      "mbPerMinute": 9,
-      "encodeSeconds": 63.1
+      "bytes": 5379207,
+      "mbPerMinute": 8.7,
+      "encodeSeconds": 75.5
     },
     {
       "file": "low.webm",
-      "bytes": 2279083,
-      "mbPerMinute": 4,
-      "encodeSeconds": 37.1
+      "bytes": 2417906,
+      "mbPerMinute": 3.9,
+      "encodeSeconds": 38.4
     },
     {
       "file": "high.mask.webm",
-      "bytes": 2075129,
-      "mbPerMinute": 3.7,
-      "encodeSeconds": 110.1
+      "bytes": 2239284,
+      "mbPerMinute": 3.6,
+      "encodeSeconds": 116.9
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 896006,
+      "bytes": 972365,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 38.3
+      "encodeSeconds": 38
     },
     {
       "file": "low.mask.webm",
-      "bytes": 474645,
+      "bytes": 513969,
       "mbPerMinute": 0.8,
-      "encodeSeconds": 17
+      "encodeSeconds": 18.1
     }
   ],
-  "totalBytes": 21763698,
+  "totalBytes": 23162728,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -106,6 +106,12 @@
       "startDiff": 0,
       "endDiff": 0,
       "loopSeam": 0.0003527336860670194
+    },
+    {
+      "name": "think",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0
     },
     {
       "name": "walk",
@@ -215,20 +221,28 @@
           "end": 26.6
         }
       },
-      "walk": {
+      "think": {
         "start": 27,
-        "end": 29,
+        "end": 30,
         "loop": {
           "start": 27.5,
-          "end": 28.5
+          "end": 29.5
+        }
+      },
+      "walk": {
+        "start": 30,
+        "end": 32,
+        "loop": {
+          "start": 30.5,
+          "end": 31.5
         }
       },
       "sit": {
-        "start": 29,
-        "end": 34,
+        "start": 32,
+        "end": 37,
         "loop": {
-          "start": 30,
-          "end": 33
+          "start": 33,
+          "end": 36
         }
       }
     },

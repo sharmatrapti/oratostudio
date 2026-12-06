@@ -93,20 +93,28 @@
         "end": 26.6
       }
     },
-    "walk": {
+    "think": {
       "start": 27,
-      "end": 29,
+      "end": 30,
       "loop": {
         "start": 27.5,
-        "end": 28.5
+        "end": 29.5
+      }
+    },
+    "walk": {
+      "start": 30,
+      "end": 32,
+      "loop": {
+        "start": 30.5,
+        "end": 31.5
       }
     },
     "sit": {
-      "start": 29,
-      "end": 34,
+      "start": 32,
+      "end": 37,
       "loop": {
-        "start": 30,
-        "end": 33
+        "start": 33,
+        "end": 36
       }
     }
   },
