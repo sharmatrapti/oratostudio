@@ -563,7 +563,9 @@ flowchart LR
 
 #### Motion rules (decided 2026-12-05, D17)
 
-Every character action, in either look, is keyed and reviewed against these rules. They run in the build tools only and are baked into the packed clip; the renderer is unchanged and render time does not move (D17). "Today" says how a rule is held before WP 2.12; "WP 2.12" says what the puppet tools will do.
+Every character action, in either look, is keyed and reviewed against these rules. They run in the build tools only and are baked into the packed clip; the renderer is unchanged and render time does not move (D17).
+
+**They are common to every video (2026-12-06, owner's direction).** A video shows characters only through packed clips, so a rule enforced where clips are built holds in every scene, template and render. Three things make them standing rather than per action: (1) a character declares `limits`, a `balance` weight map and `follow.weights` before an action is keyed, and `render-puppet` prints `RULE not checked` while any is missing; (2) follow-through is on for every action (`follow.default`, true), and an action leaves it only with `follow: false`; (3) `render-puppet` refuses to write frames for an action with a rule reported, the way the pack refuses on a validation error, and `--force` exists to look at a broken pose, not to pack one. Parts that touch (a hand on the chin, hands that clap, a foot on the floor) are marked as `contacts`, which also pins them against follow-through. The 3D look takes the same rules into the Blender scripts at Stage 2b. "Today" says how a rule is held before WP 2.12; "WP 2.12" says what the puppet tools will do.
 
 | Rule | What it means | 2D puppet, today | 2D puppet, WP 2.12 | 3D (Blender, Stage 2b) |
 |---|---|---|---|---|

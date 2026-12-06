@@ -95,6 +95,10 @@ ${extra}    keys:
     expect(arm(yaml(true), 1)).toBe(0)
     expect(arm(yaml(true), 40)).toBe(0)
   })
+  it('follows through by default: an action has to turn it off', () => {
+    const text = yaml(true).replace('    follow: true\n', '')
+    expect(arm(text, 8)).toBeGreaterThan(-90)
+  })
   it('keeps a held part on its keys', () => {
     expect(arm(yaml(true, '    hold: [arm]\n'), 11)).toBe(-90)
   })

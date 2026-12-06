@@ -8,42 +8,42 @@
   "files": [
     {
       "file": "high.webm",
-      "bytes": 10888723,
-      "mbPerMinute": 19.2,
-      "encodeSeconds": 175
+      "bytes": 10954927,
+      "mbPerMinute": 19.3,
+      "encodeSeconds": 166.1
     },
     {
       "file": "mid.webm",
-      "bytes": 5067914,
-      "mbPerMinute": 8.9,
-      "encodeSeconds": 63.9
+      "bytes": 5083908,
+      "mbPerMinute": 9,
+      "encodeSeconds": 63.1
     },
     {
       "file": "low.webm",
-      "bytes": 2271409,
+      "bytes": 2279083,
       "mbPerMinute": 4,
-      "encodeSeconds": 35
+      "encodeSeconds": 37.1
     },
     {
       "file": "high.mask.webm",
-      "bytes": 2064772,
-      "mbPerMinute": 3.6,
-      "encodeSeconds": 99.9
+      "bytes": 2075129,
+      "mbPerMinute": 3.7,
+      "encodeSeconds": 110.1
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 893887,
+      "bytes": 896006,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 35
+      "encodeSeconds": 38.3
     },
     {
       "file": "low.mask.webm",
-      "bytes": 473637,
+      "bytes": 474645,
       "mbPerMinute": 0.8,
-      "encodeSeconds": 16.9
+      "encodeSeconds": 17
     }
   ],
-  "totalBytes": 21660342,
+  "totalBytes": 21763698,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -57,7 +57,7 @@
       "name": "talk",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0.000020749040356883495
     },
     {
       "name": "listen",

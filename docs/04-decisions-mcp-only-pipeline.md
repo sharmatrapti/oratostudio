@@ -174,6 +174,8 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 
 **Proof to record under a dated heading when WP 2.12 lands:** the per-frame render cost of the Nikki gate video before and after (159 to 236 ms on 2026-11-07, must stay in range), the motion check of three actions at 480 px (about 15 s on 2026-11-10, within 5%), a full-size render of one action (within 5%), and the ten approved actions rendering identical frames before and after.
 
+**Amended 2026-12-06 (owner's direction): the rules are common to every video, not a per-action choice.** Follow-through is on for every action of every character unless the action opts out; a character declares joint limits, a weight map and follow weights before it is keyed; the render of a character stops on a broken rule. Because a video shows characters only through packed clips, this covers every scene and render with no change to the renderer, and render time still does not move.
+
 ## Milestone 1 acceptance
 
 - [x] `render_probe` on the dev laptop reports a real GPU renderer and hardware H.264 encode; a 10 s 1080p30 render finishes faster than real time. If a rung of the ladder fails, the probe names it and the measured time is recorded here, not assumed. *Checked 2026-10-31 through the MCP server (`fixtures/e2e/m0.e2e.test.ts`):* GTX 1650 Ti over ANGLE D3D11, WebGL hardware, hardware VideoEncoder and NVENC both available, rung 1 by default, no rung failed; 10 s of 1080p30 final in 5.67 s of tool-call wall time (1.76x real time).
@@ -746,4 +748,19 @@ Joint limits, the balance check and the gravity eases were added to limb targets
 | Follow-through | On in `think` only. With it on everywhere (a trial, not packed) no rule is broken and no loop gains a seam; the largest joint changes are 21 degrees (`celebrate`, upper arm), 15 (`thumbs-up`, forearms), 14 (`talk`, `wave`), 12 (`shrug`), 11 (`clap`), 10 (`point`), 6 (`present`), under 1 in `listen` and none in `idle`. |
 
 Build time: the full `--check` of 1110 frames in thirteen actions takes 0.2 s. Adding the limits, the weight map and the follow weights to `actions.puppet.yaml` leaves the packed actions' frames byte-identical (checked on stills), because no packed action turns follow-through on.
+
+## 2026-12-06, dev laptop, follow-through on for every action; twelve actions re-packed
+
+At the owner's direction follow-through is on by default and the motion rules are common to every video (D17, amended). `render-puppet` now stops on a broken rule. The eleven moving packed actions were re-rendered with it and all twelve re-packed; `idle` has no keyed joint turn large enough to change.
+
+| Measurement | Result |
+|---|---|
+| Rules, all thirteen keyed actions | None reported: no limit passed, no contact sliding, her weight over her feet or seat. |
+| Loop seams, all thirteen | None. The largest wrap against the usual step: `clap` 0.98 against 0.67, `walk` 1.43 against 1.39. |
+| `clap` | Each clap is a contact on both hands, so they meet 3 px apart as keyed; without it the springs left them 12 to 25 px apart at the clap. |
+| Pack | 1020 frames, 34 s; high 10.95, mid 5.08, low 2.28 MB, masks 2.08, 0.90, 0.47 MB (21.8 MB); validation silent. |
+| Proofs | Both Nikki e2e proofs pass (19 tests). |
+| 1080p seek cost with the mask, `mid` file | 166.9 ms per frame on a quiet machine (167.3 before follow-through; range 159 to 236 of 2026-11-07). A first reading of 234.5 ms was taken straight after six encodes with 2.3 of 7.4 GB free and is kept here as the loaded figure. |
+
+Render time has not moved: the renderer plays the same six files at the same sizes.
 

@@ -2,10 +2,15 @@
 // turned past its limit is reported with its worst frame; her weight leaving what holds her up is
 // reported, and not while a seat bears it or while she is in the air; `fall` gains speed all the
 // way, `rise` loses it, `land` passes its key a little and comes back.
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse as parseYaml } from 'yaml'
 import { ease, issuesForAction, parsePuppetKeys } from './keys.ts'
+import { makePuppetSource, PUPPET_KEYS } from './fixture-puppet.ts'
 import { parsePuppet } from './puppet-svg.ts'
+import { renderPuppet } from './render-puppet.ts'
 
 // Feet at x = 80 and 120 on the floor at y = 200; the body's weight in the torso above them.
 const doc = parsePuppet(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="220">
@@ -120,5 +125,28 @@ describe('gravity eases', () => {
     expect(peak).toBeLessThan(1.1)
     expect(ease('land', 0)).toBeCloseTo(0)
     expect(ease('land', 1)).toBeCloseTo(1)
+  })
+})
+
+describe('a render stops on a broken rule', () => {
+  it('refuses to write frames, lists the rule, and renders with force', () => {
+    const dir = makePuppetSource(mkdtempSync(join(tmpdir(), 'oratostudio-rules-')))
+    try {
+      // the waving hand is declared held: it is not
+      writeFileSync(
+        join(dir, 'actions.puppet.yaml'),
+        PUPPET_KEYS.replace(
+          '  wave:\n',
+          '  wave:\n    contacts:\n      - {part: hand, from: 101, to: 130}\n',
+        ),
+      )
+      expect(() => renderPuppet(dir, { only: ['wave'] })).toThrow(
+        /motion rules broken[\s\S]*hand is held/,
+      )
+      expect(renderPuppet(dir, { only: ['wave'], check: true }).issues).toHaveLength(1)
+      expect(renderPuppet(dir, { only: ['wave'], force: true }).frames).toBe(30)
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

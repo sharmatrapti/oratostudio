@@ -101,11 +101,14 @@ const Contact = z
 
 /**
  * Follow-through for the joints (follow.ts; WP 2.12): each part listed takes a weight (percent of
- * body mass) and, in an action that turns `follow` on, its turn chases its keys through a spring.
+ * body mass) and its turn chases its keys through a spring, in every action unless the action
+ * sets `follow: false`. A puppet with no weights is unchanged.
  */
 const Follow = z
   .object({
     weights: z.record(z.number().min(0)).default({}),
+    /** Whether an action follows through unless it says otherwise. On: the rule is for every action. */
+    default: z.boolean().default(true),
     /** How loose the whole figure is: 0 none, 1 the default. */
     strength: z.number().min(0).max(2).default(1),
     settle: z.number().int().min(1).default(6),
@@ -165,7 +168,8 @@ export const PuppetKeys = z
             })
             .strict()
             .optional(),
-          follow: z.boolean().default(false),
+          /** Follow-through for this action, when it should differ from `follow.default`. */
+          follow: z.boolean().optional(),
           hold: z.array(z.string()).default([]),
         })
         .strict(),
@@ -790,7 +794,7 @@ function solveAction(
     for (const t of shapes) shown.set(t.part, shapeAt(doc, t, f, b))
     poses.set(f, { parts, shapes: shown })
   }
-  if (entry.follow) followThrough(doc, keys, action, entry, tracks, poses)
+  if (entry.follow ?? keys.follow.default) followThrough(doc, keys, action, entry, tracks, poses)
   const issues = entry.targets.length > 0 ? solveLimbs(doc, keys, action, entry.targets, poses) : []
   if (keys.springs.length > 0) {
     const lag = springs(doc, keys, action, poses)

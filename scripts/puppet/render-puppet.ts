@@ -11,12 +11,13 @@
 // Output is <out>/render/beauty/<action>/NNNN.png and, with a tint, <out>/render/mask/...
 //
 //   node scripts/puppet/render-puppet.ts <src> [--out <folder>] [--size <px>] [--only a,b]
-//                                        [--still <action>:<frame>] [--mirror] [--check]
+//                                        [--still <action>:<frame>] [--mirror] [--check] [--force] [--force]
 //
 // --size renders small for a quick look (a separate --out, with actions.yaml scaled to it, as
 // the Blender exporter does). --still renders one posed frame (and its mask) into <out>/stills/
 // for review; --mirror flips it as the right slot would. --check poses every frame and writes
-// nothing.
+// nothing. A broken motion rule (a sliding foot, a joint past its limit, her weight off her feet)
+// stops the render unless --force is given; --check only lists them.
 import { Resvg } from '@resvg/resvg-js'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -52,6 +53,8 @@ export interface RenderOptions {
   mirror?: boolean
   /** Pose everything, write nothing. */
   check?: boolean
+  /** Render although a motion rule is broken (spec 9.1). */
+  force?: boolean
 }
 
 export interface RenderedAction {
@@ -73,6 +76,8 @@ export interface RenderReport {
   stills: string[]
   /** Motion rules broken (spec 9.1), one line each; filled by --check. */
   issues: string[]
+  /** What the puppet has not declared for the motion rules (limits, weight map, follow weights). */
+  missing: string[]
   seconds: number
 }
 
@@ -183,6 +188,11 @@ export function renderPuppet(src: string, opts: RenderOptions = {}): RenderRepor
     files: 0,
     stills: [],
     issues: [],
+    missing: [
+      ...(Object.keys(keys.limits).length === 0 ? ['limits'] : []),
+      ...(keys.balance ? [] : ['balance']),
+      ...(Object.keys(keys.follow.weights).length === 0 ? ['follow.weights'] : []),
+    ],
     seconds: 0,
   }
   const write = (dir: string, name: string, pose: Pose, mirror = false): string[] => {
@@ -239,9 +249,15 @@ export function renderPuppet(src: string, opts: RenderOptions = {}): RenderRepor
     const count = a.frames[1] - a.frames[0] + 1
     report.actions.push({ name: a.name, frames: a.frames, count })
     report.frames += count
-    if (opts.check) {
-      report.issues.push(...issuesForAction(doc, keys, a).map((i) => `${a.name}: ${i.message}`))
-      continue
+    const broken = issuesForAction(doc, keys, a).map((x) => `${a.name}: ${x.message}`)
+    report.issues.push(...broken)
+    if (opts.check) continue
+    // the motion rules are for every action of every character (D17): a broken one stops the
+    // render before a frame is written, as a validation error stops the pack
+    if (broken.length > 0 && !opts.force) {
+      throw new PuppetError(
+        `motion rules broken (spec 07, 9.1); fix the keys, or pass --force to render anyway:\n  ${broken.join('\n  ')}`,
+      )
     }
     for (let f = a.frames[0]; f <= a.frames[1]; f++) {
       const pose = poses.get(f)!
@@ -268,6 +284,10 @@ function printReport(r: RenderReport): void {
     lines.push(`  ${a.name}: frames ${a.frames[0]}..${a.frames[1]} (${a.count})`)
   for (const s of r.stills) lines.push(`  still: ${s}`)
   for (const i of r.issues) lines.push(`  RULE ${i}`)
+  if (r.missing.length > 0)
+    lines.push(
+      `  RULE not checked: actions.puppet.yaml has no ${r.missing.join(', ')} (spec 07, 9.1); a character is not packed without them`,
+    )
   process.stdout.write(lines.join('\n') + '\n')
 }
 
@@ -303,6 +323,7 @@ export function main(argv: string[]): number {
   }
   opts.mirror = bool('--mirror')
   opts.check = bool('--check')
+  opts.force = bool('--force')
   const src = args[0]
   if (!src) {
     process.stderr.write(

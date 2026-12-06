@@ -9,8 +9,9 @@ springs:
 limbs:
   near-leg: {upper: thigh-near, lower: shin-near, end: sneaker-near, cap: knee-near, hipRadius: 84, kneeRadius: 66, fill: "#8a8178"}
   far-leg: {upper: thigh-far, lower: shin-far, end: sneaker-far, cap: knee-far, hipRadius: 84, kneeRadius: 66, fill: "#8a8178", shade: 0.07}
-# follow-through (WP 2.12): the weight of each part, percent of body mass. In an action that sets
-# follow: true these joints chase their keys through a spring: late, a little past, then settled
+# follow-through (WP 2.12, on for every action since 2026-12-06): the weight of each part, percent
+# of body mass. These joints chase their keys through a spring: late, a little past, then settled.
+# An action opts out with follow: false; a part in contact, or carrying one, holds to its keys
 follow:
   weights: {torso: 50, pelvis: 12, head: 8, arm-near: 3, arm-far: 3, arm-far-front: 3, forearm-near: 1.7, forearm-far: 1.7, forearm-far-front: 1.7, hand-near: 0.6, hand-far: 0.6, hand-far-front: 0.6, shin-near: 4.5, shin-far: 4.5, sneaker-near: 1.5, sneaker-far: 1.5}
 # joint limits (WP 2.12, D17): how far each joint may turn from the home pose, degrees, as seen from
@@ -389,6 +390,19 @@ actions:
   # five claps a loop, one every 9 frames, the hands meeting at 1410 + 9k and apart 4 frames
   # later; she bounces up on her toes with each clap, the eyes happy, the mouth open
   clap:
+    # each clap is a contact (2026-12-06, D17): the hands meet where they are keyed, and follow
+    # through only between claps
+    contacts:
+      - {part: hand-near, from: 1410, to: 1410}
+      - {part: hand-far-front, from: 1410, to: 1410}
+      - {part: hand-near, from: 1419, to: 1419}
+      - {part: hand-far-front, from: 1419, to: 1419}
+      - {part: hand-near, from: 1428, to: 1428}
+      - {part: hand-far-front, from: 1428, to: 1428}
+      - {part: hand-near, from: 1437, to: 1437}
+      - {part: hand-far-front, from: 1437, to: 1437}
+      - {part: hand-near, from: 1446, to: 1446}
+      - {part: hand-far-front, from: 1446, to: 1446}
     keys:
       - {at: 1406, part: arm-near, rotate: 4, ease: out}
       - {at: 1410, part: arm-near, rotate: 3}
@@ -740,9 +754,8 @@ actions:
   # the mouth closed; the head tilts into the hand. In the loop the fist taps the chin twice,
   # the head rocks a little, and she blinks once
   think:
-    # follow-through is on (2026-12-06, D17). The hand on the chin and the hand under the elbow are
-    # contacts: they pin their arms once they land, so an arm does not swing past the face
-    follow: true
+    # the hand on the chin and the hand under the elbow are contacts (2026-12-06, D17): they pin
+    # their arms once they land, so an arm does not swing past the face
     contacts:
       - {part: hand-near, from: 2016, to: 2075, tolerance: 24}
       - {part: hand-far-front, from: 2014, to: 2075, tolerance: 6}
