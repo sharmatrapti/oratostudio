@@ -206,7 +206,11 @@ Nothing else is open. Work starts with WP 0.1.
 |---|---|---|
 | 4.1 | Provider interface; edge-tts provider; `voice_generate` tool; `assets://voices` resource; `match <audioId>` timing | a generated voice asset with probed duration; an element timed `match vo1` ends with it |
 | 4.2 | OpenAI and ElevenLabs providers behind the same interface, keys from env | provider switch changes nothing in `scene.json` |
-| 4.3 | Amplitude curve extraction (spec 9.3) and 2D talk/idle gating; curve stored as `<id>.mouth.json` | the mouth moves only during speech in a scripted check against the curve |
+| 4.3 | Speech found from the audio's loudness (spec 9.3); `talk`, `wave`, `point`, `present` and `shrug` packed with the mouth moving and still (D18); `lipsync` picks per frame and refuses an action with no speaking version | the mouth moves only during speech in a scripted check; only the mouth area changes at a switch; her existing frames unchanged |
+
+Built before Stage 3 (D18).
+
+**WP 4.1 done 2026-12-24.** `voice_generate` and `assets://voices` (`packages/mcp-server/src/tools/voice_generate.ts`, `src/voice/`): a provider interface, `edge-tts` through its Python command line, a 48 kHz mono WAV in `media/`, the same words never asked for twice, a failed request leaving the project as it was. The style guide and `character_add` carry the dialogue rule. Proof: `packages/mcp-server/test/voice.test.ts` (10 offline tests with a stand-in provider, among them a title timed to a placed voice), the contract tests over the new tool, and `voice.e2e.test.ts`, one live clip checked against ffprobe (run on request with `ORATO_LIVE_VOICE=1`, since it needs the internet). Numbers in `docs/04`.
 
 ## Stage 5: Presets + templates
 

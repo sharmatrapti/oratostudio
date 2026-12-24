@@ -60,6 +60,9 @@ export function transitionPresets() {
   }))
 }
 
+/** The actions a character may play during its own dialogue (decision D18). */
+export const SPEAKING_ACTIONS = ['talk', 'wave', 'point', 'present', 'shrug'] as const
+
 /** The style guide: the whole vocabulary on one page, generated from the schema. */
 export function styleGuide(): string {
   const roles = TEXT_ROLES.map((r) => {
@@ -114,6 +117,10 @@ size, moveTo a slot, nudge {x, y} in percent, alignTo {target, edge: ${ALIGN_SID
 
 ## Characters
 character_add {asset, slot, actions, tint?, mirror?}: asset is a name from \`assets://characters\` (added to the project on first use) or a project character imported with media_import from a folder holding info.json and an alpha WebM; slot character-left or character-right; actions in order, a name alone for one pass or {name, duration} in seconds (snapped to whole loops, so cuts land on loop boundaries; the last action fills the element). tint (${COLOR_TOKENS.join(', ')} or hex, default brand) recolours the character's tint zone when it has one. A character made for one side is mirrored automatically in the other slot; mirror: true flips that. Change a placed character with element_edit patch {actions, tint, mirror} or moveTo.
+
+## Voice
+voice_generate {text, voice, speed?, id?} makes an audio asset from a line of script (voices in \`assets://voices\`); place it with element_add {type: audio, asset: vo1}. Make one voice per scene and time the rest to it ("with vo1", "match vo1").
+While a character is speaking, give it only actions it can speak in: ${SPEAKING_ACTIONS.join(', ')}. Never idle, and no other action, during its own dialogue.
 
 ## Conventions
 - ids are short and stable: t1, logo, vo; the server assigns them when omitted
@@ -214,5 +221,19 @@ export function registerResources(server: McpServer, ctx: Context): void {
       mimeType: 'application/json',
     },
     async (uri) => json(uri.href, catalogueSummary(listCharacters(ctx.charactersDir))),
+  )
+  server.registerResource(
+    'assets-voices',
+    'assets://voices',
+    {
+      title: 'Voices',
+      description: 'Voices for voice_generate by provider: names, language, gender, style',
+      mimeType: 'application/json',
+    },
+    async (uri) =>
+      json(
+        uri.href,
+        ctx.voices.map(({ name, draftOnly, voices }) => ({ provider: name, draftOnly, voices })),
+      ),
   )
 }

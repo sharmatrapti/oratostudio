@@ -15,7 +15,14 @@ import { fileURLToPath } from 'node:url'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { CHARACTER } from '../../../scripts/fixture-character.mjs'
-import { createServer, characterMeta, type Host, type OratostudioServer } from '../src/index.js'
+import {
+  createServer,
+  characterMeta,
+  type Host,
+  type OratostudioServer,
+  type VoiceProvider,
+  type VoiceRequest,
+} from '../src/index.js'
 
 export const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 export const fixtures = join(repoRoot, 'fixtures')
@@ -99,6 +106,54 @@ export function makeFixtureProject(prefix = 'oratostudio-contract-'): string {
   return dir
 }
 
+/** A mono 16-bit WAV of silence. */
+export function silentWav(seconds: number, rate = 8000): Buffer {
+  const data = Math.round(seconds * rate) * 2
+  const b = Buffer.alloc(44 + data)
+  b.write('RIFF', 0, 'latin1')
+  b.writeUInt32LE(36 + data, 4)
+  b.write('WAVEfmt ', 8, 'latin1')
+  b.writeUInt32LE(16, 16)
+  b.writeUInt16LE(1, 20)
+  b.writeUInt16LE(1, 22)
+  b.writeUInt32LE(rate, 24)
+  b.writeUInt32LE(rate * 2, 28)
+  b.writeUInt16LE(2, 32)
+  b.writeUInt16LE(16, 34)
+  b.write('data', 36, 'latin1')
+  b.writeUInt32LE(data, 40)
+  return b
+}
+
+/** A voice provider that stays offline: 0.1 s of silence per character, every request kept. */
+export function fakeVoices(): VoiceProvider & { requests: VoiceRequest[]; fail: string | null } {
+  const voice = (name: string, id: string) => ({
+    name,
+    id,
+    locale: id.slice(0, 5),
+    gender: 'female',
+    style: 'Test',
+  })
+  return {
+    name: 'fake',
+    draftOnly: true,
+    voices: [
+      voice('ava', 'en-US-AvaNeural'),
+      voice('neerja-expressive', 'en-IN-NeerjaExpressiveNeural'),
+    ],
+    requests: [],
+    fail: null,
+    async synthesize(request, file) {
+      this.requests.push(request)
+      if (this.fail) {
+        writeFileSync(file, 'half a file')
+        throw new Error(this.fail)
+      }
+      writeFileSync(file, silentWav(request.text.length / 10))
+    },
+  }
+}
+
 export interface ToolCall {
   ok: boolean
   text: string
@@ -118,8 +173,11 @@ export interface Harness {
   close(): Promise<void>
 }
 
-export async function connect(host: Host, opts: { charactersDir?: string } = {}): Promise<Harness> {
-  const srv = createServer({ host, ...opts })
+export async function connect(
+  host: Host,
+  opts: { charactersDir?: string; voices?: VoiceProvider[] } = {},
+): Promise<Harness> {
+  const srv = createServer({ host, voices: [fakeVoices()], ...opts })
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair()
   await srv.server.connect(serverSide)
   const client = new Client({ name: 'test', version: '0' })

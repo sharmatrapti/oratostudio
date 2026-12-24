@@ -125,6 +125,10 @@ const MALFORMED: Record<string, [Record<string, unknown>, RegExp]> = {
     { path: 'incoming/musik.wav' },
     /path: no file at .*musik\.wav.* Did you mean "music\.wav"/,
   ],
+  voice_generate: [
+    { text: 'Hello', voice: 'avva' },
+    /voice: "avva" is not a voice\. Did you mean "ava"/,
+  ],
   layout_report: [
     { scene: 's22' },
     /scene: "s22" is not a scene of this project\. Did you mean "s2"/,
@@ -279,6 +283,7 @@ describe('resources (spec 6.2)', () => {
     expect(resources.map((r) => r.uri).sort()).toEqual(
       [
         'assets://characters',
+        'assets://voices',
         'presets://animations',
         'presets://transitions',
         'scene://current',

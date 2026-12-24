@@ -1,0 +1,329 @@
+{
+  "provider": "edge-tts",
+  "listed": "2026-12-24",
+  "draftOnly": true,
+  "voices": [
+    {
+      "name": "natasha",
+      "id": "en-AU-NatashaNeural",
+      "locale": "en-AU",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "william-multilingual",
+      "id": "en-AU-WilliamMultilingualNeural",
+      "locale": "en-AU",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "clara",
+      "id": "en-CA-ClaraNeural",
+      "locale": "en-CA",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "liam",
+      "id": "en-CA-LiamNeural",
+      "locale": "en-CA",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "hollie",
+      "id": "en-GB-HollieNeural",
+      "locale": "en-GB",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "oliver",
+      "id": "en-GB-OliverNeural",
+      "locale": "en-GB",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "sam",
+      "id": "en-HK-SamNeural",
+      "locale": "en-HK",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "yan",
+      "id": "en-HK-YanNeural",
+      "locale": "en-HK",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "connor",
+      "id": "en-IE-ConnorNeural",
+      "locale": "en-IE",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "emily",
+      "id": "en-IE-EmilyNeural",
+      "locale": "en-IE",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "neerja-expressive",
+      "id": "en-IN-NeerjaExpressiveNeural",
+      "locale": "en-IN",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "neerja",
+      "id": "en-IN-NeerjaNeural",
+      "locale": "en-IN",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "prabhat",
+      "id": "en-IN-PrabhatNeural",
+      "locale": "en-IN",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "asilia",
+      "id": "en-KE-AsiliaNeural",
+      "locale": "en-KE",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "chilemba",
+      "id": "en-KE-ChilembaNeural",
+      "locale": "en-KE",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "abeo",
+      "id": "en-NG-AbeoNeural",
+      "locale": "en-NG",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "ezinne",
+      "id": "en-NG-EzinneNeural",
+      "locale": "en-NG",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "mitchell",
+      "id": "en-NZ-MitchellNeural",
+      "locale": "en-NZ",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "molly",
+      "id": "en-NZ-MollyNeural",
+      "locale": "en-NZ",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "james",
+      "id": "en-PH-JamesNeural",
+      "locale": "en-PH",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "rosa",
+      "id": "en-PH-RosaNeural",
+      "locale": "en-PH",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "luna",
+      "id": "en-SG-LunaNeural",
+      "locale": "en-SG",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "wayne",
+      "id": "en-SG-WayneNeural",
+      "locale": "en-SG",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "elimu",
+      "id": "en-TZ-ElimuNeural",
+      "locale": "en-TZ",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "imani",
+      "id": "en-TZ-ImaniNeural",
+      "locale": "en-TZ",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "ana",
+      "id": "en-US-AnaNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Cute"
+    },
+    {
+      "name": "andrew-multilingual",
+      "id": "en-US-AndrewMultilingualNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Warm, Confident, Authentic, Honest"
+    },
+    {
+      "name": "andrew",
+      "id": "en-US-AndrewNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Warm, Confident, Authentic, Honest"
+    },
+    {
+      "name": "aria",
+      "id": "en-US-AriaNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Positive, Confident"
+    },
+    {
+      "name": "ava-multilingual",
+      "id": "en-US-AvaMultilingualNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Expressive, Caring, Pleasant, Friendly"
+    },
+    {
+      "name": "ava",
+      "id": "en-US-AvaNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Expressive, Caring, Pleasant, Friendly"
+    },
+    {
+      "name": "brian-multilingual",
+      "id": "en-US-BrianMultilingualNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Approachable, Casual, Sincere"
+    },
+    {
+      "name": "brian",
+      "id": "en-US-BrianNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Approachable, Casual, Sincere"
+    },
+    {
+      "name": "christopher",
+      "id": "en-US-ChristopherNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Reliable, Authority"
+    },
+    {
+      "name": "emma-multilingual",
+      "id": "en-US-EmmaMultilingualNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Cheerful, Clear, Conversational"
+    },
+    {
+      "name": "emma",
+      "id": "en-US-EmmaNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Cheerful, Clear, Conversational"
+    },
+    {
+      "name": "eric",
+      "id": "en-US-EricNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Rational"
+    },
+    {
+      "name": "guy",
+      "id": "en-US-GuyNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Passion"
+    },
+    {
+      "name": "jenny",
+      "id": "en-US-JennyNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Friendly, Considerate, Comfort"
+    },
+    {
+      "name": "michelle",
+      "id": "en-US-MichelleNeural",
+      "locale": "en-US",
+      "gender": "female",
+      "style": "Friendly, Pleasant"
+    },
+    {
+      "name": "roger",
+      "id": "en-US-RogerNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Lively"
+    },
+    {
+      "name": "steffan",
+      "id": "en-US-SteffanNeural",
+      "locale": "en-US",
+      "gender": "male",
+      "style": "Rational"
+    },
+    {
+      "name": "leah",
+      "id": "en-ZA-LeahNeural",
+      "locale": "en-ZA",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "luke",
+      "id": "en-ZA-LukeNeural",
+      "locale": "en-ZA",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "madhur",
+      "id": "hi-IN-MadhurNeural",
+      "locale": "hi-IN",
+      "gender": "male",
+      "style": "Friendly, Positive"
+    },
+    {
+      "name": "swara",
+      "id": "hi-IN-SwaraNeural",
+      "locale": "hi-IN",
+      "gender": "female",
+      "style": "Friendly, Positive"
+    }
+  ]
+}

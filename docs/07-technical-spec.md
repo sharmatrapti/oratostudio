@@ -340,7 +340,7 @@ Server name `oratostudio`. Transport: stdio (`@modelcontextprotocol/sdk`), one s
 | `render_probe` | none | `{gpu, webgl: 'hardware'|'software', hwEncode, rung, fps, chrome, ffmpeg}` | M1 |
 | `history` | `action: 'list'|'undo'|'redo'`, `steps?` | list of `{n, summary}` or restored scene summary | M1 |
 | `character_add` | `scene`, `asset`, `slot`, `actions`, `mirror?`, `lipsync?`, `tint?` | element summary | M2 |
-| `voice_generate` | `text`, `voice`, `provider?`, `id?` | asset record with duration | S4 |
+| `voice_generate` | `text`, `voice`, `speed?`, `provider?`, `id?` | asset record with duration, `reused` | S4 |
 | `captions_generate` | `source: audioId`, `style`, `language?` | captions element summary | S3 |
 | `template_apply` | `template`, `after?`, `replace: {textId: newText}` | scene id | S5 |
 
@@ -376,6 +376,11 @@ Settled in WP 2.3 (2026-10-31), characters:
 - `media_import` of a character folder: `path` to a folder holding `info.json` (or to that file) copies `info.json`, every WebM, `thumbnail.png` and the licence to `media/<id>/` (`id` defaults to the character's name), probes the best video (`high.webm`, then `mid`, `low`, else the first non-mask WebM) and adds a `character2d` asset whose `meta` is the `info.json` fields with the probe's size, duration and alpha. A declared tint mask that is not in the folder is an error naming the file. This is how a CreateStudio alpha export reaches a project (D8, Stage 2 gate).
 - Character edits are `element_edit` with `patch` (`actions`, `tint`, `mirror`, `lipsync`, validated like any patch) or `moveTo`; moving to the other character slot mirrors automatically (9.1). No `character_act` tool: the roadmap's "or the equivalent `element_edit` form" is this.
 
+Settled in WP 4.1 (2026-12-24), voice:
+
+- `voice_generate`: `text` (up to 5000 characters), `voice` (a name from `assets://voices` or the provider's own id), `speed` 0.5 to 2 (default 1), `provider` (default `edge-tts`), `id` (default the first free `voN`). Writes `media/<id>.wav` (mono, 48 kHz, 16-bit) and adds an `audio` asset with its `duration`; it places nothing, `element_add` does. `media/voices.json` records what each file says: the same text, voice, speed and provider returns the asset already in the project (`reused: true`, no snapshot), or, after an undo, adds it again from the file; the provider is not asked twice. The file is written as `<id>.partial.wav` and renamed, so a provider failure leaves the project as it was and is reported under `voice`.
+- `assets://voices` lists each provider with `draftOnly` and its voices (`name`, `id`, `locale`, `gender`, `style`).
+
 ### 6.2 Resources
 
 | URI | Content | Stage |
@@ -385,7 +390,7 @@ Settled in WP 2.3 (2026-10-31), characters:
 | `style://guide` | the vocabulary, slot names, presets, timing words, conventions, and a short worked example; generated from the schema so it never drifts | M1 |
 | `slots://16:9`, `slots://9:16`, `slots://1:1` | slot tables | M1 |
 | `presets://animations`, `presets://transitions` | names, defaults, one-line descriptions | M1 |
-| `assets://characters`, `templates://scenes`, `styles://list` | catalogs | M2, S5 |
+| `assets://characters`, `assets://voices`, `templates://scenes`, `styles://list` | catalogs | M2, S4, S5 |
 
 *Settled in WP 1.6:* `scene://current` is the open project's `scene.json`, `scene://resolved` the page-measured resolve, `style://guide` a markdown page generated from the vocabulary, the type scale, the slot names and the presets, `slots://<aspect>` the slot table JSON, and `presets://animations` and `presets://transitions` the catalogues read from `packages/assets/presets`. Without an open project the scene resources answer `{error}`.
 
@@ -619,7 +624,9 @@ STT: `faster-whisper` through a small Python CLI (`scripts/stt.py`, word timesta
 
 ### 9.3 Voice (Stage 4)
 
-`voice_generate` provider interface: `synthesize({text, voice, rate?, format: 'wav'}) -> file`. Providers: `edge-tts` (via the `msedge-tts` npm package or the Python CLI), OpenAI `tts-1`, ElevenLabs. Voice names are provider-specific, listed by `assets://voices`. Lip-sync curve: `ffmpeg -i voice.wav -ac 1 -af aresample=44100,speechnorm=e=25:r=0.0001:l=1 -f s16le -` into Node, RMS per 1/60 s, 5-sample moving average, `mouth = min(rms * 6, 1.4)`; stored next to the audio as `<id>.mouth.json`.
+`voice_generate` provider interface (`packages/mcp-server/src/voice/provider.ts`, settled in WP 4.1): `synthesize({text, voice, speed}, file)` writes a mono 48 kHz WAV; a provider also gives its `name`, `voices` and `draftOnly`. Providers: `edge-tts` through its Python command line (the text goes by file; English and Hindi voices are listed in `packages/assets/voices/edge-tts.json`, taken from the service on 2026-12-24), then OpenAI and ElevenLabs (WP 4.2). `edge-tts` is `draftOnly`: the service is reached unofficially and no terms were found that allow publishing its audio.
+
+**Mouth movement (D18, WP 4.3, replaces switching between `talk` and `idle`).** Each action a character can speak in (`talk`, `wave`, `point`, `present`, `shrug`) is packed in two versions with the same body on every frame, the mouth moving and the mouth still; the renderer picks the version per frame from the speech in the audio. Lip-sync curve: `ffmpeg -i voice.wav -ac 1 -af aresample=44100,speechnorm=e=25:r=0.0001:l=1 -f s16le -` into Node, RMS per 1/60 s, 5-sample moving average, `mouth = min(rms * 6, 1.4)`; stored next to the audio as `<id>.mouth.json`.
 
 ### 9.4 Templates and styles (Stage 5)
 

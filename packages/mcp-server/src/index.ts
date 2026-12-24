@@ -32,6 +32,9 @@ export {
   readCharacterFolder,
 } from './characters.js'
 export type { CatalogueEntry, CharacterFolder } from './characters.js'
+export { edgeProblem, edgeProvider, edgeRate } from './voice/edge.js'
+export { wavDuration } from './voice/wav.js'
+export type { Voice, VoiceProvider, VoiceRequest } from './voice/provider.js'
 export { probeSummary } from './tools/render_probe.js'
 
 export async function main(): Promise<void> {

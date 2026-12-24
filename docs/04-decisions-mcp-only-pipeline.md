@@ -176,6 +176,15 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 
 **Amended 2026-12-06 (owner's direction): the rules are common to every video, not a per-action choice.** Follow-through is on for every action of every character unless the action opts out; a character declares joint limits, a weight map and follow weights before it is keyed; the render of a character stops on a broken rule. Because a video shows characters only through packed clips, this covers every scene and render with no change to the renderer, and render time still does not move.
 
+## D18. Voice before captions; a speaking character only uses actions it can speak in
+
+**Decision (2026-12-24, owner):**
+
+1. **Order.** Voice (WP 4.1) and mouth movement (WP 4.3) are built before captions (Stage 3), because the first real video has Nikki speaking. After them: a chair for `sit`, the Nikki intro video, then a side-view walk.
+2. **Mouth.** Switching between `talk` and `idle` at every pause would make her body jump and would leave her unable to speak while waving or pointing. Instead each speaking action is packed twice with the same body on every frame, mouth moving and mouth still, and the renderer picks per frame from the sound (spec 9.3). The mouth follows the sound on and off, not single words.
+3. **Dialogue rule.** While a character is speaking it plays only actions it can speak in: `talk`, `wave`, `point`, `present`, `shrug`. Never `idle` and no other action during its own dialogue; in a pause it stays in the speaking action with the mouth still. WP 4.3 makes `lipsync` refuse an action with no speaking version.
+4. **edge-tts is for drafts.** It reaches Microsoft Edge's read-aloud service unofficially and no terms allowing publication were found; the provider is marked `draftOnly`. A published video uses a licensed provider (WP 4.2) or a recording. The script text is sent to the service.
+
 ## Milestone 1 acceptance
 
 - [x] `render_probe` on the dev laptop reports a real GPU renderer and hardware H.264 encode; a 10 s 1080p30 render finishes faster than real time. If a rung of the ladder fails, the probe names it and the measured time is recorded here, not assumed. *Checked 2026-10-31 through the MCP server (`fixtures/e2e/m0.e2e.test.ts`):* GTX 1650 Ti over ANGLE D3D11, WebGL hardware, hardware VideoEncoder and NVENC both available, rung 1 by default, no rung failed; 10 s of 1080p30 final in 5.67 s of tool-call wall time (1.76x real time).
@@ -768,3 +777,15 @@ Render time has not moved: the renderer plays the same six files at the same siz
 
 `think` approved on its first review and packed with the other twelve: 1110 frames, 37 s; high 11.64, mid 5.38, low 2.42 MB, masks 2.24, 0.97, 0.51 MB (23.2 MB); validation silent. No motion rule reported. Both Nikki e2e proofs pass (20 tests). The 1080p seek cost with the mask, `mid` file, read 198.8 ms per frame, taken straight after the six encodes as the 234.5 ms reading earlier the same day was; inside 159 to 236. The quiet-machine figure of the same day is 166.9 ms; the renderer and the files' sizes per frame are unchanged, so the spread is the machine's load.
 
+## 2026-12-24, dev laptop, WP 4.1 voice: first clips from edge-tts 7.3.1
+
+"Hi, I'm Nikki. This video was made without an editor." at normal speed, made through the built provider, converted to 48 kHz mono WAV:
+
+| Voice | Length | Peak |
+|---|---|---|
+| `neerja-expressive` | 5.62 s | -4.9 dB |
+| `ava` | 3.89 s | -4.6 dB |
+| `emma` | 3.98 s | -3.9 dB |
+| `jenny` | 5.02 s | -2.7 dB |
+
+The live proof (one clip, its length equal to ffprobe's, a title ending with it) passes.

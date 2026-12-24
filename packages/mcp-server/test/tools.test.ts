@@ -54,7 +54,7 @@ afterAll(async () => {
 })
 
 describe('tool list', () => {
-  it('registers the 14 M1 tools and character_add with descriptions carrying examples', async () => {
+  it('registers the 14 M1 tools, character_add and voice_generate with descriptions carrying examples', async () => {
     const { tools } = await client.listTools()
     const names = tools.map((t) => t.name).sort()
     expect(names).toEqual([
@@ -73,6 +73,7 @@ describe('tool list', () => {
       'render_video',
       'scene_add',
       'scene_edit',
+      'voice_generate',
     ])
     for (const t of tools) expect(t.description).toMatch(/User says: .* -> \w+ \{/)
   })
