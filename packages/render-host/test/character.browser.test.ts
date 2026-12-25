@@ -212,6 +212,71 @@ describe('tint, ground line and mirror', () => {
   })
 })
 
+describe('forward decoding (WP 2.11)', () => {
+  const kinds = () =>
+    session.page.evaluate(() =>
+      window.renderer
+        .elements()
+        .map((e) => e.frames)
+        .filter(Boolean),
+    )
+  /** In order, a repeat, back, across keyframes, a loop wrap, and the last frame of the file. */
+  const TIMES = [0, FRAME, 2 * FRAME, 2 * FRAME, 1.5, 0.5, 2.5, 5.5 - FRAME, 5.5, 4.5, 6.9]
+
+  async function loadWith(mode: 'seek' | null, scene: ResolvedScene): Promise<void> {
+    await session.page.evaluate((m) => {
+      ;(globalThis as { __oratoFrames?: string | null }).__oratoFrames = m
+    }, mode)
+    // An equal scene is not loaded again, so each load gets its own length.
+    const copy = structuredClone(scene)
+    copy.scenes[0]!.id = `${copy.scenes[0]!.id}-${mode ?? 'decode'}`
+    for (const e of copy.scenes[0]!.elements) e.sceneId = copy.scenes[0]!.id
+    await session.load(copy)
+  }
+
+  it('gives the pictures a <video> seek gives, in any order', async () => {
+    await loadWith('seek', resolved)
+    expect(await kinds()).toEqual(['seek', 'seek'])
+    const sought: PNG[] = []
+    for (const t of TIMES) sought.push(await frameAt(t))
+    await loadWith(null, resolved)
+    expect(await kinds()).toEqual(['decode', 'decode'])
+    for (const [i, t] of TIMES.entries()) {
+      const png = await frameAt(t)
+      let sum = 0
+      let most = 0
+      for (let k = 0; k < png.data.length; k++) {
+        const d = Math.abs(png.data[k]! - sought[i]!.data[k]!)
+        sum += d
+        if (d > most) most = d
+      }
+      expect(sum / png.data.length, `mean difference at ${t}`).toBeLessThan(0.3)
+      expect(most, `largest difference at ${t}`).toBeLessThanOrEqual(40)
+    }
+    expect(await kinds()).toEqual(['decode', 'decode'])
+  })
+
+  it('goes back to seeking when decoding fails part way', async () => {
+    await loadWith('seek', resolved)
+    const want = frameNumber(await frameAt(1), c1)
+    await session.page.evaluate(() => {
+      const w = globalThis as unknown as { __copyTo: unknown }
+      w.__copyTo = VideoFrame.prototype.copyTo
+      VideoFrame.prototype.copyTo = () => Promise.reject(new Error('broken for the test'))
+    })
+    try {
+      await loadWith(null, resolved)
+      expect(frameNumber(await frameAt(1), c1)).toBe(want)
+      expect(await kinds()).toEqual(['seek', 'seek'])
+    } finally {
+      await session.page.evaluate(() => {
+        const w = globalThis as unknown as { __copyTo: VideoFrame['copyTo'] }
+        VideoFrame.prototype.copyTo = w.__copyTo
+      })
+    }
+  })
+})
+
 describe('seek cost (recorded in docs/04)', () => {
   async function msPerFrame(scene: ResolvedScene): Promise<number> {
     await session.load(scene)

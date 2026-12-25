@@ -144,6 +144,8 @@ export interface ElementInfo {
   cropY: number
   /** Drawn objects: 1, or the fragment count of split text (WP 1.2). */
   parts: number
+  /** A character's frames: decoded forward, or sought in a <video> (WP 2.11). */
+  frames?: 'decode' | 'seek'
 }
 
 export interface Renderer {

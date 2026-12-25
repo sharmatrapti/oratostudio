@@ -818,3 +818,18 @@ What the app made awkward, none of it changed yet:
 - **Fixed:** a text `background` with `padding` or `radius` is one panel, part of the text's box; `finish: true` plays an action to its end; the layout check measures a character by its body (`bounds` per action in `info.json`, measured from the 1,110 rendered frames without repacking the video) and knows a prop and a panel. The Nikki intro rebuilt with them (`videos/nikki-intro-wp213`, not rendered) has 0 layout issues, against 15, with one element per message box and no action that never starts.
 - **Render time per frame at 1080p** (seek and draw in the page, the intro's scenes, `mid` with its mask): 68.8 ms with Nikki, 68.6 ms with Nikki on the chair, 181.6 ms in a crossfade between two Nikkis.
 - **Forward decoding, trial** (150 frames of `mid`, `VideoDecoder`, software): colour 1.22 ms, alpha 1.04 ms, mask alpha 0.82 ms a frame, about 3.1 ms for the three run one after another; hardware decoding was slower for each (1.3 to 1.8 ms). The demuxer started for WP 2.11 read both files (1590 frames, 53 keyframes, alpha on every frame) in under 3 ms. So almost all of the 69 ms is the `<video>` seek. Joining colour and alpha and drawing are not in these numbers.
+
+## 2026-12-25, dev laptop, WP 2.11: characters decoded forward
+
+The Nikki intro (`videos/nikki-intro-wp213`, 1191 frames, 1080p30, `mid` with its mask), both paths on the same build:
+
+| Measurement | `<video>` seek | Forward decode |
+|---|---|---|
+| Whole final render with sound | 100.9 s (0.39x real time) | **27.4 s (1.45x)** |
+| Seek and draw, Nikki alone | 68.8 ms a frame | 17.6 ms |
+| Nikki on the chair | 69.5 ms | 14.6 ms |
+| Crossfade between two Nikkis | 184.5 ms | 41.9 ms |
+
+The two videos compared frame by frame: 57.2 dB PSNR on average, 51.1 dB in the worst frame. In the page, 18 frames differ by 0.04 of 255 on average and by 12 at most, on edges.
+
+A `<video>` guesses Rec. 601 for a stream under 720 lines that names no matrix; `VideoDecoder` reports Rec. 709 at every size. Our packs name none, so the decoder path applies the same guess; without it the 540 px file's colours were visibly off (caught by the synthetic character's colour tests).

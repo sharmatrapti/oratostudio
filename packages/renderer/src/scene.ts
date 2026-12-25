@@ -109,12 +109,15 @@ export class SceneGraph {
         cropX: o.cropX ?? 0,
         cropY: o.cropY ?? 0,
         parts: el.parts?.length ?? 1,
+        ...(el.frames ? { frames: el.frames() } : {}),
       }
     })
   }
 
   async load(scene: ResolvedScene, baseUrl: string, opts: LoadOptions = {}): Promise<LoadResult> {
     this.scene = scene
+    for (const el of this.elements_) el.dispose?.()
+    this.elements_ = []
     this.canvas.clear()
     const frame = { width: scene.settings.width, height: scene.settings.height }
     this.canvas.setDimensions(frame)

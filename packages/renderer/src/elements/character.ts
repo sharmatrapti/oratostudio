@@ -2,11 +2,11 @@ import { FabricImage } from 'fabric'
 import { spriteFrameAt, type ResolvedElement, type ResolvedScene } from '@oratostudio/scene-schema'
 import { assetUrl, findAsset } from '../assets.js'
 import { PICTURE_DEFAULTS, type SceneElement } from './base.js'
-import { loadVideoElement, seekVideo } from './video.js'
+import { openPictures } from './frames.js'
 
 // 2D character (spec 07, sections 7 and 9.1). One long alpha video holds every action; the
 // resolver turned the element's action list into a sprite timeline (WP 2.1), and each seek maps
-// the element time to a source frame through it. The frame is drawn through an offscreen canvas
+// the element time to a source frame through it, decoded forward (frames.ts, WP 2.11). The frame is drawn through an offscreen canvas
 // at the drawn size: the action's crop of the beauty frame, then, when the asset has a tint mask
 // and the element a tint colour, that colour multiplied in through the mask frame at the same
 // time. Fabric draws the canvas, flipped for a mirrored character. Bottom anchoring on groundY
@@ -33,11 +33,11 @@ export async function createCharacter(
   // The resolver chose the smallest file at least the drawn size (WP 2.5); its mask sits beside it.
   const src = el.characterFile?.src ?? asset.src
   const [beauty, mask] = await Promise.all([
-    loadVideoElement(assetUrl(baseUrl, src)),
-    tint ? loadVideoElement(assetUrl(baseUrl, maskSrc(src, asset.meta.tint!.mask))) : null,
+    openPictures(assetUrl(baseUrl, src)),
+    tint ? openPictures(assetUrl(baseUrl, maskSrc(src, asset.meta.tint!.mask))) : null,
   ])
-  const natW = beauty.videoWidth
-  const natH = beauty.videoHeight
+  const natW = beauty.width
+  const natH = beauty.height
   const actions = asset.meta.actions ?? {}
   // Crops are in info.json's source pixels; the file may be a smaller size of the same frame.
   const infoW = asset.meta.width ?? natW
@@ -70,7 +70,7 @@ export async function createCharacter(
   })
   img.setCoords()
 
-  const drawCrop = (c: CanvasRenderingContext2D, v: HTMLVideoElement, action: string) => {
+  const drawCrop = (c: CanvasRenderingContext2D, v: CanvasImageSource, action: string) => {
     const crop = actions[action]?.crop ?? { x: 0, y: 0, width: infoW, height: infoH }
     c.drawImage(
       v,
@@ -95,30 +95,35 @@ export async function createCharacter(
     async updateAtTime(t: number) {
       const f = spriteFrameAt(sprite, t - el.start)
       if (!f) return
-      await Promise.all([
-        seekVideo(beauty, f.videoTime),
-        mask ? seekVideo(mask, f.videoTime) : null,
-      ])
       if (f.frame === drawnFrame) return
+      const [picture, zone] = await Promise.all([
+        beauty.at(f.videoTime),
+        mask ? mask.at(f.videoTime) : null,
+      ])
       drawnFrame = f.frame
       ctx.globalCompositeOperation = 'source-over'
       ctx.clearRect(0, 0, stage.width, stage.height)
-      drawCrop(ctx, beauty, f.action)
-      if (mask && layer && tint) {
+      drawCrop(ctx, picture, f.action)
+      if (zone && layer && tint) {
         // Colour where the beauty frame is opaque and the mask is white, multiplied in.
         const lc = layer.getContext('2d')!
         lc.globalCompositeOperation = 'source-over'
         lc.clearRect(0, 0, layer.width, layer.height)
-        drawCrop(lc, beauty, f.action)
+        lc.drawImage(stage, 0, 0)
         lc.globalCompositeOperation = 'source-in'
         lc.fillStyle = tint
         lc.fillRect(0, 0, layer.width, layer.height)
         lc.globalCompositeOperation = 'destination-in'
-        drawCrop(lc, mask, f.action)
+        drawCrop(lc, zone, f.action)
         ctx.globalCompositeOperation = 'multiply'
         ctx.drawImage(layer, 0, 0)
         ctx.globalCompositeOperation = 'source-over'
       }
+    },
+    frames: () => beauty.kind,
+    dispose() {
+      beauty.dispose()
+      mask?.dispose()
     },
   }
 }
