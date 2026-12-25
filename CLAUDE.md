@@ -7,6 +7,8 @@ MCP server plus renderer that turns prompts into finished animated videos. No vi
 - `docs/04-decisions-mcp-only-pipeline.md` is binding. D1 to D13. When a decision changes, edit it there with a date.
 - `docs/07-technical-spec.md` is the design; `docs/08-implementation-plan.md` is the ordered work (WP 0.1 onward).
 - `docs/05-roadmap.md` stages and gates; `docs/06-product-requirements.md` FR-n requirements.
+- `docs/09-character-process.md` is the locked path for building a character and giving it an action (2026-12-25):
+  plan, draft clip, the owner's review, into the app, pack, final clip, install. Follow it for every character and action.
 - `docs/01` to `03` are research on CreateStudio, the reference app. Its mechanisms and open-source
   libraries are reused; its characters, scenes, templates and music are never shipped (D8).
 
