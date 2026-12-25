@@ -62,6 +62,16 @@ const ActionEntry = z
     frames: FrameRange,
     loop: FrameRange.optional(),
     default: z.boolean().optional(),
+    /**
+     * Also pack this action for speaking (D18): with the mouth `moving`, `still`, or both; one
+     * left out is the action as drawn. The frames are in <action>.moving/ and <action>.still/,
+     * with the same numbers and the same body.
+     */
+    speech: z
+      .array(z.enum(['moving', 'still']))
+      .min(1)
+      .refine((s) => new Set(s).size === s.length, 'name each mouth once')
+      .optional(),
     crop: z
       .object({
         x: z.number().min(0),
@@ -148,6 +158,8 @@ export interface PackPlan {
   width: number
   height: number
   actions: PlannedAction[]
+  /** The second versions for speaking, after every action; `name` is the folder, wave.moving. */
+  speech: (PlannedAction & { of: string; mouth: 'moving' | 'still' })[]
   totalFrames: number
   info: CharacterInfoT
 }
@@ -179,6 +191,14 @@ export function planPack(file: ActionsFileT): PackPlan {
     offset += count
     return p
   })
+  // After every action, so no existing action moves in the video when one learns to speak.
+  const speech = actions.flatMap((p) =>
+    (file.actions[p.name]!.speech ?? []).map((mouth) => {
+      const twin = { ...p, name: `${p.name}.${mouth}`, of: p.name, mouth, offset, default: false }
+      offset += p.count
+      return twin
+    }),
+  )
   const fps = file.fps
   const sec = (f: number) => r6(f / fps)
   const info: CharacterInfoT = {
@@ -202,6 +222,13 @@ export function planPack(file: ActionsFileT): PackPlan {
             loop: { start: sec(loopStart), end: sec(loopEnd) },
             ...(a.crop ? { crop: a.crop } : {}),
             ...(p.default ? { default: true } : {}),
+            ...(a.speech
+              ? {
+                  speech: Object.fromEntries(
+                    speech.filter((x) => x.of === p.name).map((x) => [x.mouth, sec(x.offset)]),
+                  ),
+                }
+              : {}),
           },
         ]
       }),
@@ -210,7 +237,7 @@ export function planPack(file: ActionsFileT): PackPlan {
   const checked = parseCharacterInfo(info)
   if (!checked.ok)
     throw new PackError(`info.json would be invalid:\n  ${checked.errors.join('\n  ')}`)
-  return { file, width, height, actions, totalFrames: offset, info: checked.info }
+  return { file, width, height, actions, speech, totalFrames: offset, info: checked.info }
 }
 
 // ---- frames on disk
@@ -355,12 +382,36 @@ function diffRatio(a: Frame, b: Frame, area: number): number {
   return n / Math.max(1, area)
 }
 
+/** The mouth's share of the frame, each way: a second version may differ only inside a box this big. */
+const MOUTH_SHARE = 0.15
+
+/** What differs between an action's frame and the same frame of its second version. */
+function mouthChange(a: Frame, b: Frame): 'none' | 'mouth' | 'more' {
+  let [x0, y0, x1, y1] = [a.sw, a.sh, -1, -1]
+  for (let p = 0; p < a.small.length; p += 4) {
+    const d =
+      Math.abs(a.small[p]! - b.small[p]!) +
+      Math.abs(a.small[p + 1]! - b.small[p + 1]!) +
+      Math.abs(a.small[p + 2]! - b.small[p + 2]!)
+    if (d <= 6) continue
+    const x = (p / 4) % a.sw
+    const y = Math.floor(p / 4 / a.sw)
+    x0 = Math.min(x0, x)
+    x1 = Math.max(x1, x)
+    y0 = Math.min(y0, y)
+    y1 = Math.max(y1, y)
+  }
+  if (x1 < 0) return 'none'
+  return x1 - x0 + 1 > a.sw * MOUTH_SHARE || y1 - y0 + 1 > a.sh * MOUTH_SHARE ? 'more' : 'mouth'
+}
+
 const pct = (r: number) => `${(r * 100).toFixed(2)}%`
 
 /**
  * Read every beauty frame once and check the rules of spec 9.1: every action starts and ends
  * on the home pose with the feet on the ground line; a loop's last frame flows into its first;
- * the feet do not jump between frames.
+ * the feet do not jump between frames; and a second version for speaking (D18) is the action
+ * itself but for the mouth, or switching to it would jump.
  */
 export function validateFrames(
   plan: PackPlan,
@@ -387,6 +438,9 @@ export function validateFrames(
 
   for (const a of plan.actions) {
     const files = frames.get(a.name)!
+    const twins = plan.speech
+      .filter((t) => t.of === a.name)
+      .map((t) => ({ name: t.name, files: frames.get(t.name)!, changed: false, wrong: false }))
     let prev: Frame | null = null
     let first: Frame | null = null
     let loopFirst: Frame | null = null
@@ -398,6 +452,19 @@ export function validateFrames(
       const frameNo = a.frames[0] + i
       const f = i === 0 && a.default ? home : load(files[i]!, width, height)
       if (i === 0) first = f
+      for (const t of twins) {
+        if (t.wrong) continue
+        const change = mouthChange(f, load(t.files[i]!, width, height))
+        if (change === 'none') continue
+        t.changed = true
+        if (change === 'mouth') continue
+        t.wrong = true
+        errors.push({
+          action: t.name,
+          frames: [frameNo],
+          message: `${t.name} differs from ${a.name} in more than the mouth at frame ${frameNo}: switching between them would jump`,
+        })
+      }
       const inLoop = frameNo >= a.loop[0] && frameNo <= a.loop[1]
       if (frameNo === a.loop[0]) loopFirst = f
       if (prev && inLoop && frameNo > a.loop[0]) loopSteps.push(diffRatio(prev, f, area))
@@ -438,6 +505,14 @@ export function validateFrames(
         }
       }
       prev = f
+    }
+    for (const t of twins) {
+      if (t.changed) continue
+      errors.push({
+        action: t.name,
+        frames: [],
+        message: `${t.name} is the same as ${a.name} on every frame: the mouth would not change`,
+      })
     }
     if (loopSteps.length > 0) {
       const sorted = [...loopSteps].sort((x, y) => x - y)
@@ -621,9 +696,10 @@ export function packCharacter(src: string, opts: PackOptions = {}): PackReport {
   if (opts.only) file = onlyActions(file, opts.only)
   const plan = planPack(file)
   const renderDir = opts.renderDir ?? join(src, 'render')
-  const beauty = new Map(plan.actions.map((a) => [a.name, listFrames(renderDir, 'beauty', a)]))
+  const packed = [...plan.actions, ...plan.speech]
+  const beauty = new Map(packed.map((a) => [a.name, listFrames(renderDir, 'beauty', a)]))
   const mask = file.tint
-    ? new Map(plan.actions.map((a) => [a.name, listFrames(renderDir, 'mask', a)]))
+    ? new Map(packed.map((a) => [a.name, listFrames(renderDir, 'mask', a)]))
     : null
   const v = validateFrames(plan, beauty, opts)
   // The ground line the renderer anchors on is where the feet are drawn, measured on the home
@@ -665,7 +741,7 @@ export function packCharacter(src: string, opts: PackOptions = {}): PackReport {
   const ffmpeg = opts.ffmpeg ?? findFfmpeg().path
   mkdirSync(out, { recursive: true })
   const work = join(out, '.seq')
-  const order = plan.actions.map((a) => a.name)
+  const order = packed.map((a) => a.name)
   const sizes = opts.sizes ?? ['high', 'mid', 'low']
   const minutes = plan.totalFrames / file.fps / 60
   try {

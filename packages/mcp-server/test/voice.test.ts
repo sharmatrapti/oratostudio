@@ -1,6 +1,6 @@
 // WP 4.1 proof, offline: voice_generate against a stand-in provider (spec 6.1, 9.3). The live
 // edge-tts clip is in voice.e2e.test.ts.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { edgeProblem, edgeProvider, edgeRate, MockHost, wavDuration } from '../src/index.js'
@@ -154,5 +154,49 @@ describe('wavDuration', () => {
     expect(wavDuration(silentWav(2.5))).toBe(2.5)
     expect(() => wavDuration(Buffer.from('ID3 not a wav file'))).toThrow(/not a WAV/)
     expect(() => wavDuration(silentWav(1).subarray(0, 36))).toThrow(/no sound data/)
+  })
+})
+
+describe('lipsync through the tools (WP 4.3)', () => {
+  /** The catalogue Nikki, taught to speak in talk and wave. */
+  async function withVoice() {
+    const s = await setup()
+    const file = join(catalogueDir(s.dir), 'nikki', 'info.json')
+    const info = JSON.parse(readFileSync(file, 'utf8'))
+    info.actions.talk.speech = { moving: 100, still: 110 }
+    info.actions.wave.speech = { moving: 120 }
+    writeFileSync(file, JSON.stringify(info))
+    await s.h.call('voice_generate', HELLO)
+    await s.h.call('element_add', {
+      element: { type: 'audio', id: 'say', asset: 'vo1', timeline: { start: 0.5 } },
+    })
+    return s
+  }
+
+  it('listens to the voice once, keeps it with the asset and reports when the mouth moves', async () => {
+    const { h, scene } = await withVoice()
+    const r = await h.call('character_add', {
+      asset: 'nikki',
+      actions: ['wave', 'talk'],
+      lipsync: 'say',
+    })
+    expect(r.ok, r.text).toBe(true)
+    // The stand-in host hears every file speak from 0.2 to 1 s; the voice starts at 0.5 s.
+    expect(r.json).toMatchObject({ character: { speech: [[0.7, 1.5]] } })
+    const vo = JSON.parse(scene()).assets.find((a: { id: string }) => a.id === 'vo1')
+    expect(vo.meta.speech).toEqual([[0.2, 1]])
+  })
+
+  it('refuses idle while she speaks, and says what she can do instead', async () => {
+    const { h, scene } = await withVoice()
+    const before = scene()
+    const r = await h.call('character_add', {
+      asset: 'nikki',
+      actions: ['talk', 'idle'],
+      lipsync: 'say',
+    })
+    expect(r.ok).toBe(false)
+    expect(r.text).toMatch(/cannot speak in "idle"\. With lipsync use: talk, wave\./)
+    expect(scene()).toBe(before)
   })
 })

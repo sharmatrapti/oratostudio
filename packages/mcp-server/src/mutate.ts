@@ -6,6 +6,7 @@ import {
   type ResolvedScene,
   type Scene,
 } from '@oratostudio/scene-schema'
+import { assetFile, assetsDir } from '@oratostudio/render-host'
 import type { Context } from './context.js'
 import { snapshot } from './history.js'
 import { writeScene, type OpenProject } from './project.js'
@@ -14,12 +15,32 @@ import { writeScene, type OpenProject } from './project.js'
 // bad timing reference or a placement cycle fails before anything is written), write
 // scene.json atomically, snapshot it into history, and keep the open project in memory.
 
+/**
+ * A character with `lipsync` needs to know when its voice is heard: listen to the audio once
+ * and keep the ranges in the asset's meta (spec 9.3), so resolving stays a pure function.
+ */
+async function hearVoices(ctx: Context, scene: Scene, projectDir: string): Promise<void> {
+  const audio = new Map(
+    [...scene.audio, ...scene.scenes.flatMap((s) => s.elements)].flatMap((e) =>
+      e.type === 'audio' ? [[e.id, e.asset] as const] : [],
+    ),
+  )
+  for (const el of scene.scenes.flatMap((s) => s.elements)) {
+    if (el.type !== 'character2d' || !el.lipsync) continue
+    const asset = scene.assets.find((a) => a.id === audio.get(el.lipsync!))
+    if (asset && !asset.meta.speech) {
+      asset.meta.speech = await ctx.host.speech(assetFile(asset.src, projectDir, assetsDir()))
+    }
+  }
+}
+
 export async function commit(
   ctx: Context,
   project: OpenProject,
   scene: Scene,
   entry: { tool: string; args: unknown; summary: string },
 ): Promise<{ resolved: ResolvedScene; history: number }> {
+  await hearVoices(ctx, scene, project.dir)
   const resolved = await ctx.host.resolve(scene, project.dir)
   writeScene(project.dir, scene)
   project.scene = scene
@@ -61,6 +82,8 @@ export function elementSummary(r: ResolvedScene, id: string) {
             actions: el.sprite.actions,
             mirror: el.mirror ?? false,
             tint: el.tint ?? null,
+            // Under lipsync: when the mouth moves, in seconds of the element.
+            ...(el.sprite.speech ? { speech: el.sprite.speech } : {}),
           },
         }
       : {}),

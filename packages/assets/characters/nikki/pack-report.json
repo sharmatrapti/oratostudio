@@ -1,49 +1,49 @@
 {
   "name": "nikki",
   "out": "D:\\workspaces\\oratostudio\\packages\\assets\\characters\\nikki",
-  "frames": 1110,
-  "seconds": 37,
+  "frames": 1590,
+  "seconds": 53,
   "crf": 24,
   "keyframes": 30,
   "files": [
     {
       "file": "high.webm",
-      "bytes": 11639997,
-      "mbPerMinute": 18.9,
-      "encodeSeconds": 183.6
+      "bytes": 17241830,
+      "mbPerMinute": 19.5,
+      "encodeSeconds": 255
     },
     {
       "file": "mid.webm",
-      "bytes": 5379207,
-      "mbPerMinute": 8.7,
-      "encodeSeconds": 75.5
+      "bytes": 8041585,
+      "mbPerMinute": 9.1,
+      "encodeSeconds": 93.4
     },
     {
       "file": "low.webm",
-      "bytes": 2417906,
-      "mbPerMinute": 3.9,
-      "encodeSeconds": 38.4
+      "bytes": 3585281,
+      "mbPerMinute": 4.1,
+      "encodeSeconds": 53
     },
     {
       "file": "high.mask.webm",
-      "bytes": 2239284,
-      "mbPerMinute": 3.6,
-      "encodeSeconds": 116.9
+      "bytes": 3277095,
+      "mbPerMinute": 3.7,
+      "encodeSeconds": 152.5
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 972365,
+      "bytes": 1416467,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 38
+      "encodeSeconds": 50.6
     },
     {
       "file": "low.mask.webm",
-      "bytes": 513969,
+      "bytes": 747270,
       "mbPerMinute": 0.8,
-      "encodeSeconds": 18.1
+      "encodeSeconds": 26.1
     }
   ],
-  "totalBytes": 23162728,
+  "totalBytes": 34309528,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -81,7 +81,7 @@
       "name": "wave",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.006120966905280631
+      "loopSeam": 0.024255628177196804
     },
     {
       "name": "thumbs-up",
@@ -93,19 +93,19 @@
       "name": "clap",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.009274821039526922
+      "loopSeam": 0.017200954455856416
     },
     {
       "name": "celebrate",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.022678701110073658
+      "loopSeam": 0.020645295155099077
     },
     {
       "name": "shrug",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.0003527336860670194
+      "loopSeam": 0
     },
     {
       "name": "think",
@@ -117,7 +117,7 @@
       "name": "walk",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.020645295155099077
+      "loopSeam": 0.01977383546010997
     },
     {
       "name": "sit",
@@ -155,6 +155,10 @@
         "loop": {
           "start": 4.3,
           "end": 7.3
+        },
+        "speech": {
+          "moving": 37,
+          "still": 40.6
         }
       },
       "listen": {
@@ -171,6 +175,9 @@
         "loop": {
           "start": 11.9,
           "end": 13.4
+        },
+        "speech": {
+          "moving": 44.2
         }
       },
       "present": {
@@ -179,6 +186,9 @@
         "loop": {
           "start": 14.4,
           "end": 15.9
+        },
+        "speech": {
+          "moving": 46.7
         }
       },
       "wave": {
@@ -187,6 +197,9 @@
         "loop": {
           "start": 16.8,
           "end": 18
+        },
+        "speech": {
+          "moving": 49.2
         }
       },
       "thumbs-up": {
@@ -219,6 +232,9 @@
         "loop": {
           "start": 25.6,
           "end": 26.6
+        },
+        "speech": {
+          "moving": 51.2
         }
       },
       "think": {

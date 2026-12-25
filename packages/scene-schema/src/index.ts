@@ -99,6 +99,7 @@ export {
   defaultAction,
   actionCrop,
   buildSpriteTimeline,
+  speakingActions,
   spriteFrameAt,
   onePassDuration,
   pickCharacterFile,
@@ -162,3 +163,5 @@ export type {
   ResolvedAudio,
   TextLayout,
 } from './resolve.js'
+export { findSpeech, MIN_GAP } from './speech.js'
+export type { SpeechRange } from './speech.js'

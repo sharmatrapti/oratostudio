@@ -28,6 +28,7 @@ import {
   issuesForAction,
   posesForAction,
   readPuppetKeys,
+  speechPoses,
   type ActionRange,
   type PuppetKeysT,
 } from './keys.ts'
@@ -259,16 +260,27 @@ export function renderPuppet(src: string, opts: RenderOptions = {}): RenderRepor
         `motion rules broken (spec 07, 9.1); fix the keys, or pass --force to render anyway:\n  ${broken.join('\n  ')}`,
       )
     }
+    const speaking = (file.actions[a.name]!.speech ?? []).map((mouth) => ({
+      mouth,
+      poses: speechPoses(doc, keys, poses, mouth),
+    }))
     for (let f = a.frames[0]; f <= a.frames[1]; f++) {
       const pose = poses.get(f)!
       for (const layer of layers) {
         const dir = join(renderDir, layer, a.name)
         mkdirSync(dir, { recursive: true })
-        writeFileSync(
-          join(dir, `${pad(f)}.png`),
-          rasterise(poseSvg(doc, pose, { layer }), opts.size),
-        )
+        const png = rasterise(poseSvg(doc, pose, { layer }), opts.size)
+        writeFileSync(join(dir, `${pad(f)}.png`), png)
         report.files++
+        for (const s of speaking) {
+          const other = join(renderDir, layer, `${a.name}.${s.mouth}`)
+          mkdirSync(other, { recursive: true })
+          // The mouth is not in the tint zone, so the mask is the same picture.
+          const drawn =
+            layer === 'mask' ? png : rasterise(poseSvg(doc, s.poses.get(f)!, { layer }), opts.size)
+          writeFileSync(join(other, `${pad(f)}.png`), drawn)
+          report.files++
+        }
       }
     }
   }

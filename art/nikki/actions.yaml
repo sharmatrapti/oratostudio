@@ -3,6 +3,7 @@
 #
 #   frames  the whole action: the intro, the loop, the exit, in that order
 #   loop    the part that repeats to fill time; its last frame must flow into its first
+#   speech  also pack the action with the mouth moving, still or both, so she can speak in it (D18)
 #
 # Every action starts and ends on the idle home pose (the first frame of idle), with the feet
 # on the ground line, so any cut on a loop boundary is seamless. pack-character checks both.
@@ -19,15 +20,15 @@ encode: {crf: 24, keyframes: 30} # VP9 CRF and frames between keyframes (WP 2.4 
 
 actions:
   idle:      {frames: [1, 120], loop: [1, 120], default: true} # 4.0 s loop. Light sway, blink, an occasional small bounce or curl flick. Smiling.
-  talk:      {frames: [201, 308], loop: [210, 299]} # 0.3 + 3.0 + 0.3 s. Mouth flaps baked in, hand beats, brow pops.
+  talk:      {frames: [201, 308], loop: [210, 299], speech: [moving, still]} # 0.3 + 3.0 + 0.3 s. Mouth flaps baked in, hand beats, brow pops.
   listen:    {frames: [401, 514], loop: [413, 502]} # 0.4 + 3.0 + 0.4 s. Nods, mm-hm smile, head tilt.
-  point:     {frames: [601, 675], loop: [616, 660]} # 0.5 + 1.5 + 0.5 s. Arm aims inward and up about 30 degrees, where a title usually sits.
-  present:   {frames: [801, 875], loop: [816, 860]} # 0.5 + 1.5 + 0.5 s. Two open palms toward the content area.
-  wave:      {frames: [1001, 1060], loop: [1013, 1048]} # 0.4 + 1.2 + 0.4 s. Big friendly wave; the curls bounce.
+  point:     {frames: [601, 675], loop: [616, 660], speech: [moving]} # 0.5 + 1.5 + 0.5 s. Arm aims inward and up about 30 degrees, where a title usually sits.
+  present:   {frames: [801, 875], loop: [816, 860], speech: [moving]} # 0.5 + 1.5 + 0.5 s. Two open palms toward the content area.
+  wave:      {frames: [1001, 1060], loop: [1013, 1048], speech: [moving]} # 0.4 + 1.2 + 0.4 s. Big friendly wave; the curls bounce.
   thumbs-up: {frames: [1201, 1269], loop: [1213, 1257]} # 0.4 + 1.5 + 0.4 s. A wink on the intro.
   clap:      {frames: [1401, 1463], loop: [1410, 1454]} # 0.3 + 1.5 + 0.3 s. Joyful quick claps, on her toes.
   celebrate: {frames: [1601, 1672], loop: [1613, 1657]} # 0.4 + 1.5 + 0.5 s. Fist pump; the hop is in the intro, the loop is the pumping.
-  shrug:     {frames: [1801, 1854], loop: [1813, 1842]} # 0.4 + 1.0 + 0.4 s. Palms up, brows up, lopsided grin.
+  shrug:     {frames: [1801, 1854], loop: [1813, 1842], speech: [moving]} # 0.4 + 1.0 + 0.4 s. Palms up, brows up, lopsided grin.
   think:     {frames: [2001, 2090], loop: [2016, 2075]} # 0.5 + 2.0 + 0.5 s. Hand on chin, eyes up and to the side.
   walk:      {frames: [2201, 2260], loop: [2216, 2245]} # 0.5 + 1.0 + 0.5 s. Bouncy in-place walk cycle, facing the camera as she is drawn.
   sit:       {frames: [2401, 2550], loop: [2431, 2520]} # 1.0 + 3.0 + 1.0 s. Sits facing the camera, then crosses the near leg over; nothing is drawn under her, seatY lines up a chair.

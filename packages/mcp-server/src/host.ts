@@ -3,10 +3,16 @@ import {
   resolveWithPage,
   resolvedDemoScene,
   runProbe,
+  speechInFile,
   type HostProbeResult,
   type RenderSession,
 } from '@oratostudio/render-host'
-import { resolveScene, type ResolvedScene, type Scene } from '@oratostudio/scene-schema'
+import {
+  resolveScene,
+  type ResolvedScene,
+  type Scene,
+  type SpeechRange,
+} from '@oratostudio/scene-schema'
 
 // One browser and one page kept warm per server process (spec 8.1), opened on the first tool
 // that needs them. After a failure the session is discarded, and a session whose page or
@@ -17,6 +23,8 @@ import { resolveScene, type ResolvedScene, type Scene } from '@oratostudio/scene
 export interface Host {
   /** Resolve with text measured by the page (spec 5.1). */
   resolve(scene: Scene, projectDir: string): Promise<ResolvedScene>
+  /** The seconds of an audio file in which a voice is heard (spec 9.3). */
+  speech(file: string): Promise<SpeechRange[]>
   session(projectDir?: string): Promise<RenderSession>
   probe(projectDir?: string): Promise<HostProbeResult>
   /** Forget the warm page after a crash; the next call relaunches. */
@@ -105,6 +113,10 @@ export class RenderHost implements Host {
     return (await resolveWithPage(s, scene)).resolved
   }
 
+  speech(file: string): Promise<SpeechRange[]> {
+    return speechInFile(file)
+  }
+
   /** Probe once per process; the page needs a scene loaded for its test encodes. */
   async probe(projectDir?: string): Promise<HostProbeResult> {
     if (this.probeResult) return this.probeResult
@@ -140,6 +152,10 @@ export class MockHost implements Host {
   readonly launches = 0
   async resolve(scene: Scene): Promise<ResolvedScene> {
     return resolveScene(scene)
+  }
+  /** No ffmpeg in unit tests: every file speaks from 0.2 to 1 s. */
+  async speech(): Promise<SpeechRange[]> {
+    return [[0.2, 1]]
   }
   async session(): Promise<RenderSession> {
     throw new Error('this server runs without a browser (MockHost)')

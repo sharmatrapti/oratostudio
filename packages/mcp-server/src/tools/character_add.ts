@@ -44,7 +44,12 @@ export const characterAddInput = {
     .describe(
       'Flip horizontally. A character made for one side is mirrored automatically in the other slot; this flips that result.',
     ),
-  lipsync: z.string().optional().describe('An audio asset id to gate talk against (Stage 4).'),
+  lipsync: z
+    .string()
+    .optional()
+    .describe(
+      'The id of the audio element the character speaks: the mouth moves while that voice is heard. Only actions marked speaks in assets://characters are accepted.',
+    ),
   tint: z
     .string()
     .optional()

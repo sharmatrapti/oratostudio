@@ -58,6 +58,7 @@ export {
 } from './audio/mix.js'
 export type { LoudnormMeasure } from './audio/mix.js'
 export type { Loudness } from './audio/mix.js'
+export { speechInFile } from './audio/speech.js'
 export { muxArgs, muxAudio } from './audio/mux.js'
 export { hasAudioStream } from './mediaInfo.js'
 export type { AudioReport } from './renderVideo.js'

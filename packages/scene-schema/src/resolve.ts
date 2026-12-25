@@ -10,6 +10,7 @@ import { resolveColor, type Palette } from './colors.js'
 import { fitText } from './layout/fit.js'
 import { mockMeasure, type MeasureFn } from './measure.js'
 import { nearest } from './nearest.js'
+import type { SpeechRange } from './speech.js'
 import type { AssetT, AudioElementT, DrawnElementT, ElementT, Scene } from './scene.js'
 import {
   FRAME_SIZES,
@@ -578,7 +579,8 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
       const a = assets.get(el.asset)
       const info = characterInfo(a)
       if (info) {
-        out.sprite = buildSpriteTimeline(info, el.actions, end - start)
+        const speech = el.lipsync ? speechFor(el.lipsync, start, end) : undefined
+        out.sprite = buildSpriteTimeline(info, el.actions, end - start, speech ? { speech } : {})
         if (info.tint) out.tint = color(el.tint ?? 'brand')
       }
       // A character made for one side is mirrored in the other slot; `mirror` flips that.
@@ -590,6 +592,26 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
     }
     if (p.stack) out.stackChildren = [...p.stack.with]
     return out
+  }
+
+  /** When the voice of audio element `id` is heard inside [start, end), from `start`. */
+  function speechFor(id: string, start: number, end: number): SpeechRange[] {
+    const a = items.get(id)?.el
+    if (a?.type !== 'audio') {
+      throw new ResolveError(
+        `lipsync: "${id}" is not an audio element. Name the voice's element.`,
+        [id],
+      )
+    }
+    const speed = a.speed ?? 1
+    const from = a.trim?.start ?? 0
+    const base = elStart(id)
+    const stop = Math.min(end, elEnd(id))
+    return (assets.get(a.asset)?.meta.speech ?? []).flatMap(([s, e]): SpeechRange[] => {
+      const lo = Math.max(start, base, base + (s - from) / speed)
+      const hi = Math.min(stop, base + (Math.min(e, a.trim?.end ?? Infinity) - from) / speed)
+      return hi > lo ? [[r3(lo - start), r3(hi - start)]] : []
+    })
   }
 
   // ---- assemble

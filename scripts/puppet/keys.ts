@@ -151,6 +151,18 @@ export const PuppetKeys = z
     balance: Balance.optional(),
     follow: Follow.default({}),
     limbs: z.record(Limb).default({}),
+    /**
+     * How the mouth speaks (D18): the part, the shape it rests in, and the shapes it runs
+     * through while speaking, each held for a number of frames, over and over.
+     */
+    speech: z
+      .object({
+        part: z.string(),
+        still: z.string(),
+        moving: z.array(z.tuple([z.string(), z.number().int().positive()])).min(2),
+      })
+      .strict()
+      .optional(),
     actions: z.record(
       z
         .object({
@@ -756,6 +768,34 @@ export function posesForAction(
   action: ActionRange,
 ): Map<number, Pose> {
   return solveAction(doc, keys, action).poses
+}
+
+/** The same poses with the mouth moving or still; nothing else changes (D18). */
+export function speechPoses(
+  doc: PuppetDoc,
+  keys: PuppetKeysT,
+  poses: Map<number, Pose>,
+  mouth: 'moving' | 'still',
+): Map<number, Pose> {
+  const speech = keys.speech
+  if (!speech) {
+    throw new PuppetError(
+      'actions.puppet.yaml has no speech entry (the mouth part, its still shape and its moving shapes)',
+    )
+  }
+  try {
+    for (const s of [speech.still, ...speech.moving.map(([name]) => name)])
+      shapeName(doc, speech.part, s)
+  } catch (e) {
+    throw new PuppetError(`speech: ${(e as Error).message}`)
+  }
+  const cycle = speech.moving.flatMap(([name, frames]) => Array<string>(frames).fill(name))
+  return new Map(
+    [...poses].map(([frame, pose], i) => {
+      const shape = mouth === 'still' ? speech.still : cycle[i % cycle.length]!
+      return [frame, { ...pose, shapes: new Map(pose.shapes).set(speech.part, shape) }]
+    }),
+  )
 }
 
 /** The motion rules an action breaks: a foot out of reach, a held part that slides. */

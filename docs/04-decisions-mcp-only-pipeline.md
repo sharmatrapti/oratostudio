@@ -184,6 +184,7 @@ Software WebGL (SwiftShader) is a speed cost, not a blocker: milestone 1 (text, 
 2. **Mouth.** Switching between `talk` and `idle` at every pause would make her body jump and would leave her unable to speak while waving or pointing. Instead each speaking action is packed twice with the same body on every frame, mouth moving and mouth still, and the renderer picks per frame from the sound (spec 9.3). The mouth follows the sound on and off, not single words.
 3. **Dialogue rule.** While a character is speaking it plays only actions it can speak in: `talk`, `wave`, `point`, `present`, `shrug`. Never `idle` and no other action during its own dialogue; in a pause it stays in the speaking action with the mouth still. WP 4.3 makes `lipsync` refuse an action with no speaking version.
 4. **edge-tts is for drafts.** It reaches Microsoft Edge's read-aloud service unofficially and no terms allowing publication were found; the provider is marked `draftOnly`. A published video uses a licensed provider (WP 4.2) or a recording. The script text is sent to the service.
+5. **Nikki's voice is `ava`** (US English), chosen by the owner from four samples.
 
 ## Milestone 1 acceptance
 
@@ -789,3 +790,14 @@ Render time has not moved: the renderer plays the same six files at the same siz
 | `jenny` | 5.02 s | -2.7 dB |
 
 The live proof (one clip, its length equal to ffprobe's, a title ending with it) passes.
+
+## 2026-12-25, dev laptop, WP 4.3 mouth movement; Nikki re-packed with speaking versions
+
+| Measurement | Result |
+|---|---|
+| Pack | 1590 frames, 53 s: the thirteen actions (1110) and 480 frames of speaking versions. high 17.24, mid 8.04, low 3.59 MB, masks 3.28, 1.42, 0.75 MB: 34.3 MB against 23.2. Validation silent. Validating and encoding took 14 min 49 s. |
+| Mouth against sound (`nikki-speaks.e2e.test.ts`, 120 frames at 1080p, `wave` then `point`) | All 53 frames in the pauses are the still-mouthed picture, byte for byte. Of the 67 frames where the voice is heard the mouth differs in 57; the other 10 show the smile the mouth passes through. Away from the mouth the largest mean difference in a frame is 0.06 of 255. |
+| A 6.9 s 1080p final through the tools, with her speaking | 17.1 s to render, 0.4x real time. |
+| Proofs | The five Nikki, puppet and packer e2e files pass on the new pack (35 tests). |
+
+**Correction to the entries of 2026-12-06.** They say every action was re-rendered with follow-through and re-packed. Comparing the packed video and the frames it was made from with what the committed keys give showed that only `talk`, `listen`, `point` and `think` had it; `idle`, `present`, `wave`, `thumbs-up`, `clap`, `celebrate`, `shrug`, `walk` and `sit` had been packed from frames rendered without it. All thirteen are now rendered from the committed keys, so D17 holds for the pack; those nine move a little differently from the previous one (about a frame of lag in `wave`, `present` and `shrug`). The rasteriser crashed (segmentation fault) with three renders at once and not with one.

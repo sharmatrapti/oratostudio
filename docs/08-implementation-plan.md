@@ -212,6 +212,8 @@ Built before Stage 3 (D18).
 
 **WP 4.1 done 2026-12-24.** `voice_generate` and `assets://voices` (`packages/mcp-server/src/tools/voice_generate.ts`, `src/voice/`): a provider interface, `edge-tts` through its Python command line, a 48 kHz mono WAV in `media/`, the same words never asked for twice, a failed request leaving the project as it was. The style guide and `character_add` carry the dialogue rule. Proof: `packages/mcp-server/test/voice.test.ts` (10 offline tests with a stand-in provider, among them a title timed to a placed voice), the contract tests over the new tool, and `voice.e2e.test.ts`, one live clip checked against ffprobe (run on request with `ORATO_LIVE_VOICE=1`, since it needs the internet). Numbers in `docs/04`.
 
+**WP 4.3 done 2026-12-25.** Speech ranges found from loudness (`scene-schema/src/speech.ts`, `render-host/src/audio/speech.ts`) and kept in the audio asset's meta; `speech` in `actions.yaml` and `actions.puppet.yaml`, rendered and packed as second versions after every action; `lipsync` picks the version per frame in the sprite timeline and refuses an action with none (D18). `talk` has both versions, because its drawn mouth rests in the intro and exit. Proof: `scene-schema/test/speech.test.ts`, `scripts/puppet/speech.test.ts`, two tool tests in `voice.test.ts`, and `fixtures/e2e/nikki-speaks.e2e.test.ts`. Her existing frames did change in nine actions, for a reason found on the way: see the correction in `docs/04`.
+
 ## Stage 5: Presets + templates
 
 | WP | Scope | Proof |

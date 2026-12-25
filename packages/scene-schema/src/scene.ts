@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CharacterAction } from './character.js'
+import { CharacterAction, speakingActions } from './character.js'
 import { colorMessage, isColor } from './colors.js'
 import { nearest, unknownWordMessage } from './nearest.js'
 import { checkTimingGraph, DURATION_SYNTAX, parseTiming, TIMING_SYNTAX } from './timing.js'
@@ -248,6 +248,8 @@ export const Asset = z.object({
       /** Character assets: `info.json` fields copied in at import (9.1). */
       fps: z.number().positive().optional(),
       actions: z.record(CharacterAction).optional(),
+      /** Audio used for lipsync: the seconds in which a voice is heard (9.3), filled by the server. */
+      speech: z.array(z.tuple([z.number().min(0), z.number().min(0)])).optional(),
       facing: z.enum(['left', 'right']).optional(),
       groundY: z.number().min(0).optional(),
       seatY: z.number().min(0).optional(),
@@ -417,6 +419,23 @@ export const SceneSchema = z
                 })
               }
             })
+            // While a character speaks it plays only actions packed with a speaking mouth (D18).
+            if (el.lipsync) {
+              const speaking = speakingActions(actions)
+              const silent = el.actions.findIndex(
+                (a) => actions[a.name] && !actions[a.name]!.speech,
+              )
+              if (silent >= 0 || el.actions.length === 0) {
+                const name = el.actions[silent]?.name
+                ctx.addIssue({
+                  code: z.ZodIssueCode.custom,
+                  path: name ? [...p, 'actions', silent, 'name'] : [...p, 'actions'],
+                  message: speaking.length
+                    ? `${name ? `"${el.asset}" cannot speak in "${name}"` : `"${el.asset}" needs an action it can speak in`}. With lipsync use: ${speaking.join(', ')}. Put a silent action in its own element without lipsync.`
+                    : `"${el.asset}" has no action with a speaking mouth, so it cannot take lipsync`,
+                })
+              }
+            }
           }
         }
         if (el.type !== 'audio' && el.type !== 'captions' && el.placement.stack) {

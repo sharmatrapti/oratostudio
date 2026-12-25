@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { colorMessage, isColor } from './colors.js'
 import { unknownWordMessage } from './nearest.js'
+import type { SpeechRange } from './speech.js'
 
 // 2D characters (spec 07, section 9.1): the `info.json` next to a character's alpha video, and
 // the sprite timeline that turns an element's action list into video seeks. One long VP9 video
@@ -27,6 +28,17 @@ export const CharacterAction = z
       .optional(),
     /** The action played when an element names none (one per character). */
     default: z.boolean().optional(),
+    /**
+     * The same action again for speaking (D18), the same body on every frame: where in the video
+     * the version with the mouth moving and the one with it still start. One left out is the
+     * action itself.
+     */
+    speech: z
+      .object({ moving: z.number().min(0).optional(), still: z.number().min(0).optional() })
+      .refine((s) => s.moving !== undefined || s.still !== undefined, {
+        message: 'give moving, still or both',
+      })
+      .optional(),
   })
   .superRefine((a, ctx) => {
     if (a.end <= a.start) {
@@ -153,6 +165,8 @@ export interface SpriteSegment {
   from: number
   to: number
   videoFrom: number
+  /** Under lipsync: the same run with the mouth moving and with it still. */
+  speech?: { moving: number; still: number }
 }
 
 /** Where one action of the list landed after snapping. */
@@ -173,6 +187,8 @@ export interface SpriteTimeline {
   /** The element's duration the timeline was built for. */
   duration: number
   fps: number
+  /** Under lipsync: element-local seconds in which the voice is heard. */
+  speech?: SpeechRange[]
 }
 
 export class CharacterError extends Error {
@@ -203,7 +219,7 @@ export function buildSpriteTimeline(
   info: CharacterInfoT,
   actions: readonly ActionSpec[],
   duration: number,
-  options: { path?: (string | number)[] } = {},
+  options: { path?: (string | number)[]; speech?: SpeechRange[] } = {},
 ): SpriteTimeline {
   const fps = info.fps
   const toF = (s: number) => Math.round(s * fps)
@@ -218,7 +234,22 @@ export function buildSpriteTimeline(
 
   const push = (action: string, kind: SegmentKind, fromF: number, lenF: number, videoF: number) => {
     if (lenF <= 0) return
-    segments.push({ action, kind, from: toS(fromF), to: toS(fromF + lenF), videoFrom: toS(videoF) })
+    const { start, speech } = info.actions[action]!
+    segments.push({
+      action,
+      kind,
+      from: toS(fromF),
+      to: toS(fromF + lenF),
+      videoFrom: toS(videoF),
+      ...(options.speech && speech
+        ? {
+            speech: {
+              moving: toS(toF(speech.moving ?? start) + videoF - toF(start)),
+              still: toS(toF(speech.still ?? start) + videoF - toF(start)),
+            },
+          }
+        : {}),
+    })
   }
 
   for (let i = 0; i < list.length; i++) {
@@ -278,7 +309,13 @@ export function buildSpriteTimeline(
     if (cursor >= totalF) break
   }
 
-  return { segments, actions: placed, duration: toS(totalF), fps }
+  return {
+    segments,
+    actions: placed,
+    duration: toS(totalF),
+    fps,
+    ...(options.speech ? { speech: options.speech } : {}),
+  }
 }
 
 export interface SpriteFrame {
@@ -294,7 +331,8 @@ export interface SpriteFrame {
  * The video frame for element-local time `t`: the segment holding `t` (the last one for `t` at
  * or past the end), offset by `t - from`, snapped to the character's frame grid and landed
  * mid-frame so rounding never shows the neighbouring frame. At a loop wrap, `t = loop end`
- * maps to the loop's first frame again.
+ * maps to the loop's first frame again. Under lipsync the version whose mouth fits the voice at
+ * the middle of the frame is chosen; both have the same body, so only the mouth changes.
  */
 export function spriteFrameAt(timeline: SpriteTimeline, t: number): SpriteFrame | null {
   const segs = timeline.segments
@@ -311,8 +349,17 @@ export function spriteFrameAt(timeline: SpriteTimeline, t: number): SpriteFrame 
   // The frame showing at t is floor(t * fps); the epsilon absorbs float drift on exact frame times.
   const local = Math.max(0, Math.floor((tt - seg.from) * fps + 1e-6) / fps)
   const lastLocal = Math.max(0, Math.round((seg.to - seg.from) * fps) - 1) / fps
-  const frame = Math.round((seg.videoFrom + Math.min(local, lastLocal)) * fps)
+  const shown = Math.min(local, lastLocal)
+  const middle = seg.from + shown + 0.5 / fps
+  const heard = timeline.speech?.some(([a, b]) => middle >= a && middle < b) ?? false
+  const from = seg.speech ? seg.speech[heard ? 'moving' : 'still'] : seg.videoFrom
+  const frame = Math.round((from + shown) * fps)
   return { action: seg.action, kind: seg.kind, frame, videoTime: (frame + 0.5) / fps }
+}
+
+/** The actions a character can speak in: the ones packed with the mouth moving and still (D18). */
+export function speakingActions(actions: Record<string, CharacterActionT>): string[] {
+  return Object.keys(actions).filter((n) => actions[n]!.speech)
 }
 
 /** One size of a character's video. */

@@ -56,6 +56,22 @@ balance:
   feet: [sneaker-near, sneaker-far]
   halfWidth: 80
   margin: 40
+# speech (WP 4.3, D18): the mouth while she speaks, a shape and the frames it is held, over and
+# over, and the mouth she rests in during a pause. The rhythm is talk's own
+speech:
+  part: mouth
+  still: smile
+  moving:
+    - [talk-a, 4]
+    - [talk-e, 3]
+    - [smile, 2]
+    - [talk-o, 4]
+    - [talk-e, 3]
+    - [talk-a, 3]
+    - [smile, 2]
+    - [talk-e, 4]
+    - [talk-o, 3]
+    - [talk-a, 3]
 actions:
   # 1..120, the whole action loops: a light sway, a breath, a tilt of the head, two blinks
   idle:
