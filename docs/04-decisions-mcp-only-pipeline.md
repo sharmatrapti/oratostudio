@@ -801,3 +801,14 @@ The live proof (one clip, its length equal to ffprobe's, a title ending with it)
 | Proofs | The five Nikki, puppet and packer e2e files pass on the new pack (35 tests). |
 
 **Correction to the entries of 2026-12-06.** They say every action was re-rendered with follow-through and re-packed. Comparing the packed video and the frames it was made from with what the committed keys give showed that only `talk`, `listen`, `point` and `think` had it; `idle`, `present`, `wave`, `thumbs-up`, `clap`, `celebrate`, `shrug`, `walk` and `sit` had been packed from frames rendered without it. All thirteen are now rendered from the committed keys, so D17 holds for the pack; those nine move a little differently from the previous one (about a frame of lag in `wave`, `present` and `shrug`). The rasteriser crashed (segmentation fault) with three renders at once and not with one.
+
+## 2026-12-25, dev laptop, first real video: the Nikki intro, 39.7 s, by tool calls only
+
+Six scenes with Nikki speaking (`ava`, draft voice), the chair under `sit`, crossfades between scenes: 1191 frames at 1080p30 in 100.8 s (0.39x real time), hardware H.264, -22.9 LUFS, 8.7 MB, no warnings. The project is `videos/nikki-intro/` (ignored by git).
+
+What the app made awkward, none of it changed yet:
+
+- **Text `background` ignores `padding` and `radius`.** The schema takes them, the page draws the colour only (`renderer/src/elements/text.ts`), so a message box needed a separate rounded shape placed in pixels from the text's resolved box.
+- **An action cannot be asked to finish.** The last action of an element never plays its exit, so standing up from `sit` needed a second action after it that never starts.
+- **Layout reports expected overlaps**: a character with its chair, text with the shape behind it, and the empty margin of a character's frame counted as outside the safe area. Six real scenes gave 15 issues and none was a fault.
+- **A character has no size word.** She fills 65% of the height by default; 1.3 was set through `placement.scale`.

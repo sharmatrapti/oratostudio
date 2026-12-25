@@ -583,6 +583,7 @@ Every character action, in either look, is keyed and reviewed against these rule
 
 - **Checks are reports, not changes.** A rule that fails is listed in the motion check's report with the action and frame, as the loop-wrap seam is today. No tool redraws or re-keys by itself.
 - **Opt in per part and per action.** A new spring, limit or target is added to one part of one action at a time, so an approved action renders identical frames until someone chooses to change it; a test holds that.
+- **Props** are pictures in `packages/assets/props/` (source `art/props/*.svg`), drawn in the character's own frame width and cropped at the ground line, so an image of one in the character's slot lines up with no nudge. `chair.png` has its seat at Nikki's `seatY` (2026-12-25).
 - **A seated or leaning pose is shown with what holds it.** A scene that uses `sit` places a prop at `seatY`; a review clip of such an action draws a stand-in prop, since balance cannot be judged without it (found 2026-12-05: a crossed-leg sit with no chair read as standing on one leg).
 - **Physics does not act.** Poses and timing are designed first; the rules check them and add weight and settle. No action is produced by a free simulation.
 

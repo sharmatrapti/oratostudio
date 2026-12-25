@@ -1,0 +1,20 @@
+<!-- A chair for Nikki's sit (spec 07, 9.1). Drawn in her own frame, 2160 px wide, cropped at her
+     ground line (2073), so an image of it in the same slot as she is lines up with no nudge.
+     The seat's front edge is at her seatY, 1612. Flat with a soft shadow tone on the left, as she is. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2073" viewBox="0 0 2160 2073">
+  <!-- back legs -->
+  <path d="M 838 1690 L 880 1690 L 862 1990 L 836 1990 Z" fill="#8a5a34"/>
+  <path d="M 1280 1690 L 1322 1690 L 1324 1990 L 1298 1990 Z" fill="#8a5a34"/>
+  <!-- posts and backrest -->
+  <rect x="868" y="1420" width="36" height="180" fill="#a87143"/>
+  <rect x="1256" y="1420" width="36" height="180" fill="#b98050"/>
+  <path d="M 850 1010 Q 1080 960 1310 1010 Q 1372 1024 1370 1090 L 1352 1400 Q 1348 1456 1292 1460 Q 1080 1480 868 1460 Q 812 1456 808 1400 L 790 1090 Q 788 1024 850 1010 Z" fill="#2f938c"/>
+  <path d="M 850 1010 Q 900 999 950 992 Q 890 1040 896 1120 L 916 1464 L 868 1460 Q 812 1456 808 1400 L 790 1090 Q 788 1024 850 1010 Z" fill="#000000" opacity="0.13"/>
+  <!-- seat: the top going back, then the cushion's front -->
+  <path d="M 846 1560 L 1314 1560 L 1384 1622 L 776 1622 Z" fill="#3aa59d"/>
+  <rect x="768" y="1606" width="624" height="92" rx="40" fill="#2f938c"/>
+  <path d="M 808 1606 L 900 1606 Q 868 1650 900 1698 L 808 1698 Q 768 1698 768 1652 Q 768 1606 808 1606 Z" fill="#000000" opacity="0.13"/>
+  <!-- front legs -->
+  <path d="M 796 1694 L 856 1694 L 822 2062 Q 820 2071 811 2071 L 795 2071 Q 786 2071 786 2062 Z" fill="#a87143"/>
+  <path d="M 1304 1694 L 1364 1694 L 1374 2062 Q 1374 2071 1365 2071 L 1349 2071 Q 1340 2071 1338 2062 Z" fill="#b98050"/>
+</svg>
