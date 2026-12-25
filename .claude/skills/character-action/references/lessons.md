@@ -1,7 +1,8 @@
 # Lessons from review rounds
 
-Each line: when, what the owner said, what was wrong, the rule. Newest at the bottom of each group. Add to this
-after every review round; do not tidy the owner's words away, they show how a fault reads to a viewer.
+Each line: when, what the owner said, what was wrong, the rule. Newest at the bottom of each group. Only what is
+needed to build the next motion goes here (the owner's rule, 2026-12-25): a fault that would come back, not a
+request about one action. Keep the owner's words; they show how a fault reads to a viewer.
 
 ## Posture and the body
 
@@ -37,6 +38,11 @@ after every review round; do not tidy the owner's words away, they show how a fa
   was too thin; the waist ran straight into the legs. **Rule:** lay any new angle beside the approved front view
   on a measuring grid before sending it (`character-create/references/body.md`).
 
+## Expression
+
+- **2026-12-25, karate draft.** She smiled through a whole karate combo until the owner asked for a focused face.
+  **Rule:** decide the expression in the plan, with the poses; the resting smile is not right for every action.
+
 ## Reviewing
 
 - **Standing instruction.** A review clip shows only the action in work. A sit review is the sit clip, not the
@@ -53,8 +59,6 @@ after every review round; do not tidy the owner's words away, they show how a fa
 - **2026-12.** Nine of thirteen packed actions lacked the follow-through the notes said they had. **Rule:** verify
   the pack itself (render dates, the motion check on the packed source), not the notes, before saying a rule is
   applied.
-- **2026-12-25.** After a re-pack, older projects held the old timings and would have played other frames.
-  `project_open` now refreshes them. **Rule:** when the pack's timings change, try an existing project.
 - **Speaking (D18).** A character speaks only in actions packed with a moving mouth (for Nikki: talk, wave, point,
   present, shrug). Never idle while she speaks; a side-view action is not one she speaks in.
 - **2026-12-25, karate draft.** A bow toward the camera is flat in a cut-out. **Rule:** bow from the side, after

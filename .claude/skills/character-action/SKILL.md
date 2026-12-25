@@ -40,7 +40,7 @@ clip.
 6. **Draft clip** (owner looks). Only this action. Full speed, a slowed copy of the hard part, and still frames
    (`references/review.md`). Until the look is approved, keep drafts outside the app's character files.
 7. **Revise** (owner's yes on the look). Fix what they name and send again. After each round, write the
-   correction into `references/lessons.md` (see "Keep this skill growing").
+   correction into `references/lessons.md` if it is one the next action needs (see "Keep this skill growing").
 8. **Into the app.** Add the action to `actions.yaml` and its tests. If the action needs something new from the
    app (the walk needed the app to move her with her steps), put it in `docs/07` first, then build and test it.
    Things that need the new action's name: `fixtures/characters/nikki-shaped/info.json` (the stand-in the contract
@@ -65,7 +65,12 @@ the owner should look at. Never write that a clip "looks right in motion".
 
 ## Keep this skill growing
 
-The owner's corrections are the most valuable thing in this folder. After every review round:
+The owner's rule (2026-12-25): update this skill only when the change is needed to build a character or a
+motion. After a review round, ask of each thing the owner said: would the next action be built worse without it?
+A request about this one action (the kick a little higher, a shout here) is carried out and not written down. A
+fault that would come back in another action is. Keep the skill short enough to be read every time.
+
+When something does pass that test:
 
 1. Add a line to `references/lessons.md`: the date, what the owner said in their words, what was wrong, the rule
    it became.

@@ -1,7 +1,7 @@
 # Lessons from design rounds
 
-Each line: when, what the owner said or what was found, the rule. Add to this after every design review round,
-keeping the owner's words.
+Each line: when, what the owner said or what was found, the rule. Only what is needed to build the next character
+goes here (the owner's rule, 2026-12-25), in the owner's words.
 
 ## Nikki's look
 
