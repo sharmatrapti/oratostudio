@@ -68,10 +68,9 @@ the owner judge the look.
 
 ## Keep this skill growing
 
-The owner's rule (2026-12-25): update this skill only when the change is needed to build a character. A request
-about one drawing is carried out and not written down; a fault that would come back on the next character or the
-next angle is. For those, add the correction to `references/lessons.md` (date, their words, what was wrong, the
-rule). When it is a settled rule about how a body or face is drawn, also put it into
+The owner's rule (2026-12-25): update this skill only with what is needed to build a character, and **ask the
+owner before adding anything**. After a design round, say what you would add and why, and add it only on their
+yes: the correction goes into `references/lessons.md` (date, their words, what was wrong, the rule). When it is a settled rule about how a body or face is drawn, also put it into
 `references/body.md` or `references/drawing.md`.
 
 ## Reference pages

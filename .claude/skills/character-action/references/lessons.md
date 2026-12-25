@@ -40,7 +40,8 @@ request about one action. Keep the owner's words; they show how a fault reads to
 
 ## Expression
 
-- **2026-12-25, karate draft.** She smiled through a whole karate combo until the owner asked for a focused face.
+- **2026-12-25, karate draft.** "Give her a focused face and a shout on the kick." She smiled through the whole
+  combo. The faces are in `karate.md`.
   **Rule:** decide the expression in the plan, with the poses; the resting smile is not right for every action.
 
 ## Reviewing

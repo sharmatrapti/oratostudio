@@ -65,12 +65,12 @@ the owner should look at. Never write that a clip "looks right in motion".
 
 ## Keep this skill growing
 
-The owner's rule (2026-12-25): update this skill only when the change is needed to build a character or a
-motion. After a review round, ask of each thing the owner said: would the next action be built worse without it?
-A request about this one action (the kick a little higher, a shout here) is carried out and not written down. A
-fault that would come back in another action is. Keep the skill short enough to be read every time.
+The owner's rule (2026-12-25): update this skill only with what is needed to build a character or a motion, and
+**ask the owner before adding anything**, so they know what the skill holds. After a review round, say what you
+would add and why in one or two lines, and add it only on their yes. Keep the skill short enough to be read every
+time.
 
-When something does pass that test:
+Once the owner has said yes:
 
 1. Add a line to `references/lessons.md`: the date, what the owner said in their words, what was wrong, the rule
    it became.
@@ -90,5 +90,4 @@ When something does pass that test:
 - `references/walking.md` - the measured walk, posture, arms, hair, the stop and the turn.
 - `references/review.md` - what to send the owner and how to word it.
 - `.claude/skills/character-create/references/body.md` - the character's proportions, for any new angle.
-- Fast moves (punch, kick): not written yet. Nikki's karate action is in review; write the page when it is
-  approved.
+- `references/karate.md` - karate and other fast strikes: stance, punch, front kick, the faces. Draft in review.
