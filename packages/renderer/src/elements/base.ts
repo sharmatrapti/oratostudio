@@ -21,6 +21,10 @@ export interface SceneElement {
   animator?: ElementAnimator
   /** Per-frame update for elements with their own clock (video, characters). */
   updateAtTime?(t: number): Promise<void>
+  /** Pixels to the right of its place at `t`, on top of any animation: a character walking (WP 2.14). */
+  shiftAt?(t: number): number
+  /** Where the object rests without a shift; set by the scene graph. */
+  restLeft?: number
   /** How the element gets its video frames (WP 2.11). */
   frames?(): 'decode' | 'seek'
   /** Let go of decoders and files when another scene is loaded. */

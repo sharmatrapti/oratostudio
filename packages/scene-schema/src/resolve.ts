@@ -5,6 +5,8 @@ import {
   type CharacterFile,
   type CharacterInfoT,
   type SpriteTimeline,
+  type ActionSpec,
+  type WalkReach,
 } from './character.js'
 import { resolveColor, type Palette } from './colors.js'
 import { fitText } from './layout/fit.js'
@@ -130,6 +132,23 @@ function drawnBounds(
     w: ((x1 - x0) / W) * box.w,
     h: ((y1 - y0) / H) * box.h,
   }
+}
+
+/** How far a walking character's place is from outside the frame on each side, in source pixels. */
+function walkReach(
+  info: CharacterInfoT,
+  actions: readonly ActionSpec[],
+  box: PxBox,
+  frameW: number,
+): WalkReach | null {
+  const walk = actions.map((a) => info.actions[a.name]).find((a) => a?.travel)
+  if (!walk || box.w <= 0) return null
+  const k = info.size.width / box.w
+  const b = walk.bounds ?? { x: 0, width: info.size.width }
+  // Whichever way she faces, the wider side of her drawing has to be out as well.
+  const half = Math.max(info.size.width / 2 - b.x, b.x + b.width - info.size.width / 2)
+  const middle = (box.x + box.w / 2) * k
+  return { left: middle + half, right: frameW * k - middle + half }
 }
 
 export interface ResolvedAudio {
@@ -619,7 +638,11 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
       const info = characterInfo(a)
       if (info) {
         const speech = el.lipsync ? speechFor(el.lipsync, start, end) : undefined
-        out.sprite = buildSpriteTimeline(info, el.actions, end - start, speech ? { speech } : {})
+        const reach = walkReach(info, el.actions, out.box, W)
+        out.sprite = buildSpriteTimeline(info, el.actions, end - start, {
+          ...(speech ? { speech } : {}),
+          ...(reach ? { reach } : {}),
+        })
         if (info.tint) out.tint = color(el.tint ?? 'brand')
       }
       // A character made for one side is mirrored in the other slot; `mirror` flips that.
@@ -628,7 +651,10 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
         (info?.facing === 'left' && p.slot === 'character-left')
       out.mirror = facesAway !== (el.mirror ?? false)
       if (info && out.sprite) {
-        const played = [...new Set(out.sprite.actions.map((x) => x.name))]
+        // Her place is where she stands: a walk passes through the frame on its way.
+        const all = [...new Set(out.sprite.actions.map((x) => x.name))]
+        const standing = all.filter((n) => !info.actions[n]!.travel)
+        const played = standing.length > 0 ? standing : all
         const drawn = drawnBounds(info, played, out.box, out.mirror)
         if (drawn) out.drawn = roundBox(drawn)
       }

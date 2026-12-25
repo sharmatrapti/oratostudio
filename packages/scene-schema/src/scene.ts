@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { CharacterAction, speakingActions } from './character.js'
+import { CharacterAction, speakingActions, walkIssues } from './character.js'
 import { colorMessage, isColor } from './colors.js'
 import { nearest, unknownWordMessage } from './nearest.js'
 import { checkTimingGraph, DURATION_SYNTAX, parseTiming, TIMING_SYNTAX } from './timing.js'
@@ -200,6 +200,10 @@ export const Character2dElement = Drawn.extend({
         duration: z.union([z.number().positive(), z.literal('auto')]).optional(),
         /** Play the action to its end (sit, then stand up) even when nothing different follows. */
         finish: z.boolean().optional(),
+        /** A walking action comes in from this side of the frame to the element's place (WP 2.14). */
+        from: z.enum(['left', 'right']).optional(),
+        /** A walking action leaves the frame on this side. */
+        to: z.enum(['left', 'right']).optional(),
       }),
     )
     .min(1),
@@ -421,6 +425,13 @@ export const SceneSchema = z
                 })
               }
             })
+            for (const w of walkIssues(actions, el.actions)) {
+              ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: [...p, 'actions', w.index, w.field],
+                message: w.message,
+              })
+            }
             // While a character speaks it plays only actions packed with a speaking mouth (D18).
             if (el.lipsync) {
               const speaking = speakingActions(actions)

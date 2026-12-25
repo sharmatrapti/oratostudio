@@ -833,3 +833,9 @@ The Nikki intro (`videos/nikki-intro-wp213`, 1191 frames, 1080p30, `mid` with it
 The two videos compared frame by frame: 57.2 dB PSNR on average, 51.1 dB in the worst frame. In the page, 18 frames differ by 0.04 of 255 on average and by 12 at most, on edges.
 
 A `<video>` guesses Rec. 601 for a stream under 720 lines that names no matrix; `VideoDecoder` reports Rec. 709 at every size. Our packs name none, so the decoder path applies the same guess; without it the 540 px file's colours were visibly off (caught by the synthetic character's colour tests).
+
+A character's box is one level of 255 darker than a flat light background around her, with both paths (seen 2026-12-25 on `#dfe5f1`): the lossy alpha of an empty pixel is not quite 0. Not visible at normal size; left as it is.
+
+## 2026-12-25, dev laptop, WP 2.14: the walk across the frame
+
+Checked on all 74 frames by `render-puppet`: no planted foot moves 1 px, no shoe is 1 px in the floor, the travel in `actions.yaml` agrees with the drawing within 0.5 px. Drawing the frames with their masks at 2160 px takes 25 s. From just outside the left side to `character-left` at scale 1.3 takes 2.3 s with the turn; the loop covers 1060 source px a second.

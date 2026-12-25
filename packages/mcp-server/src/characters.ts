@@ -178,6 +178,7 @@ export function catalogueSummary(entries: CatalogueEntry[]) {
           loop: r3((a.loop?.end ?? a.end) - (a.loop?.start ?? a.start)),
           ...(a.default ? { default: true } : {}),
           ...(a.speech ? { speaks: true } : {}),
+          ...(a.travel ? { crosses: true } : {}),
         },
       ]),
     )

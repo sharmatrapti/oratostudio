@@ -257,7 +257,14 @@ export class SceneGraph {
       el.visible = visible
       for (const o of drawnObjects(el)) o.visible = visible
       if (!visible) continue
+      el.restLeft ??= el.object.left
       el.animator?.apply()
+      if (el.shiftAt) {
+        // An animation has just put the object in its place; without one it is where we left it.
+        const left = el.animator ? el.object.left : el.restLeft
+        el.object.set('left', left + el.shiftAt(t))
+        el.object.setCoords()
+      }
       if (el.updateAtTime) updates.push(el.updateAtTime(t))
     }
     await Promise.all(updates)

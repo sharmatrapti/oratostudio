@@ -19,6 +19,8 @@ const ActionArg = z.union([
     name: z.string(),
     duration: z.union([z.number().positive(), z.literal('auto')]).optional(),
     finish: z.boolean().optional(),
+    from: z.enum(['left', 'right']).optional(),
+    to: z.enum(['left', 'right']).optional(),
   }),
 ])
 
@@ -37,7 +39,7 @@ export const characterAddInput = {
     .array(ActionArg)
     .min(1)
     .describe(
-      'In order. A name alone plays one pass (intro, one loop, exit); {name, duration} in seconds snaps to whole loops so every cut lands on a loop boundary; the last action fills the element. finish: true plays an action to its end (sit, then stand up again).',
+      'In order. A name alone plays one pass (intro, one loop, exit); {name, duration} in seconds snaps to whole loops so every cut lands on a loop boundary; the last action fills the element. finish: true plays an action to its end (sit, then stand up again). An action marked crosses in assets://characters walks across the frame: from (first action) walks in from that side to her slot, to (last action) walks out; the distance sets its length.',
     ),
   mirror: z
     .boolean()

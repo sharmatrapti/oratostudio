@@ -32,3 +32,5 @@ actions:
   think:     {frames: [2001, 2090], loop: [2016, 2075]} # 0.5 + 2.0 + 0.5 s. Hand on chin, eyes up and to the side.
   walk:      {frames: [2201, 2260], loop: [2216, 2245]} # 0.5 + 1.0 + 0.5 s. Bouncy in-place walk cycle, facing the camera as she is drawn.
   sit:       {frames: [2401, 2550], loop: [2431, 2520]} # 1.0 + 3.0 + 1.0 s. Sits facing the camera, then crosses the near leg over; nothing is drawn under her, seatY lines up a chair.
+  # 0.67 + 1.0 + 0.8 s. Seen from the side, crossing the frame: turns to the side, walks, turns back to the viewer.
+  walk-across: {frames: [2601, 2674], loop: [2621, 2650], drawn: side/turn.mjs, travel: {intro: 345.1, loop: 1060, exit: 344.9, stop: 0.666667}}

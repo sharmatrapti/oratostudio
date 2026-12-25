@@ -11,6 +11,20 @@ import type { SpeechRange } from './speech.js'
 
 const Range = z.object({ start: z.number().min(0), end: z.number().min(0) })
 
+/**
+ * An action that walks (WP 2.14): how far she comes in source pixels over the intro, one loop and
+ * the exit, and after how many seconds of the exit she stands. The intro speeds up to the loop's
+ * even speed and the exit slows down from it, so a planted foot stays where it is.
+ */
+export const CharacterTravel = z
+  .object({
+    intro: z.number().min(0),
+    loop: z.number().positive(),
+    exit: z.number().min(0),
+    stop: z.number().positive(),
+  })
+  .strict()
+
 export const CharacterAction = z
   .object({
     start: z.number().min(0),
@@ -51,6 +65,7 @@ export const CharacterAction = z
         message: 'give moving, still or both',
       })
       .optional(),
+    travel: CharacterTravel.optional(),
   })
   .superRefine((a, ctx) => {
     if (a.end <= a.start) {
@@ -168,6 +183,57 @@ export interface ActionSpec {
   duration?: number | 'auto' | undefined
   /** Play the exit even when nothing different follows. */
   finish?: boolean | undefined
+  /** A walking action (`travel`): walks in from outside this side of the frame to her place. */
+  from?: 'left' | 'right' | undefined
+  /** A walking action: walks from her place out of this side of the frame. */
+  to?: 'left' | 'right' | undefined
+}
+
+/** The names of the actions that walk (WP 2.14). */
+export function walkingActions(actions: Record<string, CharacterActionT>): string[] {
+  return Object.keys(actions).filter((n) => actions[n]!.travel)
+}
+
+/** What is wrong with the walks in an action list, each with the index it is at; empty when fine. */
+export function walkIssues(
+  actions: Record<string, CharacterActionT>,
+  list: readonly ActionSpec[],
+): { index: number; field: 'from' | 'to' | 'name' | 'duration'; message: string }[] {
+  const out: ReturnType<typeof walkIssues> = []
+  const walking = walkingActions(actions)
+  list.forEach((a, index) => {
+    const known = actions[a.name]
+    if (!known) return
+    if (!known.travel) {
+      if (a.from || a.to) {
+        out.push({
+          index,
+          field: a.from ? 'from' : 'to',
+          message: `"${a.name}" stays in place. ${walking.length ? `Actions that cross the frame: ${walking.join(', ')}` : 'This character has no action that crosses the frame'}`,
+        })
+      }
+      return
+    }
+    if (!a.from === !a.to) {
+      out.push({
+        index,
+        field: 'name',
+        message: `"${a.name}" needs one of from or to: from "left" or "right" walks in to her place, to "left" or "right" walks out`,
+      })
+    } else if (a.from && index > 0) {
+      out.push({ index, field: 'from', message: `"${a.name}" with from must be the first action` })
+    } else if (a.to && index < list.length - 1) {
+      out.push({ index, field: 'to', message: `"${a.name}" with to must be the last action` })
+    }
+    if (typeof a.duration === 'number') {
+      out.push({
+        index,
+        field: 'duration',
+        message: `"${a.name}" takes as long as the distance needs; leave duration out`,
+      })
+    }
+  })
+  return out
 }
 
 export type SegmentKind = 'intro' | 'loop' | 'exit'
@@ -181,6 +247,8 @@ export interface SpriteSegment {
   videoFrom: number
   /** Under lipsync: the same run with the mouth moving and with it still. */
   speech?: { moving: number; still: number }
+  /** A walk (WP 2.14): where she is as this run starts, in signed source pixels from her place. */
+  walk?: { at: number; dir: 1 | -1 }
 }
 
 /** Where one action of the list landed after snapping. */
@@ -203,6 +271,8 @@ export interface SpriteTimeline {
   fps: number
   /** Under lipsync: element-local seconds in which the voice is heard. */
   speech?: SpeechRange[]
+  /** The walking action's numbers, when one plays. */
+  walk?: { travel: NonNullable<CharacterActionT['travel']>; intro: number; loop: number }
 }
 
 export class CharacterError extends Error {
@@ -213,6 +283,12 @@ export class CharacterError extends Error {
     super(message)
     this.name = 'CharacterError'
   }
+}
+
+export interface WalkReach {
+  /** From her place to just outside the left and right side of the frame, in source pixels. */
+  left: number
+  right: number
 }
 
 /**
@@ -232,12 +308,15 @@ export class CharacterError extends Error {
  *   `actions`, so the caller sees it.
  * - If the list overruns the element, the tail is cut and the cut action has `truncated`.
  * - An action with no `loop` loops over its whole range.
+ * - A walk (`from`, `to`; WP 2.14) loops as often as `reach` (source pixels to be out of frame)
+ *   asks for: the distance sets the steps. Walking in skips the intro and starts part way through
+ *   a stride, just outside the frame, and always plays the exit; walking out ends when she is outside.
  */
 export function buildSpriteTimeline(
   info: CharacterInfoT,
   actions: readonly ActionSpec[],
   duration: number,
-  options: { path?: (string | number)[]; speech?: SpeechRange[] } = {},
+  options: { path?: (string | number)[]; speech?: SpeechRange[]; reach?: WalkReach } = {},
 ): SpriteTimeline {
   const fps = info.fps
   const toF = (s: number) => Math.round(s * fps)
@@ -245,7 +324,7 @@ export function buildSpriteTimeline(
   const names = Object.keys(info.actions)
   const list: ActionSpec[] = actions.length > 0 ? [...actions] : [{ name: defaultAction(info) }]
   const asked = list.length
-  if (list[asked - 1]!.finish) {
+  if (list[asked - 1]!.finish || list[asked - 1]!.from) {
     const rest = defaultAction(info)
     const speaking = options.speech ? speakingActions(info.actions) : []
     list.push({ name: !options.speech || speaking.includes(rest) ? rest : (speaking[0] ?? rest) })
@@ -255,8 +334,16 @@ export function buildSpriteTimeline(
   const segments: SpriteSegment[] = []
   const placed: PlacedAction[] = []
   let cursor = 0 // element-local frames
+  let walkInfo: SpriteTimeline['walk']
 
-  const push = (action: string, kind: SegmentKind, fromF: number, lenF: number, videoF: number) => {
+  const push = (
+    action: string,
+    kind: SegmentKind,
+    fromF: number,
+    lenF: number,
+    videoF: number,
+    walk?: SpriteSegment['walk'],
+  ) => {
     if (lenF <= 0) return
     const { start, speech } = info.actions[action]!
     segments.push({
@@ -265,6 +352,7 @@ export function buildSpriteTimeline(
       from: toS(fromF),
       to: toS(fromF + lenF),
       videoFrom: toS(videoF),
+      ...(walk ? { walk } : {}),
       ...(options.speech && speech
         ? {
             speech: {
@@ -296,13 +384,27 @@ export function buildSpriteTimeline(
     const prev = list[i - 1]
     const continues = prev !== undefined && prev.name === spec.name && !prev.finish
     const last = i === list.length - 1
-    const exits = spec.finish === true || (!last && list[i + 1]!.name !== spec.name)
-    const intro = continues ? 0 : introF
+    const walks = a.travel && (spec.from ?? spec.to) ? a.travel : undefined
+    const exits =
+      !spec.to &&
+      (spec.finish === true || !!spec.from || (!last && list[i + 1]!.name !== spec.name))
+    const intro = continues || (walks && spec.from) ? 0 : introF
     const exit = exits ? exitF : 0
 
     const remainingF = totalF - cursor
     let loops: number
-    if (last) {
+    let skip = 0 // frames of the first loop walked too far outside the frame to be worth waiting for
+    const side = spec.from ?? spec.to
+    if (walks && side) {
+      const need = (options.reach?.[side] ?? info.size.width) + walks.loop / loopF
+      const fixed = spec.from ? walks.exit : walks.intro
+      loops = Math.max(1, Math.ceil((need - fixed) / walks.loop))
+      if (spec.from) {
+        const spare = fixed + loops * walks.loop - need
+        skip = Math.max(0, Math.min(loopF - 1, Math.floor((spare * loopF) / walks.loop)))
+      }
+      walkInfo = { travel: walks, intro: toS(introF), loop: toS(loopF) }
+    } else if (last) {
       // Fill to the element's end; the end cut is not a seam, the element just stops.
       loops = Math.max(1, Math.ceil((remainingF - intro) / loopF))
     } else if (typeof spec.duration === 'number') {
@@ -314,21 +416,28 @@ export function buildSpriteTimeline(
     }
 
     const from = cursor
-    let wanted = intro + loops * loopF + exit
+    let wanted = intro + loops * loopF - skip + exit
     // The last action is meant to run out at the element's end; only an earlier one is cut short.
-    const truncated = !last && wanted > remainingF
+    const truncated = (!last || !!walks) && wanted > remainingF
     if (wanted > remainingF) wanted = remainingF
     const to = from + wanted
 
     // Emit the runs this action covers, each clipped at `to`.
     let f = from
+    const dir = side && (side === 'left') === !!spec.from ? 1 : -1
+    let at = walks && spec.from ? -dir * (loops * walks.loop + walks.exit) : 0
     const emit = (kind: SegmentKind, lenF: number, videoF: number) => {
       const len = Math.min(lenF, to - f)
-      push(spec.name, kind, f, len, videoF)
+      push(spec.name, kind, f, len, videoF, walks ? { at, dir } : undefined)
+      if (walks && lenF > 0) at += (dir * walks[kind] * lenF) / (kind === 'loop' ? loopF : lenF)
       f += Math.max(0, len)
     }
     emit('intro', intro, startF)
-    for (let k = 0; k < loops && f < to; k++) emit('loop', loopF, loopStartF)
+    for (let k = 0; k < loops && f < to; k++) {
+      const s = k === 0 ? skip : 0
+      if (walks) at += (dir * walks.loop * s) / loopF
+      emit('loop', loopF - s, loopStartF + s)
+    }
     if (f < to) emit('exit', exit, loopEndF)
 
     placed.push({ name: spec.name, from: toS(from), to: toS(to), loops, truncated })
@@ -342,6 +451,7 @@ export function buildSpriteTimeline(
     duration: toS(totalF),
     fps,
     ...(options.speech ? { speech: options.speech } : {}),
+    ...(walkInfo ? { walk: walkInfo } : {}),
   }
 }
 
@@ -352,6 +462,29 @@ export interface SpriteFrame {
   videoTime: number
   /** Source frame index. */
   frame: number
+  /** A walk: signed source pixels from her place, and the way she goes (1 is right). */
+  walk?: { shift: number; dir: 1 | -1 }
+}
+
+/**
+ * How far a walk has come `t` seconds into its intro, loop or exit, in source pixels. The intro
+ * and the exit are the one cubic that has the right distance and the speed 0 and the loop's
+ * speed at its ends. The drawing uses the same curve, so the ground and the feet agree.
+ */
+export function travelAt(
+  walk: NonNullable<SpriteTimeline['walk']>,
+  kind: SegmentKind,
+  t: number,
+): number {
+  const { travel, intro, loop } = walk
+  const speed = travel.loop / loop
+  if (kind === 'loop') return speed * t
+  const T = kind === 'intro' ? intro : travel.stop
+  const u = Math.min(1, Math.max(0, t / T))
+  const ease = travel[kind] * (3 * u * u - 2 * u ** 3)
+  return kind === 'intro'
+    ? ease + speed * T * (u ** 3 - u * u)
+    : ease + speed * T * (u ** 3 - 2 * u * u + u)
 }
 
 /**
@@ -381,7 +514,18 @@ export function spriteFrameAt(timeline: SpriteTimeline, t: number): SpriteFrame 
   const heard = timeline.speech?.some(([a, b]) => middle >= a && middle < b) ?? false
   const from = seg.speech ? seg.speech[heard ? 'moving' : 'still'] : seg.videoFrom
   const frame = Math.round((from + shown) * fps)
-  return { action: seg.action, kind: seg.kind, frame, videoTime: (frame + 0.5) / fps }
+  const at: SpriteFrame = {
+    action: seg.action,
+    kind: seg.kind,
+    frame,
+    videoTime: (frame + 0.5) / fps,
+  }
+  // On the character's own frame grid: the ground moves exactly when the feet do.
+  if (seg.walk && timeline.walk) {
+    const { at: start, dir } = seg.walk
+    at.walk = { shift: start + dir * travelAt(timeline.walk, seg.kind, shown), dir }
+  }
+  return at
 }
 
 /** The actions a character can speak in: the ones packed with the mouth moving and still (D18). */

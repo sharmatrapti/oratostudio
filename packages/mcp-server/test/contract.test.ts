@@ -335,6 +335,7 @@ describe('resources (spec 6.2)', () => {
       actions: {
         idle: { seconds: 4, loop: 4, default: true },
         talk: { seconds: 3.6, loop: 3 },
+        'walk-across': { crosses: true },
       },
     })
     expect((list[0]!.files as string[]).sort()).toEqual([

@@ -39,7 +39,12 @@ import { PNG } from 'pngjs'
 import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
 import { findFfmpeg } from '@oratostudio/render-host'
-import { nearest, parseCharacterInfo, type CharacterInfoT } from '@oratostudio/scene-schema'
+import {
+  CharacterTravel,
+  nearest,
+  parseCharacterInfo,
+  type CharacterInfoT,
+} from '@oratostudio/scene-schema'
 
 // Plain class fields: Node runs this file by stripping types, which has no parameter properties.
 export class PackError extends Error {
@@ -79,6 +84,13 @@ const ActionEntry = z
         width: z.number().positive(),
         height: z.number().positive(),
       })
+      .optional(),
+    /** The action walks: source pixels over intro, loop and exit, seconds until she stands (WP 2.14). */
+    travel: CharacterTravel.optional(),
+    /** Drawn by this module of the source folder instead of posed from puppet.svg (WP 2.14). */
+    drawn: z
+      .string()
+      .regex(/^[\w/-]+\.mjs$/, 'name a .mjs file inside the source folder')
       .optional(),
   })
   .strict()
@@ -221,6 +233,7 @@ export function planPack(file: ActionsFileT): PackPlan {
             end: sec(p.offset + p.count),
             loop: { start: sec(loopStart), end: sec(loopEnd) },
             ...(a.crop ? { crop: a.crop } : {}),
+            ...(a.travel ? { travel: a.travel } : {}),
             ...(p.default ? { default: true } : {}),
             ...(a.speech
               ? {

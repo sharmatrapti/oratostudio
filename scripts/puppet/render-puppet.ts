@@ -22,6 +22,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { drawnIssues, loadDrawn, maskOf } from './drawn.ts'
 import { nearest } from '@oratostudio/scene-schema'
 import { PackError, readActionsFile, type ActionsFileT } from '../pack-character.ts'
 import {
@@ -246,6 +247,37 @@ export function renderPuppet(src: string, opts: RenderOptions = {}): RenderRepor
     if (existsSync(join(src, 'LICENSE'))) copyFileSync(join(src, 'LICENSE'), join(out, 'LICENSE'))
   }
   for (const a of chosen) {
+    const entry = file.actions[a.name]!
+    if (entry.drawn) {
+      const drawn = loadDrawn(join(src, entry.drawn))
+      const count = a.frames[1] - a.frames[0] + 1
+      report.actions.push({ name: a.name, frames: a.frames, count })
+      report.frames += count
+      const broken = drawnIssues(drawn, a, entry.travel, file.fps).map((m) => `${a.name}: ${m}`)
+      report.issues.push(...broken)
+      if (opts.check) continue
+      if (broken.length > 0 && !opts.force) {
+        throw new PuppetError(
+          `motion rules broken (spec 07, 9.1); fix ${entry.drawn}, or pass --force to render anyway:\n  ${broken.join('\n  ')}`,
+        )
+      }
+      for (let i = 0; i < count; i++) {
+        const svg = drawn.frame(i)
+        for (const layer of layers) {
+          const dir = join(renderDir, layer, a.name)
+          mkdirSync(dir, { recursive: true })
+          const text =
+            svg === null
+              ? poseSvg(doc, { parts: new Map(), shapes: new Map() }, { layer })
+              : layer === 'mask'
+                ? maskOf(svg)
+                : svg
+          writeFileSync(join(dir, `${pad(a.frames[0] + i)}.png`), rasterise(text, opts.size))
+          report.files++
+        }
+      }
+      continue
+    }
     const poses = posesForAction(doc, keys, a)
     const count = a.frames[1] - a.frames[0] + 1
     report.actions.push({ name: a.name, frames: a.frames, count })

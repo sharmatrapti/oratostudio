@@ -10,7 +10,12 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pixelmatch from 'pixelmatch'
 import { PNG } from 'pngjs'
-import { validateScene, type ResolvedElement, type ResolvedScene } from '@oratostudio/scene-schema'
+import {
+  spriteFrameAt,
+  validateScene,
+  type ResolvedElement,
+  type ResolvedScene,
+} from '@oratostudio/scene-schema'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { CHARACTER, ensureCharacterFixture } from '../../../scripts/fixture-character.mjs'
 import { resolveAtSize } from '../src/renderVideo.js'
@@ -274,6 +279,56 @@ describe('forward decoding (WP 2.11)', () => {
         VideoFrame.prototype.copyTo = w.__copyTo
       })
     }
+  })
+})
+
+describe('walking across the frame (WP 2.14)', () => {
+  /** The synthetic wave as a walk, alone on screen, with or without a slide animation. */
+  const walking = (action: object, animations: object[] = []) => {
+    const copy = structuredClone(sceneJson)
+    copy.assets[0].meta.actions.wave.travel = { intro: 60, loop: 240, exit: 60, stop: 0.5 }
+    const el = copy.scenes[0].elements[1]
+    copy.scenes[0].elements = [{ ...el, actions: [action], animations }]
+    return resolveAtSize(validateScene(copy), GOLDEN.width, GOLDEN.height)
+  }
+  /** The middle of her body on screen, from the pixels of one row through it. */
+  const bodyMiddle = (png: PNG, el: ResolvedElement): number | null => {
+    const [, y] = at(el, 0, 420)
+    const xs: number[] = []
+    for (let x = 0; x < png.width; x++) if (!near(px(png, x, y), BACKGROUND, 24)) xs.push(x)
+    return xs.length ? (xs[0]! + xs.at(-1)! + 1) / 2 : null
+  }
+
+  it.each(['left', 'right'] as const)('walks in from the %s to her place', async (from) => {
+    const scene = walking({ name: 'wave', from })
+    const el = scene.scenes[0]!.elements[0]!
+    await session.load(scene)
+    const home = el.box.x + ((CHARACTER.body.x + CHARACTER.body.w / 2) / 540) * el.box.w
+    const walked = el.sprite!.actions[0]!
+    expect(bodyMiddle(await frameAt(0), el)).toBeNull()
+    for (const back of [0.9, 0.6, 0.3]) {
+      const t = walked.to - back
+      const { shift, dir } = spriteFrameAt(el.sprite!, t)!.walk!
+      // facing the way she walks: a body off the middle of the drawing is mirrored with it
+      const off = home - (el.box.x + el.box.w / 2)
+      const want = el.box.x + el.box.w / 2 + dir * off + (shift / 540) * el.box.w
+      expect(bodyMiddle(await frameAt(t), el), `at ${t}`).toBeCloseTo(want, -0.5)
+    }
+    expect(bodyMiddle(await frameAt(walked.to + 0.2), el)).toBeCloseTo(home, -0.5)
+    // back in time she is outside again: the place does not add up from seek to seek
+    expect(bodyMiddle(await frameAt(0), el)).toBeNull()
+  })
+
+  it('adds the walk to an animation instead of replacing it', async () => {
+    const slide = [{ type: 'in', preset: 'slide-left', duration: 1 }]
+    const at05 = async (a: object[]) => {
+      const scene = walking({ name: 'wave', to: 'right' }, a)
+      await session.load(scene)
+      return bodyMiddle(await frameAt(0.8), scene.scenes[0]!.elements[0]!)!
+    }
+    const plain = await at05([])
+    expect(await at05([])).toBe(plain)
+    expect(await at05(slide)).toBeLessThan(plain + 1)
   })
 })
 

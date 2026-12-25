@@ -24,5 +24,6 @@ art/*/*
 !art/*/actions.puppet.yaml
 !art/*/actions.yaml
 !art/*/LICENSE
+!art/*/side/
 # Nikki's packed folder (packages/assets/characters/nikki/) is committed in plain git since the
 # Stage 2 gate (2026-11-07, WP 2.9): each new action re-packs it and commits the new files.

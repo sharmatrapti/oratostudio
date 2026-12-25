@@ -93,6 +93,7 @@ export type {
 } from './presets.js'
 export {
   CharacterAction,
+  CharacterTravel,
   CharacterInfo,
   CharacterError,
   parseCharacterInfo,
@@ -100,6 +101,10 @@ export {
   actionCrop,
   buildSpriteTimeline,
   speakingActions,
+  travelAt,
+  walkingActions,
+  walkIssues,
+  type WalkReach,
   spriteFrameAt,
   onePassDuration,
   pickCharacterFile,

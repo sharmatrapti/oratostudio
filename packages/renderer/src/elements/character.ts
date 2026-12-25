@@ -85,6 +85,7 @@ export async function createCharacter(
     )
   }
 
+  const facing = asset.meta.facing
   let drawnFrame = -1
   return {
     id: el.id,
@@ -92,9 +93,15 @@ export async function createCharacter(
     start: el.start,
     end: el.end,
     object: img,
+    // Only a character that walks moves; the others keep the object where it is.
+    ...(sprite.walk
+      ? { shiftAt: (t: number) => (spriteFrameAt(sprite, t - el.start)?.walk?.shift ?? 0) * sx }
+      : {}),
     async updateAtTime(t: number) {
       const f = spriteFrameAt(sprite, t - el.start)
       if (!f) return
+      // She faces the way she walks; standing, the side her slot gives her.
+      img.set('flipX', f.walk ? (f.walk.dir === 1) === (facing === 'left') : el.mirror === true)
       if (f.frame === drawnFrame) return
       const [picture, zone] = await Promise.all([
         beauty.at(f.videoTime),
