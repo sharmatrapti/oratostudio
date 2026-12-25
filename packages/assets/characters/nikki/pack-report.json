@@ -1,49 +1,49 @@
 {
   "name": "nikki",
-  "out": "D:\\workspaces\\oratostudio\\packages\\assets\\characters\\nikki",
-  "frames": 1590,
-  "seconds": 53,
+  "out": "C:\\Users\\incre\\AppData\\Local\\Temp\\claude\\s\\023444577857\\scratchpad\\pack-full\\nikki",
+  "frames": 1664,
+  "seconds": 55.466667,
   "crf": 24,
   "keyframes": 30,
   "files": [
     {
       "file": "high.webm",
-      "bytes": 17241830,
-      "mbPerMinute": 19.5,
-      "encodeSeconds": 255
+      "bytes": 18707671,
+      "mbPerMinute": 20.2,
+      "encodeSeconds": 294.6
     },
     {
       "file": "mid.webm",
-      "bytes": 8041585,
-      "mbPerMinute": 9.1,
-      "encodeSeconds": 93.4
+      "bytes": 8731572,
+      "mbPerMinute": 9.4,
+      "encodeSeconds": 113.1
     },
     {
       "file": "low.webm",
-      "bytes": 3585281,
-      "mbPerMinute": 4.1,
-      "encodeSeconds": 53
+      "bytes": 3901702,
+      "mbPerMinute": 4.2,
+      "encodeSeconds": 71.8
     },
     {
       "file": "high.mask.webm",
-      "bytes": 3277095,
-      "mbPerMinute": 3.7,
-      "encodeSeconds": 152.5
+      "bytes": 3470749,
+      "mbPerMinute": 3.8,
+      "encodeSeconds": 182.8
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 1416467,
+      "bytes": 1503412,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 50.6
+      "encodeSeconds": 58.5
     },
     {
       "file": "low.mask.webm",
-      "bytes": 747270,
-      "mbPerMinute": 0.8,
-      "encodeSeconds": 26.1
+      "bytes": 792626,
+      "mbPerMinute": 0.9,
+      "encodeSeconds": 29.2
     }
   ],
-  "totalBytes": 34309528,
+  "totalBytes": 37107732,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -51,79 +51,169 @@
       "name": "idle",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 754,
+        "y": 150,
+        "width": 652,
+        "height": 1924
+      }
     },
     {
       "name": "talk",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.000020749040356883495
+      "loopSeam": 0.000020749040356883495,
+      "bounds": {
+        "x": 766,
+        "y": 156,
+        "width": 1032,
+        "height": 1918
+      }
     },
     {
       "name": "listen",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 741,
+        "y": 155,
+        "width": 647,
+        "height": 1919
+      }
     },
     {
       "name": "point",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 772,
+        "y": 156,
+        "width": 1147,
+        "height": 1918
+      }
     },
     {
       "name": "present",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 266,
+        "y": 156,
+        "width": 1645,
+        "height": 1918
+      }
     },
     {
       "name": "wave",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.024255628177196804
+      "loopSeam": 0.024255628177196804,
+      "bounds": {
+        "x": 772,
+        "y": 156,
+        "width": 1131,
+        "height": 1918
+      }
     },
     {
       "name": "thumbs-up",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 403,
+        "y": 156,
+        "width": 1359,
+        "height": 1918
+      }
     },
     {
       "name": "clap",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.017200954455856416
+      "loopSeam": 0.017200954455856416,
+      "bounds": {
+        "x": 735,
+        "y": 144,
+        "width": 653,
+        "height": 1930
+      }
     },
     {
       "name": "celebrate",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.020645295155099077
+      "loopSeam": 0.020645295155099077,
+      "bounds": {
+        "x": 624,
+        "y": 88,
+        "width": 1208,
+        "height": 1994
+      }
     },
     {
       "name": "shrug",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 557,
+        "y": 153,
+        "width": 1046,
+        "height": 1921
+      }
     },
     {
       "name": "think",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 772,
+        "y": 156,
+        "width": 624,
+        "height": 1918
+      }
     },
     {
       "name": "walk",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.01977383546010997
+      "loopSeam": 0.01977383546010997,
+      "bounds": {
+        "x": 738,
+        "y": 156,
+        "width": 742,
+        "height": 1918
+      }
     },
     {
       "name": "sit",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0
+      "loopSeam": 0,
+      "bounds": {
+        "x": 719,
+        "y": 156,
+        "width": 686,
+        "height": 1919
+      }
+    },
+    {
+      "name": "walk-across",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.03734827264239029,
+      "bounds": {
+        "x": 730,
+        "y": 156,
+        "width": 794,
+        "height": 1918
+      }
     }
   ],
   "info": {
@@ -147,7 +237,13 @@
           "start": 0,
           "end": 4
         },
-        "default": true
+        "default": true,
+        "bounds": {
+          "x": 754,
+          "y": 150,
+          "width": 652,
+          "height": 1924
+        }
       },
       "talk": {
         "start": 4,
@@ -157,8 +253,14 @@
           "end": 7.3
         },
         "speech": {
-          "moving": 37,
-          "still": 40.6
+          "moving": 39.466667,
+          "still": 43.066667
+        },
+        "bounds": {
+          "x": 766,
+          "y": 156,
+          "width": 1032,
+          "height": 1918
         }
       },
       "listen": {
@@ -167,6 +269,12 @@
         "loop": {
           "start": 8,
           "end": 11
+        },
+        "bounds": {
+          "x": 741,
+          "y": 155,
+          "width": 647,
+          "height": 1919
         }
       },
       "point": {
@@ -177,7 +285,13 @@
           "end": 13.4
         },
         "speech": {
-          "moving": 44.2
+          "moving": 46.666667
+        },
+        "bounds": {
+          "x": 772,
+          "y": 156,
+          "width": 1147,
+          "height": 1918
         }
       },
       "present": {
@@ -188,7 +302,13 @@
           "end": 15.9
         },
         "speech": {
-          "moving": 46.7
+          "moving": 49.166667
+        },
+        "bounds": {
+          "x": 266,
+          "y": 156,
+          "width": 1645,
+          "height": 1918
         }
       },
       "wave": {
@@ -199,7 +319,13 @@
           "end": 18
         },
         "speech": {
-          "moving": 49.2
+          "moving": 51.666667
+        },
+        "bounds": {
+          "x": 772,
+          "y": 156,
+          "width": 1131,
+          "height": 1918
         }
       },
       "thumbs-up": {
@@ -208,6 +334,12 @@
         "loop": {
           "start": 18.8,
           "end": 20.3
+        },
+        "bounds": {
+          "x": 403,
+          "y": 156,
+          "width": 1359,
+          "height": 1918
         }
       },
       "clap": {
@@ -216,6 +348,12 @@
         "loop": {
           "start": 21,
           "end": 22.5
+        },
+        "bounds": {
+          "x": 735,
+          "y": 144,
+          "width": 653,
+          "height": 1930
         }
       },
       "celebrate": {
@@ -224,6 +362,12 @@
         "loop": {
           "start": 23.2,
           "end": 24.7
+        },
+        "bounds": {
+          "x": 624,
+          "y": 88,
+          "width": 1208,
+          "height": 1994
         }
       },
       "shrug": {
@@ -234,7 +378,13 @@
           "end": 26.6
         },
         "speech": {
-          "moving": 51.2
+          "moving": 53.666667
+        },
+        "bounds": {
+          "x": 557,
+          "y": 153,
+          "width": 1046,
+          "height": 1921
         }
       },
       "think": {
@@ -243,6 +393,12 @@
         "loop": {
           "start": 27.5,
           "end": 29.5
+        },
+        "bounds": {
+          "x": 772,
+          "y": 156,
+          "width": 624,
+          "height": 1918
         }
       },
       "walk": {
@@ -251,6 +407,12 @@
         "loop": {
           "start": 30.5,
           "end": 31.5
+        },
+        "bounds": {
+          "x": 738,
+          "y": 156,
+          "width": 742,
+          "height": 1918
         }
       },
       "sit": {
@@ -259,6 +421,32 @@
         "loop": {
           "start": 33,
           "end": 36
+        },
+        "bounds": {
+          "x": 719,
+          "y": 156,
+          "width": 686,
+          "height": 1919
+        }
+      },
+      "walk-across": {
+        "start": 37,
+        "end": 39.466667,
+        "loop": {
+          "start": 37.666667,
+          "end": 38.666667
+        },
+        "travel": {
+          "intro": 345.1,
+          "loop": 1060,
+          "exit": 344.9,
+          "stop": 0.666667
+        },
+        "bounds": {
+          "x": 730,
+          "y": 156,
+          "width": 794,
+          "height": 1918
         }
       }
     },

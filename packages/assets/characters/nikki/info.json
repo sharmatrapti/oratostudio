@@ -35,8 +35,8 @@
         "end": 7.3
       },
       "speech": {
-        "moving": 37,
-        "still": 40.6
+        "moving": 39.466667,
+        "still": 43.066667
       },
       "bounds": {
         "x": 766,
@@ -67,7 +67,7 @@
         "end": 13.4
       },
       "speech": {
-        "moving": 44.2
+        "moving": 46.666667
       },
       "bounds": {
         "x": 772,
@@ -84,7 +84,7 @@
         "end": 15.9
       },
       "speech": {
-        "moving": 46.7
+        "moving": 49.166667
       },
       "bounds": {
         "x": 266,
@@ -101,7 +101,7 @@
         "end": 18
       },
       "speech": {
-        "moving": 49.2
+        "moving": 51.666667
       },
       "bounds": {
         "x": 772,
@@ -160,7 +160,7 @@
         "end": 26.6
       },
       "speech": {
-        "moving": 51.2
+        "moving": 53.666667
       },
       "bounds": {
         "x": 557,
@@ -209,6 +209,26 @@
         "y": 156,
         "width": 686,
         "height": 1919
+      }
+    },
+    "walk-across": {
+      "start": 37,
+      "end": 39.466667,
+      "loop": {
+        "start": 37.666667,
+        "end": 38.666667
+      },
+      "travel": {
+        "intro": 345.1,
+        "loop": 1060,
+        "exit": 344.9,
+        "stop": 0.666667
+      },
+      "bounds": {
+        "x": 730,
+        "y": 156,
+        "width": 794,
+        "height": 1918
       }
     }
   },

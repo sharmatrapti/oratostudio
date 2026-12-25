@@ -162,49 +162,55 @@ describe.skipIf(!packed)('Nikki actions in short scenes (WP 2.10)', () => {
     await session?.close()
   })
 
-  it.each(actions)('%s: visibly not idle, no seam at the cut in or at the loop wrap', async (name) => {
-    const a = info!.actions[name]!
-    const introFrames = Math.round((a.loop.start - a.start) * FPS)
-    const loopFrames = Math.round((a.loop.end - a.loop.start) * FPS)
-    const exitFrames = Math.round((a.end - a.loop.end) * FPS)
-    const duration = IDLE_SECONDS + (introFrames + 2 * loopFrames + exitFrames) / FPS
-    const scene = shortScene([{ name }], duration)
-    const resolved = resolveScene(scene)
-    el = resolved.scenes[0]!.elements.find((e) => e.id === 'c1')!
-    await session!.load(resolved)
-    const placed = el.sprite!.actions.map((x) => [x.name, x.from, x.to, x.loops])
-    expect(placed[0]).toEqual(['idle', 0, IDLE_SECONDS, 1])
-    expect(placed[1]![0]).toBe(name)
-    expect(placed[1]![1]).toBe(IDLE_SECONDS)
-    expect(placed[1]![3]).toBeGreaterThanOrEqual(2)
+  it.each(actions)(
+    '%s: visibly not idle, no seam at the cut in or at the loop wrap',
+    async (name) => {
+      const a = info!.actions[name]!
+      const introFrames = Math.round((a.loop.start - a.start) * FPS)
+      const loopFrames = Math.round((a.loop.end - a.loop.start) * FPS)
+      const exitFrames = Math.round((a.end - a.loop.end) * FPS)
+      const duration = IDLE_SECONDS + (introFrames + 2 * loopFrames + exitFrames) / FPS
+      // An action that crosses the frame needs a side to leave by (WP 2.14).
+      const walk = info!.actions[name]!.travel ? { to: 'right' } : {}
+      const scene = shortScene([{ name, ...walk }], duration)
+      const resolved = resolveScene(scene)
+      el = resolved.scenes[0]!.elements.find((e) => e.id === 'c1')!
+      await session!.load(resolved)
+      const placed = el.sprite!.actions.map((x) => [x.name, x.from, x.to, x.loops])
+      expect(placed[0]).toEqual(['idle', 0, IDLE_SECONDS, 1])
+      expect(placed[1]![0]).toBe(name)
+      expect(placed[1]![1]).toBe(IDLE_SECONDS)
+      expect(placed[1]![3]).toBeGreaterThanOrEqual(2)
 
-    // Scene frames: idle 0..119; the intro from 120; the first loop pass from 120 + intro,
-    // wrapping after loopFrames frames.
-    const cut = IDLE_SECONDS * FPS - 1
-    const loopStart = IDLE_SECONDS * FPS + introFrames
-    const wrap = loopStart + loopFrames - 1
-    const mid = loopStart + Math.floor(loopFrames / 2)
-    const idleUsual = await usualChange(60, 68)
-    const inner = Math.min(10, loopFrames - 4)
-    const loopUsual = await usualChange(loopStart + 2, loopStart + 2 + inner)
-    const idleFrame = await frameAt(at(60))
-    const actionFrame = await frameAt(at(mid))
-    const vsIdle = change(idleFrame, actionFrame)
-    const cutIn = await changeAcross(cut)
-    const loopWrap = await changeAcross(wrap)
-    writeFileSync(join(outDir, `${name}.png`), PNG.sync.write(actionFrame))
-    record(name, {
-      frames: { intro: introFrames, loop: loopFrames, exit: exitFrames },
-      changePerFrame: { idleUsual, loopUsual, cutIn, loopWrap },
-      vsIdle,
-    })
-    console.log(
-      `${name}: usual idle ${idleUsual.toFixed(3)} loop ${loopUsual.toFixed(3)}; cut in ${cutIn.toFixed(3)}, loop wrap ${loopWrap.toFixed(3)}; against idle ${vsIdle.toFixed(2)}`,
-    )
-    expect(vsIdle, `${name} against idle`).toBeGreaterThan(Math.max(1, 8 * idleUsual))
-    expect(cutIn, `${name}: idle to ${name}`).toBeLessThanOrEqual(allow(idleUsual))
-    expect(loopWrap, `${name}: loop wrap`).toBeLessThanOrEqual(allow(loopUsual))
-  }, 300_000)
+      // Scene frames: idle 0..119; the intro from 120; the first loop pass from 120 + intro,
+      // wrapping after loopFrames frames.
+      const cut = IDLE_SECONDS * FPS - 1
+      const loopStart = IDLE_SECONDS * FPS + introFrames
+      const wrap = loopStart + loopFrames - 1
+      const mid = loopStart + Math.floor(loopFrames / 2)
+      const idleUsual = await usualChange(60, 68)
+      const inner = Math.min(10, loopFrames - 4)
+      const loopUsual = await usualChange(loopStart + 2, loopStart + 2 + inner)
+      const idleFrame = await frameAt(at(60))
+      const actionFrame = await frameAt(at(mid))
+      const vsIdle = change(idleFrame, actionFrame)
+      const cutIn = await changeAcross(cut)
+      const loopWrap = await changeAcross(wrap)
+      writeFileSync(join(outDir, `${name}.png`), PNG.sync.write(actionFrame))
+      record(name, {
+        frames: { intro: introFrames, loop: loopFrames, exit: exitFrames },
+        changePerFrame: { idleUsual, loopUsual, cutIn, loopWrap },
+        vsIdle,
+      })
+      console.log(
+        `${name}: usual idle ${idleUsual.toFixed(3)} loop ${loopUsual.toFixed(3)}; cut in ${cutIn.toFixed(3)}, loop wrap ${loopWrap.toFixed(3)}; against idle ${vsIdle.toFixed(2)}`,
+      )
+      expect(vsIdle, `${name} against idle`).toBeGreaterThan(Math.max(1, 8 * idleUsual))
+      expect(cutIn, `${name}: idle to ${name}`).toBeLessThanOrEqual(allow(idleUsual))
+      expect(loopWrap, `${name}: loop wrap`).toBeLessThanOrEqual(allow(loopUsual))
+    },
+    300_000,
+  )
 
   it('renders the new actions chained as a draft MP4', async () => {
     const fresh = actions.filter((a) => !GATE_ACTIONS.has(a))
@@ -218,7 +224,10 @@ describe.skipIf(!packed)('Nikki actions in short scenes (WP 2.10)', () => {
     })
     const last = list[list.length - 1]!
     const scene = shortScene(
-      [...list.slice(0, -1), { name: last.name }],
+      [
+        ...list.slice(0, -1),
+        { name: last.name, ...(info!.actions[last.name]!.travel ? { to: 'right' } : {}) },
+      ],
       Math.round(duration * FPS) / FPS,
     )
     const out = join(outDir, 'nikki-actions-draft.mp4')
