@@ -1,6 +1,7 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 import { ASPECTS } from '@oratostudio/scene-schema'
+import { listCharacters, refreshCharacters } from '../characters.js'
 import type { Context } from '../context.js'
 import { description } from '../descriptions.js'
 import { guarded, ok } from '../errors.js'
@@ -67,8 +68,25 @@ export function registerProjectOpen(server: McpServer, ctx: Context): void {
           // so scene.json and snapshot 1 are the same bytes.
           if (ensureBaseline(project.dir, project.scene)) writeScene(project.dir, project.scene)
         }
+        // A character packed again since the project was made plays by its new timings.
+        const fresh = created
+          ? null
+          : refreshCharacters(project.scene, listCharacters(ctx.charactersDir))
+        if (fresh) {
+          project = { ...project, scene: fresh.scene }
+          writeScene(project.dir, project.scene)
+          snapshot(project.dir, project.scene, {
+            tool: 'project_open',
+            args,
+            summary: `updated ${fresh.names.join(', ')} to the current pack`,
+          })
+        }
         ctx.project = project
-        return ok({ created, ...summarize(project) })
+        return ok({
+          created,
+          ...summarize(project),
+          ...(fresh ? { charactersUpdated: fresh.names } : {}),
+        })
       }),
   )
 }

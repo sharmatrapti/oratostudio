@@ -3,7 +3,7 @@
 // message containing a nearest value; history undo and redo restore exact snapshots; the
 // resources answer. Examples of tools that need Chrome or ffprobe run in
 // tools.browser.test.ts and render_video's in tools.e2e.test.ts.
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { validateScene } from '@oratostudio/scene-schema'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -347,6 +347,24 @@ describe('resources (spec 6.2)', () => {
 })
 
 describe('character_add and character edits (WP 2.3)', () => {
+  it('opening a project brings a catalogue character to its current pack', async () => {
+    const { h: harness, dir } = await openFixture()
+    await harness.call('character_add', { asset: 'nikki', actions: ['wave'], id: 'n' })
+    // As if the character had been packed again since: every action somewhere else in the video.
+    const file = join(dir, 'scene.json')
+    const now = JSON.parse(readFileSync(file, 'utf8'))
+    const old = structuredClone(now)
+    const nikki = old.assets.find((a: { id: string }) => a.id === 'nikki')
+    nikki.meta.actions.wave.start -= 0.1
+    delete nikki.meta.actions['walk-across']
+    writeFileSync(file, JSON.stringify(old))
+    const r = await harness.call('project_open', { path: dir })
+    expect(r.json).toMatchObject({ charactersUpdated: ['nikki'] })
+    expect(sceneOnDisk(dir)).toEqual(validateScene(now))
+    const again = await harness.call('project_open', { path: dir })
+    expect(again.json).not.toHaveProperty('charactersUpdated')
+  })
+
   it('a catalogue name adds the asset once and places the character with its actions', async () => {
     const { h: harness, dir } = await openFixture()
     let r = await harness.call('character_add', { asset: 'nikki', actions: ['wave', 'talk'] })

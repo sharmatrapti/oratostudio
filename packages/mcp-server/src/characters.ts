@@ -1,7 +1,14 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { isDeepStrictEqual } from 'node:util'
 import { assetsDir } from '@oratostudio/render-host'
-import { parseCharacterInfo, type AssetT, type CharacterInfoT } from '@oratostudio/scene-schema'
+import {
+  parseCharacterInfo,
+  parseScene,
+  type AssetT,
+  type CharacterInfoT,
+  type Scene,
+} from '@oratostudio/scene-schema'
 
 // The character catalogue (spec 07, 6.2 `assets://characters` and 9.1): one folder per
 // character under packages/assets/characters/<name>/ with info.json, the alpha video at one or
@@ -162,6 +169,31 @@ export function catalogueAsset(c: CharacterFolder): AssetT {
     src: `assets://characters/${c.name}/${c.video}`,
     meta: characterMeta(c.info, {}, variantsFor(c, `assets://characters/${c.name}/`)),
   }
+}
+
+/**
+ * The scene with its catalogue characters as they are packed now (WP 2.14). A project keeps a copy
+ * of a character's timings, while the video it plays is the catalogue's own: after a new pack the
+ * old numbers point at other frames. Null when nothing differs, or when the scene plays an action
+ * the character no longer has, so the project still opens.
+ */
+export function refreshCharacters(
+  scene: Scene,
+  catalogue: CatalogueEntry[],
+): { scene: Scene; names: string[] } | null {
+  const names: string[] = []
+  const assets = scene.assets.map((a) => {
+    const name = /^assets:\/\/characters\/([^/]+)\//.exec(a.src)?.[1]
+    const entry = a.kind === 'character2d' && catalogue.find((c) => c.name === name)
+    if (!entry || !isUsable(entry)) return a
+    const now = { ...a, ...catalogueAsset(entry), id: a.id }
+    if (isDeepStrictEqual(now, a)) return a
+    names.push(entry.name)
+    return now
+  })
+  if (names.length === 0) return null
+  const r = parseScene({ ...scene, assets })
+  return r.ok ? { scene: r.scene, names } : null
 }
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000
