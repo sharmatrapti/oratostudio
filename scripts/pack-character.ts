@@ -296,7 +296,21 @@ export interface ValidationResult {
   /** Opaque pixels of the home pose; differences are shares of this area. */
   homeArea: number
   /** Per action: difference from the home pose at the first and last frame, and at the loop wrap. */
-  actions: { name: string; startDiff: number; endDiff: number; loopSeam: number }[]
+  actions: {
+    name: string
+    startDiff: number
+    endDiff: number
+    loopSeam: number
+    /** Everything drawn over the action's frames, in source pixels (`bounds` in info.json). */
+    bounds: Rect | null
+  }[]
+}
+
+export interface Rect {
+  x: number
+  y: number
+  width: number
+  height: number
 }
 
 const COMPARE_MAX = 540
@@ -308,6 +322,7 @@ interface Frame {
   sh: number
   area: number
   ground: number | null
+  bounds: Rect | null
 }
 
 /**
@@ -350,14 +365,39 @@ function downsample(png: PNG): { data: Uint8Array; w: number; h: number; area: n
   return { data: out, w, h, area }
 }
 
-/** The lowest row with an opaque pixel (alpha >= 128): where the feet are. */
-function lowestOpaqueRow(png: PNG): number | null {
+/** The rectangle of the opaque pixels (alpha >= 128); its last row is where the feet are. */
+export function opaqueRect(png: PNG): Rect | null {
   const { width, height, data } = png
-  for (let y = height - 1; y >= 0; y--) {
-    let i = y * width * 4 + 3
-    for (let x = 0; x < width; x++, i += 4) if (data[i]! >= 128) return y
+  let x0 = width
+  let x1 = -1
+  let y0 = -1
+  let y1 = -1
+  for (let y = 0; y < height; y++) {
+    const row = y * width * 4 + 3
+    let a = 0
+    while (a < width && data[row + a * 4]! < 128) a++
+    if (a === width) continue
+    let b = width - 1
+    while (data[row + b * 4]! < 128) b--
+    if (y0 < 0) y0 = y
+    y1 = y
+    x0 = Math.min(x0, a)
+    x1 = Math.max(x1, b)
   }
-  return null
+  return y0 < 0 ? null : { x: x0, y: y0, width: x1 - x0 + 1, height: y1 - y0 + 1 }
+}
+
+/** The smallest rectangle holding both. */
+export function union(a: Rect | null, b: Rect | null): Rect | null {
+  if (!a || !b) return a ?? b
+  const x = Math.min(a.x, b.x)
+  const y = Math.min(a.y, b.y)
+  return {
+    x,
+    y,
+    width: Math.max(a.x + a.width, b.x + b.width) - x,
+    height: Math.max(a.y + a.height, b.y + b.height) - y,
+  }
 }
 
 function load(file: string, width: number, height: number): Frame {
@@ -373,7 +413,9 @@ function load(file: string, width: number, height: number): Frame {
     )
   }
   const s = downsample(png)
-  return { png, small: s.data, sw: s.w, sh: s.h, area: s.area, ground: lowestOpaqueRow(png) }
+  const bounds = opaqueRect(png)
+  const ground = bounds ? bounds.y + bounds.height - 1 : null
+  return { png, small: s.data, sw: s.w, sh: s.h, area: s.area, ground, bounds }
 }
 
 /** Pixels that differ between two frames, as a share of `area` (the character's size). */
@@ -442,6 +484,7 @@ export function validateFrames(
       .filter((t) => t.of === a.name)
       .map((t) => ({ name: t.name, files: frames.get(t.name)!, changed: false, wrong: false }))
     let prev: Frame | null = null
+    let bounds: Rect | null = null
     let first: Frame | null = null
     let loopFirst: Frame | null = null
     const loopSteps: number[] = []
@@ -452,6 +495,7 @@ export function validateFrames(
       const frameNo = a.frames[0] + i
       const f = i === 0 && a.default ? home : load(files[i]!, width, height)
       if (i === 0) first = f
+      bounds = union(bounds, f.bounds)
       for (const t of twins) {
         if (t.wrong) continue
         const change = mouthChange(f, load(t.files[i]!, width, height))
@@ -526,7 +570,7 @@ export function validateFrames(
         })
       }
     }
-    perAction.push({ name: a.name, startDiff, endDiff, loopSeam })
+    perAction.push({ name: a.name, startDiff, endDiff, loopSeam, bounds })
   }
   return { errors, warnings, homeGround: home.ground, homeArea: area, actions: perAction }
 }
@@ -705,6 +749,7 @@ export function packCharacter(src: string, opts: PackOptions = {}): PackReport {
   // The ground line the renderer anchors on is where the feet are drawn, measured on the home
   // pose: feet nearer the camera than the character's centre sit below setup_scene's line.
   if (typeof file.groundY !== 'number' && v.homeGround !== null) plan.info.groundY = v.homeGround
+  for (const a of v.actions) if (a.bounds) plan.info.actions[a.name]!.bounds = a.bounds
   const crf = opts.crf ?? file.encode?.crf ?? 24
   const keyframes = opts.keyframes ?? file.encode?.keyframes ?? file.fps
   const out = opts.out ?? join(src, 'packed', file.name)

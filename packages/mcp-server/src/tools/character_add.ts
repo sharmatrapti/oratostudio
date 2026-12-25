@@ -18,6 +18,7 @@ const ActionArg = z.union([
   z.object({
     name: z.string(),
     duration: z.union([z.number().positive(), z.literal('auto')]).optional(),
+    finish: z.boolean().optional(),
   }),
 ])
 
@@ -36,7 +37,7 @@ export const characterAddInput = {
     .array(ActionArg)
     .min(1)
     .describe(
-      'In order. A name alone plays one pass (intro, one loop, exit); {name, duration} in seconds snaps to whole loops so every cut lands on a loop boundary; the last action fills the element.',
+      'In order. A name alone plays one pass (intro, one loop, exit); {name, duration} in seconds snaps to whole loops so every cut lands on a loop boundary; the last action fills the element. finish: true plays an action to its end (sit, then stand up again).',
     ),
   mirror: z
     .boolean()

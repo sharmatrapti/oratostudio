@@ -161,6 +161,95 @@ describe('drawn text sits on the resolved box', () => {
   })
 })
 
+describe('text background panel (WP 2.13)', () => {
+  /** Black page, a white panel with black text at 1080p; the drawn frame as pixels. */
+  async function panelFrame(t: number, extra: object = {}, radius = 40) {
+    const scene = validateScene({
+      version: 1,
+      settings: { aspect: '16:9', background: '#000000' },
+      scenes: [
+        {
+          id: 's1',
+          duration: 3,
+          elements: [
+            {
+              id: 'm',
+              type: 'text',
+              text: 'Make her jacket orange',
+              role: 'subtitle',
+              color: '#000000',
+              background: { color: '#ffffff', padding: 40, radius },
+              timeline: { start: 0, duration: 'until end' },
+              placement: { slot: 'split-left' },
+              ...extra,
+            },
+          ],
+        },
+      ],
+    })
+    const { resolved } = await resolveWithPage(session, scene)
+    await session.load(resolved, { force: true })
+    const b64 = await session.page.evaluate(async (time) => {
+      await window.renderer.seek(time)
+      return window.renderer.captureBase64()
+    }, t)
+    const png = PNG.sync.read(Buffer.from(b64, 'base64'))
+    const box = resolved.scenes[0]!.elements[0]!.box
+    const lum = (x: number, y: number) => png.data[(Math.round(y) * png.width + Math.round(x)) * 4]!
+    return { png, box, lum }
+  }
+
+  it('fills its box, rounds the corners and keeps the words inside the padding', async () => {
+    const { png, box, lum } = await panelFrame(1)
+    const [x1, y1] = [box.x + box.w, box.y + box.h]
+    // White just inside each edge, black just outside, black at the cut corners.
+    expect(lum(box.x + box.w / 2, box.y + 4)).toBe(255)
+    expect(lum(box.x + 4, box.y + box.h / 2)).toBe(255)
+    expect(lum(x1 - 4, box.y + box.h / 2)).toBe(255)
+    expect(lum(box.x - 3, box.y + box.h / 2)).toBe(0)
+    expect(lum(x1 + 3, box.y + box.h / 2)).toBe(0)
+    for (const [x, y] of [
+      [box.x + 3, box.y + 3],
+      [x1 - 4, box.y + 3],
+      [box.x + 3, y1 - 4],
+      [x1 - 4, y1 - 4],
+    ] as const) {
+      expect(lum(x, y)).toBe(0)
+    }
+    // Every dark pixel of the panel's middle band is a letter, 40 px or more from the sides.
+    let [min, max] = [Infinity, -Infinity]
+    for (let y = Math.ceil(box.y + 42); y < y1 - 42; y++) {
+      for (let x = Math.ceil(box.x + 3); x < x1 - 3; x++) {
+        if (png.data[(y * png.width + x) * 4]! < 100) {
+          min = Math.min(min, x)
+          max = Math.max(max, x)
+        }
+      }
+    }
+    expect(min).toBeGreaterThanOrEqual(box.x + 39)
+    expect(max).toBeLessThanOrEqual(x1 - 39)
+    // The words are centred in the panel.
+    expect(Math.abs(min - box.x - (x1 - max))).toBeLessThan(8)
+  })
+
+  it('at rest a split text looks the same as a whole one, over the same panel', async () => {
+    const whole = await panelFrame(2)
+    const split = await panelFrame(2, {
+      animations: [{ type: 'in', preset: 'slide-top', split: { by: 'word', stagger: 0.08 } }],
+    })
+    const { width, height } = whole.png
+    const diff = pixelmatch(whole.png.data, split.png.data, undefined, width, height, {
+      threshold: PIXEL_THRESHOLD,
+    })
+    expect(diff / (width * height)).toBeLessThan(MAX_DIFF_RATIO)
+  })
+
+  it('grows with its words when it scales in: the panel is never drawn alone at full size', async () => {
+    const early = await panelFrame(0.12, { animations: [{ type: 'in', preset: 'scale-up' }] })
+    expect(early.lum(early.box.x + 4, early.box.y + early.box.h / 2)).toBe(0)
+  })
+})
+
 describe('guides overlay', () => {
   it('matches its golden frame', async () => {
     const scene = loadScene('ten-edits-start.json')

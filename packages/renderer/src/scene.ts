@@ -142,8 +142,19 @@ export class SceneGraph {
           const drawn = drawnObjects(m)
           if (e.source.opacity !== undefined) for (const o of drawn) o.opacity = e.source.opacity
           // Compiled after the object's resting pose is final (spec 3.3).
-          const animator = compileElementAnimations(e, drawn, this.timeline, frame)
-          if (animator) m.animator = animator
+          const compile = (o: FabricObject[]) =>
+            compileElementAnimations(e, o, this.timeline, frame)
+          const animator = compile(m.parts ?? [m.object])
+          const backing = m.backing ? compile([m.backing]) : null
+          if (animator && backing) {
+            m.animator = {
+              targets: [...backing.targets, ...animator.targets],
+              apply() {
+                backing.apply()
+                animator.apply()
+              },
+            }
+          } else if (animator) m.animator = animator
           return m
         }),
       ),

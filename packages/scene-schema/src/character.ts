@@ -26,6 +26,18 @@ export const CharacterAction = z
         height: z.number().positive(),
       })
       .optional(),
+    /**
+     * The smallest rectangle that holds everything drawn in the action, in source pixels: what
+     * the layout check measures, since most of a character's frame is empty (WP 2.13).
+     */
+    bounds: z
+      .object({
+        x: z.number().min(0),
+        y: z.number().min(0),
+        width: z.number().positive(),
+        height: z.number().positive(),
+      })
+      .optional(),
     /** The action played when an element names none (one per character). */
     default: z.boolean().optional(),
     /**
@@ -154,6 +166,8 @@ export interface ActionSpec {
   name: string
   /** Seconds, or 'auto' (one pass). Omitted means 'auto'. */
   duration?: number | 'auto' | undefined
+  /** Play the exit even when nothing different follows. */
+  finish?: boolean | undefined
 }
 
 export type SegmentKind = 'intro' | 'loop' | 'exit'
@@ -212,6 +226,10 @@ export class CharacterError extends Error {
  *   `actions[i].from..to`.
  * - 'auto' (or no duration) is one pass: intro, one loop, exit if the next differs.
  * - The last action never exits; its loop fills to the element's end, cut wherever that falls.
+ * - `finish` plays the exit whatever follows. On the last action the loop passes are as many as
+ *   fit before it, and the time left after it is filled by the resting action: the default one,
+ *   or while speaking the first one the character can speak in (D18). That action is added to
+ *   `actions`, so the caller sees it.
  * - If the list overruns the element, the tail is cut and the cut action has `truncated`.
  * - An action with no `loop` loops over its whole range.
  */
@@ -225,7 +243,13 @@ export function buildSpriteTimeline(
   const toF = (s: number) => Math.round(s * fps)
   const toS = (f: number) => Math.round((f / fps) * 1e6) / 1e6
   const names = Object.keys(info.actions)
-  const list = actions.length > 0 ? actions : [{ name: defaultAction(info) }]
+  const list: ActionSpec[] = actions.length > 0 ? [...actions] : [{ name: defaultAction(info) }]
+  const asked = list.length
+  if (list[asked - 1]!.finish) {
+    const rest = defaultAction(info)
+    const speaking = options.speech ? speakingActions(info.actions) : []
+    list.push({ name: !options.speech || speaking.includes(rest) ? rest : (speaking[0] ?? rest) })
+  }
   const totalF = Math.max(0, toF(duration))
 
   const segments: SpriteSegment[] = []
@@ -269,11 +293,12 @@ export function buildSpriteTimeline(
     const loopF = Math.max(1, loopEndF - loopStartF)
     const exitF = endF - loopEndF
 
-    const sameAsPrev = i > 0 && list[i - 1]!.name === spec.name
+    const prev = list[i - 1]
+    const continues = prev !== undefined && prev.name === spec.name && !prev.finish
     const last = i === list.length - 1
-    const differsNext = !last && list[i + 1]!.name !== spec.name
-    const intro = sameAsPrev ? 0 : introF
-    const exit = differsNext ? exitF : 0
+    const exits = spec.finish === true || (!last && list[i + 1]!.name !== spec.name)
+    const intro = continues ? 0 : introF
+    const exit = exits ? exitF : 0
 
     const remainingF = totalF - cursor
     let loops: number
@@ -282,6 +307,8 @@ export function buildSpriteTimeline(
       loops = Math.max(1, Math.ceil((remainingF - intro) / loopF))
     } else if (typeof spec.duration === 'number') {
       loops = Math.max(1, Math.round((toF(spec.duration) - intro - exit) / loopF))
+    } else if (spec.finish && i === asked - 1) {
+      loops = Math.max(1, Math.floor((remainingF - intro - exit) / loopF))
     } else {
       loops = 1
     }

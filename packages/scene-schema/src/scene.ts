@@ -198,6 +198,8 @@ export const Character2dElement = Drawn.extend({
       z.object({
         name: z.string(),
         duration: z.union([z.number().positive(), z.literal('auto')]).optional(),
+        /** Play the action to its end (sit, then stand up) even when nothing different follows. */
+        finish: z.boolean().optional(),
       }),
     )
     .min(1),

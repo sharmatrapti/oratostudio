@@ -66,8 +66,16 @@ export interface ResolvedElement {
   fill?: string
   /** Shape stroke with its colour resolved. */
   stroke?: { color: string; width: number }
-  /** Text background colour resolved (padding and radius stay on `source`). */
+  /** Text background colour resolved. */
   textBackground?: string
+  /**
+   * Text background drawn as one panel (WP 2.13): `box` is the panel, the glyphs sit `padding`
+   * inside it, both in frame pixels after `scale`. Absent when neither is given: the colour is
+   * then painted line by line behind the words, like a highlighter.
+   */
+  textPanel?: { padding: number; radius: number }
+  /** Character: what is really drawn inside `box` over its actions; absent when not known. */
+  drawn?: PxBox
   asset?: string
   /** Character: the action list as video seeks over the element's span (9.1). */
   sprite?: SpriteTimeline
@@ -99,6 +107,29 @@ function characterInfo(a: AssetT | undefined): CharacterInfoT | null {
   if (a.meta.seatY !== undefined) info.seatY = a.meta.seatY
   if (a.meta.tint) info.tint = a.meta.tint
   return info
+}
+
+/** The part of a character's box its body covers over the named actions, or null when unknown. */
+function drawnBounds(
+  info: CharacterInfoT,
+  played: string[],
+  box: PxBox,
+  mirror: boolean,
+): PxBox | null {
+  const all = played.map((n) => info.actions[n]?.bounds)
+  if (all.length === 0 || all.some((b) => !b)) return null
+  const x0 = Math.min(...all.map((b) => b!.x))
+  const y0 = Math.min(...all.map((b) => b!.y))
+  const x1 = Math.max(...all.map((b) => b!.x + b!.width))
+  const y1 = Math.max(...all.map((b) => b!.y + b!.height))
+  const { width: W, height: H } = info.size
+  const left = mirror ? W - x1 : x0
+  return {
+    x: box.x + (left / W) * box.w,
+    y: box.y + (y0 / H) * box.h,
+    w: ((x1 - x0) / W) * box.w,
+    h: ((y1 - y0) / H) * box.h,
+  }
 }
 
 export interface ResolvedAudio {
@@ -426,8 +457,9 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
   ): { w: number; h: number; fit?: 'cover' | 'contain'; text?: TextLayout } => {
     switch (el.type) {
       case 'text': {
-        const t = layoutText(el, frame.w, frame.h)
-        return { w: t.w, h: t.h, text: t }
+        const pad = (el.background?.padding ?? 0) * scaleH
+        const t = layoutText(el, Math.max(1, frame.w - 2 * pad), Math.max(1, frame.h - 2 * pad))
+        return { w: t.w + 2 * pad, h: t.h + 2 * pad, text: t }
       }
       case 'image':
       case 'video': {
@@ -568,7 +600,14 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
     if (content.text) out.text = content.text
     if (el.type === 'text') {
       out.color = color(el.color ?? 'fg')
-      if (el.background) out.textBackground = color(el.background.color)
+      if (el.background) {
+        out.textBackground = color(el.background.color)
+        const { padding, radius } = el.background
+        const k = scaleH * (p.scale ?? 1)
+        if (padding > 0 || radius > 0) {
+          out.textPanel = { padding: r3(padding * k), radius: r3(radius * k) }
+        }
+      }
     }
     if (el.type === 'shape') {
       out.fill = color(el.fill)
@@ -588,6 +627,11 @@ export function resolveScene(scene: Scene, opts: ResolveOptions = {}): ResolvedS
         (info?.facing === 'right' && p.slot === 'character-right') ||
         (info?.facing === 'left' && p.slot === 'character-left')
       out.mirror = facesAway !== (el.mirror ?? false)
+      if (info && out.sprite) {
+        const played = [...new Set(out.sprite.actions.map((x) => x.name))]
+        const drawn = drawnBounds(info, played, out.box, out.mirror)
+        if (drawn) out.drawn = roundBox(drawn)
+      }
       if (a) out.characterFile = pickCharacterFile(a, out.box.w)
     }
     if (p.stack) out.stackChildren = [...p.stack.with]

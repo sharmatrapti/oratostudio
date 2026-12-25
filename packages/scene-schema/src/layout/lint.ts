@@ -44,6 +44,34 @@ export function sectionAt(scene: ResolvedScene, t: number): ResolvedSceneSection
   return active
 }
 
+/** What an element covers on screen: a character's body where known, not its empty frame. */
+const covered = (e: ResolvedElement): PxBox => e.drawn ?? e.box
+
+/** Slots in this section that hold a character: a picture put in one is that character's prop. */
+function characterSlots(sec: ResolvedSceneSection): Set<string> {
+  return new Set(sec.elements.flatMap((e) => (e.type === 'character2d' && e.slot ? [e.slot] : [])))
+}
+
+/** Share of `b` (0 to 1) a shape drawn earlier must cover to count as the panel behind it. */
+const PANEL_COVERS = 0.95
+
+/**
+ * Overlaps made on purpose (WP 2.13): a character with a picture in its own slot (the chair it
+ * sits on, a desk in front), and a text on a shape drawn before it that covers all of it.
+ * `a` is drawn before `b`.
+ */
+function meantToOverlap(a: ResolvedElement, b: ResolvedElement): boolean {
+  const types = [a.type, b.type]
+  if (types.includes('character2d') && types.includes('image')) {
+    return a.slot !== null && a.slot === b.slot
+  }
+  return (
+    a.type === 'shape' &&
+    b.type === 'text' &&
+    intersection(a.box, b.box) >= PANEL_COVERS * area(b.box)
+  )
+}
+
 function visibleAt(el: ResolvedElement, t: number): boolean {
   return el.start <= t && t < el.end
 }
@@ -149,6 +177,7 @@ export function lint(scene: ResolvedScene, t: number): LayoutReport {
   }))
   const visible = sec.elements.filter((e) => visibleAt(e, t))
   const groups = stackGroups(sec)
+  const propSlots = characterSlots(sec)
 
   // overlap: every pair, minus stack siblings, full-bleed and captions (5.3).
   const overlapCandidates = visible.filter((e) => e.slot !== 'full-bleed' && e.type !== 'captions')
@@ -157,9 +186,10 @@ export function lint(scene: ResolvedScene, t: number): LayoutReport {
       const a = overlapCandidates[i]!
       const b = overlapCandidates[j]!
       if (groups.get(a.id)?.has(b.id)) continue
-      const inter = intersection(a.box, b.box)
+      if (meantToOverlap(a, b)) continue
+      const inter = intersection(covered(a), covered(b))
       if (inter === 0) continue
-      const pct = (100 * inter) / Math.min(area(a.box), area(b.box))
+      const pct = (100 * inter) / Math.min(area(covered(a)), area(covered(b)))
       if (pct >= MIN_OVERLAP_PCT)
         issues.push({ kind: 'overlap', a: a.id, b: b.id, areaPct: r1(pct) })
     }
@@ -174,8 +204,11 @@ export function lint(scene: ResolvedScene, t: number): LayoutReport {
         needed: e.text.lines,
       })
     }
-    if (e.slot !== 'full-bleed') {
-      for (const side of outside(e.box, SAFE_PCT, W, H)) {
+    const isProp = e.type === 'image' && e.slot !== null && propSlots.has(e.slot)
+    if (e.slot !== 'full-bleed' && !isProp) {
+      // An open hand may pass the safe line; a body that leaves the picture is a fault.
+      const margin = e.drawn ? 0 : SAFE_PCT
+      for (const side of outside(covered(e), margin, W, H)) {
         // Characters are bottom-anchored and cut at the waist by design (5.1).
         if (side === 'bottom' && e.type === 'character2d') continue
         issues.push({ kind: 'outsideSafe', id: e.id, side })

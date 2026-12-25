@@ -812,3 +812,9 @@ What the app made awkward, none of it changed yet:
 - **An action cannot be asked to finish.** The last action of an element never plays its exit, so standing up from `sit` needed a second action after it that never starts.
 - **Layout reports expected overlaps**: a character with its chair, text with the shape behind it, and the empty margin of a character's frame counted as outside the safe area. Six real scenes gave 15 issues and none was a fault.
 - **A character has no size word.** She fills 65% of the height by default; 1.3 was set through `placement.scale`.
+
+## 2026-12-25, dev laptop, WP 2.13: the first video's three faults fixed, and where render time goes
+
+- **Fixed:** a text `background` with `padding` or `radius` is one panel, part of the text's box; `finish: true` plays an action to its end; the layout check measures a character by its body (`bounds` per action in `info.json`, measured from the 1,110 rendered frames without repacking the video) and knows a prop and a panel. The Nikki intro rebuilt with them (`videos/nikki-intro-wp213`, not rendered) has 0 layout issues, against 15, with one element per message box and no action that never starts.
+- **Render time per frame at 1080p** (seek and draw in the page, the intro's scenes, `mid` with its mask): 68.8 ms with Nikki, 68.6 ms with Nikki on the chair, 181.6 ms in a crossfade between two Nikkis.
+- **Forward decoding, trial** (150 frames of `mid`, `VideoDecoder`, software): colour 1.22 ms, alpha 1.04 ms, mask alpha 0.82 ms a frame, about 3.1 ms for the three run one after another; hardware decoding was slower for each (1.3 to 1.8 ms). The demuxer started for WP 2.11 read both files (1590 frames, 53 keyframes, alpha on every frame) in under 3 ms. So almost all of the 69 ms is the `<video>` seek. Joining colour and alpha and drawing are not in these numbers.

@@ -13,6 +13,8 @@ export interface SceneElement {
   object: FabricObject
   /** The objects actually drawn when they are not `[object]`: text fragments (WP 1.2). */
   parts?: FabricObject[]
+  /** Drawn under the parts and animated whole, not as one of them: a split text's panel. */
+  backing?: FabricObject
   /** Set by the scene graph on every seek. */
   visible?: boolean
   /** The element's compiled animations, if any (WP 1.2). */
@@ -23,7 +25,8 @@ export interface SceneElement {
 
 /** The Fabric objects the canvas draws for an element. */
 export function drawnObjects(el: SceneElement): FabricObject[] {
-  return el.parts ?? [el.object]
+  const drawn = el.parts ?? [el.object]
+  return el.backing ? [el.backing, ...drawn] : drawn
 }
 
 export interface Anchoring {
