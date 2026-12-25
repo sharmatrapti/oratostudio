@@ -38,6 +38,9 @@ When a step changes, edit it here with a date.
 
 ## Rules learned on the way
 
+- **A named fault becomes a check.** When the owner names a fault that can be measured (a lean, a bent knee, hair
+  that slides), it is added to the lesson checks (spec 07 section 9.1, `LESSON_LIMITS`) with a test that plants it,
+  so the build finds it next time. Faults of taste stay with the owner.
 - **One action per review.** A review clip shows only the action in work.
 - **Frames and numbers can be checked by the tools; motion is judged by the owner.** Still frames and joint
   measurements catch faults, but rhythm and feel are decided by watching the clip.

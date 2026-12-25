@@ -1,6 +1,13 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { drawnIssues, loadDrawn, maskOf, type DrawnAction } from './drawn.ts'
+import {
+  drawnIssues,
+  lessonIssues,
+  loadDrawn,
+  maskOf,
+  type DrawnAction,
+  type DrawnBody,
+} from './drawn.ts'
 import { loadPuppet } from './render-puppet.ts'
 
 // WP 2.14: Nikki's walk across the frame is drawn by a module; the motion rules read its feet.
@@ -50,5 +57,70 @@ describe('an action drawn by a module', () => {
     expect(m).toBe(
       '<svg a="1"><rect width="100%" height="100%" fill="black"/><g fill="black"><circle r="1"/></g><g data-tint="1"><g><path fill="none" stroke="white"/></g></g><path fill="black"/></svg>',
     )
+  })
+})
+
+// The lesson checks: each fault the owner named on review, planted and found (docs/09, spec 9.1).
+describe('the lesson checks', () => {
+  const lessons = (d: DrawnAction) => lessonIssues(d, range, entry.travel)
+  const posed = (change: (i: number, b: DrawnBody) => Partial<DrawnBody>): DrawnAction => ({
+    ...walk,
+    body: (i) => {
+      const b = walk.body!(i)
+      return { ...b, ...change(i, b) }
+    },
+  })
+  it("finds nothing in Nikki's approved walk", () => {
+    expect(lessons(walk)).toEqual([])
+  })
+  it('finds a body bent forward and a head off level, unless the frame means it', () => {
+    expect(lessons(posed((i) => (i === 30 ? { lean: 14 } : {})))).toEqual([
+      'her body leans 14.0 degrees at frame 2631 (allowed 6): shoulders belong over the hips',
+    ])
+    expect(lessons(posed((i) => (i === 30 ? { head: -11 } : {}))).join()).toMatch(
+      /head is tipped 11.0 degrees at frame 2631/,
+    )
+    expect(lessons(posed((i) => (i === 30 ? { lean: 14, meant: ['lean'] } : {})))).toEqual([])
+  })
+  it('finds hair that slides on her head, and hair that moves on a still body', () => {
+    const slid = posed((i, b) => ({ hair: b.hair.map((h) => ({ ...h, dx: h.dx + 4 })) }))
+    expect(lessons(slid).join()).toMatch(/hair on the crown or round the face moves 4.0 px/)
+    const still = posed((i, b) => ({
+      lean: 0,
+      head: 0,
+      hip: [0, 1190],
+      shoulders: 0,
+      hair: b.hair.map((h) => (h.rooted ? h : { ...h, dx: (i % 2) * 6 })),
+    }))
+    expect(lessons(still).join()).toMatch(/hair moves at frame \d+ while her body has been still/)
+  })
+  it('finds legs that stay bent and an upper body that is locked', () => {
+    const bent: DrawnAction = {
+      ...walk,
+      track: (i) => {
+        const t = walk.track(i)
+        return Object.fromEntries(
+          Object.entries(t).map(([k, f]) => [k, { ...f, knee: f.knee + 20 }]),
+        )
+      },
+    }
+    const found = lessons(bent).join('\n')
+    expect(found).toMatch(/near knee is bent \d+ degrees as the foot lands/)
+    expect(found).toMatch(/far leg never straightens while it carries her/)
+    const locked = posed(() => ({
+      shoulders: 0,
+      arms: [0, 0].map(() => ({ swing: 5, elbow: -10 })),
+    }))
+    expect(lessons(locked)).toEqual([
+      'her shoulders turn only 0 px through a stride (at least 20): a locked body reads as stiff',
+      'the near arm swings only 0 degrees through a stride (at least 30)',
+      'the near elbow bends only 0 degrees through a stride (at least 6)',
+      'the far arm swings only 0 degrees through a stride (at least 30)',
+      'the far elbow bends only 0 degrees through a stride (at least 6)',
+    ])
+  })
+  it('says so when a drawing does not report its body', () => {
+    const bare: DrawnAction = { frame: walk.frame, travel: walk.travel, track: walk.track }
+    expect(lessons(bare).join()).toMatch(/does not say where the body is/)
   })
 })

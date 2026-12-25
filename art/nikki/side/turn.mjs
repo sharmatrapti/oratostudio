@@ -270,6 +270,13 @@ const teeth = shape(
 const lip = line('M 995 572 Q 1080 594 1165 572', 'M 1164 578 Q 1204 602 1249 600'),
   nose = line('M 1062 542 Q 1080 560 1098 542', 'M 1238 560 Q 1236 570 1246 574')
 const browL = line('M 954 398 Q 1004 368 1058 392', 'M 1146 388 Q 1178 362 1218 384')
+/** How far the hair at (x, y) of the side head hangs from its place at phase w: only the ends, late. */
+const swayAt = (x, y, w) => {
+  const g = sm((y - 430) / 290) * clamp((1090 - x) / 150, 0, 1)
+  return [g * (9 * Math.cos(2 * w - 2.3) + 4 * Math.cos(w - 1)), g * 7 * Math.cos(2 * w - 1.7)]
+}
+/** A curl is rooted when it sits on the crown, the fringe or round the face (spec 07, 9.1). */
+const rooted = (x, y) => y <= 440 || x >= 1090
 export function head(u0, rot, w, blink) {
   const u = u0 // w: the hair's phase in the step
   const curl = ([ax, ay, ar, bx, by, br]) => {
@@ -277,9 +284,9 @@ export function head(u0, rot, w, blink) {
       y = by
     const u = ax > 1190 && by < 530 && bx < 1160 ? sm(u0 * 1.7) : u0
     {
-      const g = sm((y - 430) / 290) * clamp((1090 - x) / 150, 0, 1)
-      x += g * (9 * Math.cos(2 * w - 2.3) + 4 * Math.cos(w - 1))
-      y += g * 7 * Math.cos(2 * w - 1.7)
+      const [dx, dy] = swayAt(x, y, w)
+      x += dx
+      y += dy
     }
     x = sideX(x)
     return `<circle cx="${n1(lerp(ax, x, u))}" cy="${n1(lerp(ay, y, u))}" r="${n1(lerp(ar, br, u))}"/>`
@@ -562,4 +569,30 @@ export function track(i) {
       }
     }
   return { near: read(m.near, 1008, p), far: read(m.far, 1152, p + 0.5) }
+}
+/** What the lesson checks read on frame i: posture, the turn of the upper body, the arms, the hair. */
+export function body(i) {
+  i = clamp(i, 0, INTRO + LOOP + EXIT - 1)
+  const m =
+    i >= INTRO && i < INTRO + LOOP
+      ? { p: (i - INTRO) / LOOP, go: 1, uh: 1, dip: 0 }
+      : i < INTRO
+        ? introAt(i)
+        : exitAt(i - INTRO - LOOP)
+  const { p, go, uh, dip } = m,
+    w = 2 * Math.PI * p,
+    lean = (-2.4 + 1.4 * Math.cos(2 * w - 0.7)) * go,
+    nod = (1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9)) * go
+  const arm = (a, hang) => ({ swing: lerp(hang[0], a[0], go), elbow: lerp(hang[1], a[1], go) })
+  return {
+    lean,
+    head: lean + nod,
+    hip: [travel(i) + hipX(p) * go, HIP + BOB(p) * go + dip],
+    shoulders: A(w)[2] * go,
+    arms: [arm(A(w), HANG[0]), arm(A(w + Math.PI), HANG[1])],
+    hair: [...BACK, ...FRONT].map(([, , , x, y]) => {
+      const [dx, dy] = swayAt(x, y, w)
+      return { rooted: rooted(x, y), dx: dx * uh, dy: dy * uh }
+    }),
+  }
 }

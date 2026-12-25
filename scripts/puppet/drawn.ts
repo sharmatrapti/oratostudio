@@ -23,12 +23,34 @@ export interface DrawnFoot {
   knee: number
 }
 
+/** The body on one frame, for the checks that came out of the owner's reviews (the lesson checks). */
+export interface DrawnBody {
+  /** The torso from upright, degrees; forward is positive. */
+  lean: number
+  /** The head from level, degrees, the lean included; nose down is positive. */
+  head: number
+  /** The hips, in source pixels with the travel added. */
+  hip: [number, number]
+  /** How far the near shoulder is turned forward, px. */
+  shoulders: number
+  /** Near arm, then far arm: the swing at the shoulder and the bend at the elbow, degrees. */
+  arms: { swing: number; elbow: number }[]
+  /** Points of the hair: how far each hangs from its place on the head, px. */
+  hair: { rooted: boolean; dx: number; dy: number }[]
+  /**
+   * What this frame does on purpose that a check would report: `lean` (a bow, a strike),
+   * `head`, `snap` (a kick). The module says why in a comment, as `follow: false` does.
+   */
+  meant?: string[]
+}
+
 export interface DrawnAction {
   /** Frame `i` of the action as an SVG; null is the puppet's home pose. */
   frame(i: number): string | null
   /** How far she has come at frame `i`, in source pixels. */
   travel(i: number): number
   track(i: number): Record<string, DrawnFoot>
+  body?(i: number): DrawnBody
 }
 
 export function loadDrawn(file: string): DrawnAction {
@@ -69,7 +91,148 @@ export function maskOf(svg: string): string {
 }
 
 /** How far a planted foot may drift, a shoe sink, and a joint's speed change in one frame. */
-export const DRAWN_LIMITS = { slide: 1, sink: 1, jerk: 18, travel: 0.5 }
+export const DRAWN_LIMITS = { slide: 1, sink: 1, jerk: 18, snap: 45, travel: 0.5 }
+
+/**
+ * The lesson checks' limits (spec 07, 9.1): each is a fault the owner named on review, measured.
+ * Degrees and source pixels; `hairAlone` is frames, `landingKnee` to `elbow` hold for a walk.
+ */
+export const LESSON_LIMITS = {
+  lean: 6,
+  head: 8,
+  rooted: 1,
+  hairAlone: 12,
+  landingKnee: 12,
+  stanceKnee: 10,
+  shoulders: 20,
+  armSwing: 30,
+  elbow: 6,
+}
+
+/** The faults the owner has named before, found by measuring: posture, hair, and how a walk steps. */
+export function lessonIssues(
+  drawn: DrawnAction,
+  a: ActionRange,
+  travel: CharacterActionT['travel'],
+): string[] {
+  if (!drawn.body) {
+    return [
+      'the drawing does not say where the body is (body(i)), so posture, hair and steps are not checked',
+    ]
+  }
+  const L = LESSON_LIMITS
+  const out: string[] = []
+  const count = a.frames[1] - a.frames[0] + 1
+  const [l0, l1] = (a.loop ?? a.frames).map((f) => f - a.frames[0]) as [number, number]
+  const no = (i: number) => a.frames[0] + i
+  const bodies = Array.from({ length: count }, (_, i) => drawn.body!(i))
+  const meant = (i: number, what: string) => bodies[i]!.meant?.includes(what) ?? false
+  const worst = (value: (i: number) => number, skip: string) => {
+    let w = { v: 0, i: -1 }
+    for (let i = 0; i < count; i++) {
+      const v = Math.abs(value(i))
+      if (!meant(i, skip) && v > w.v) w = { v, i }
+    }
+    return w
+  }
+  const lean = worst((i) => bodies[i]!.lean, 'lean')
+  if (lean.v > L.lean) {
+    out.push(
+      `her body leans ${lean.v.toFixed(1)} degrees at frame ${no(lean.i)} (allowed ${L.lean}): shoulders belong over the hips`,
+    )
+  }
+  const head = worst((i) => bodies[i]!.head, 'head')
+  if (head.v > L.head) {
+    out.push(
+      `her head is tipped ${head.v.toFixed(1)} degrees at frame ${no(head.i)} (allowed ${L.head}): the chin stays level`,
+    )
+  }
+  const root = worst(
+    (i) =>
+      Math.max(0, ...bodies[i]!.hair.filter((h) => h.rooted).map((h) => Math.hypot(h.dx, h.dy))),
+    '',
+  )
+  if (root.v > L.rooted) {
+    out.push(
+      `hair on the crown or round the face moves ${root.v.toFixed(1)} px on her head at frame ${no(root.i)}: it is rooted, only the ends sway`,
+    )
+  }
+  // Hair may only move after the body has: ends that sway on a still body read as a wig.
+  const ends = (i: number) => bodies[i]!.hair.filter((h) => !h.rooted)
+  const moved = (i: number) => {
+    const b = bodies[i]!
+    const p = bodies[i - 1]!
+    return (
+      Math.hypot(b.hip[0] - p.hip[0], b.hip[1] - p.hip[1]) +
+      Math.abs(b.lean - p.lean) * 5 +
+      Math.abs(b.shoulders - p.shoulders)
+    )
+  }
+  for (let i = L.hairAlone + 1; i < count; i++) {
+    const now = ends(i)
+    const was = ends(i - 1)
+    const speed = Math.max(
+      0,
+      ...now.map((h, k) => Math.hypot(h.dx - was[k]!.dx, h.dy - was[k]!.dy)),
+    )
+    if (speed <= 2) continue
+    let lately = 0
+    for (let k = i - L.hairAlone; k <= i; k++) lately = Math.max(lately, moved(k))
+    if (lately < 0.5) {
+      out.push(
+        `her hair moves at frame ${no(i)} while her body has been still for ${L.hairAlone} frames`,
+      )
+      break
+    }
+  }
+  if (!travel || travel.loop <= 0) return out
+  // A walk: each leg lands nearly straight and straightens again under her; nothing above is locked.
+  const tracks = Array.from({ length: count }, (_, i) => drawn.track(i))
+  const loop = Array.from({ length: l1 - l0 + 1 }, (_, k) => l0 + k)
+  for (const foot of Object.keys(tracks[0]!)) {
+    const f = (k: number) => tracks[loop[(k + loop.length) % loop.length]!]![foot]!
+    let least = { v: Infinity, i: 0 }
+    loop.forEach((i, k) => {
+      const here = f(k)
+      if (!here.down) return
+      if (here.knee < least.v) least = { v: here.knee, i }
+      if (!f(k - 1).down && here.knee > L.landingKnee) {
+        out.push(
+          `the ${foot} knee is bent ${here.knee.toFixed(0)} degrees as the foot lands at frame ${no(i)} (allowed ${L.landingKnee}): a step lands on a nearly straight leg`,
+        )
+      }
+    })
+    if (least.v > L.stanceKnee && least.v < Infinity) {
+      out.push(
+        `the ${foot} leg never straightens while it carries her: least bend ${least.v.toFixed(0)} degrees, at frame ${no(least.i)} (allowed ${L.stanceKnee})`,
+      )
+    }
+  }
+  const range = (value: (b: DrawnBody) => number) => {
+    const v = loop.map((i) => value(bodies[i]!))
+    return Math.max(...v) - Math.min(...v)
+  }
+  if (range((b) => b.shoulders) < L.shoulders) {
+    out.push(
+      `her shoulders turn only ${range((b) => b.shoulders).toFixed(0)} px through a stride (at least ${L.shoulders}): a locked body reads as stiff`,
+    )
+  }
+  ;['near', 'far'].forEach((name, k) => {
+    const swing = range((b) => b.arms[k]!.swing)
+    const elbow = range((b) => b.arms[k]!.elbow)
+    if (swing < L.armSwing) {
+      out.push(
+        `the ${name} arm swings only ${swing.toFixed(0)} degrees through a stride (at least ${L.armSwing})`,
+      )
+    }
+    if (elbow < L.elbow) {
+      out.push(
+        `the ${name} elbow bends only ${elbow.toFixed(0)} degrees through a stride (at least ${L.elbow})`,
+      )
+    }
+  })
+  return out
+}
 
 /** Every motion rule the drawing breaks, as sentences with the frame in them. */
 export function drawnIssues(
@@ -134,12 +297,16 @@ export function drawnIssues(
       }
       const wrap = jerk(l1 - 1, l1, l0)
       if (wrap > worst.v) worst = { v: wrap, i: l1 }
-      if (worst.v > DRAWN_LIMITS.jerk) {
+      const allowed =
+        joint === 'knee' && (drawn.body?.(worst.i).meant?.includes('snap') ?? false)
+          ? DRAWN_LIMITS.snap
+          : DRAWN_LIMITS.jerk
+      if (worst.v > allowed) {
         out.push(
-          `the ${foot} ${joint === 'knee' ? 'knee' : 'foot'} jerks ${worst.v.toFixed(1)} degrees at frame ${no(worst.i)} (allowed ${DRAWN_LIMITS.jerk})`,
+          `the ${foot} ${joint === 'knee' ? 'knee' : 'foot'} jerks ${worst.v.toFixed(1)} degrees at frame ${no(worst.i)} (allowed ${allowed})`,
         )
       }
     }
   }
-  return out
+  return [...out, ...lessonIssues(drawn, a, travel)]
 }
