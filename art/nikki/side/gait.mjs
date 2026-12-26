@@ -1,3 +1,4 @@
+/* global URL */
 // A walk solved from measured gait: planted feet are exact, the rest is fitted so the knee follows the real curve.
 import { readFileSync } from 'node:fs'
 // her sizes come from her body file (WP 2.16); nothing here is typed in twice
