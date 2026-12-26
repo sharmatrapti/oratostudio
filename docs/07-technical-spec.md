@@ -589,6 +589,21 @@ Every character action, in either look, is keyed and reviewed against these rule
 - **Props** are pictures in `packages/assets/props/` (source `art/props/*.svg`), drawn in the character's own frame width and cropped at the ground line, so an image of one in the character's slot lines up with no nudge. `chair.png` has its seat at Nikki's `seatY` (2026-12-25).
 - **A seated or leaning pose is shown with what holds it.** A scene that uses `sit` places a prop at `seatY`; a review clip of such an action draws a stand-in prop, since balance cannot be judged without it (found 2026-12-05: a crossed-leg sit with no chair read as standing on one leg).
 - **Lesson checks (2026-12-25, `lessonIssues` in `scripts/puppet/drawn.ts`).** A fault the owner names on review is turned into a measurement, so it is found by the build the next time and not by the owner. A drawn action's module exports `body(i)`: the torso's `lean` and the `head`'s tilt in degrees, the `hip`, the `shoulders`' turn, each arm's `swing` and `elbow`, and points of the `hair` with whether each is `rooted`. Checked on every frame: the body leans at most 6 degrees and the head tips at most 8 ("an old person's walk"); rooted hair moves at most 1 px on the head, and the ends move only within 12 frames of the body moving ("false hair"). For an action that travels, through its loop: each knee is bent at most 12 degrees as its foot lands and comes within 10 of straight while it carries her ("legs always bent"); the shoulders turn at least 20 px, each arm swings at least 30 degrees and each elbow bends at least 6 ("a mummy's walk"). A frame that leans, tips its head or snaps a knee on purpose (a bow, a kick) lists `lean`, `head` or `snap` in `body(i).meant`, with the reason in a comment; a `snap` frame's knee may change 45 degrees a frame instead of 18. A module without `body(i)` is reported. Nikki's `walk-across` passes all of them unchanged. The limits are `LESSON_LIMITS`; a new lesson adds a line there, a planted fault in `drawn.test.ts`, and a row in `docs/09`.
+- **The human body model (2026-12-26, WP 2.16, `scripts/puppet/body/`).** `human.yaml` holds, for a woman and a
+  man, how far each joint bends each way (hip, knee, ankle, shoulder, elbow, wrist, neck) and the share of body mass
+  each part carries with where its centre sits. Every number is copied from a published table named in the file's
+  `sources`; none is from memory. A character's `side/body.json` gives her sizes in the drawing's pixels (floor, hip,
+  thigh, shin, foot, shoulder, upper arm, forearm, hand, neck and three head and trunk points), her sex, and how tall
+  she would be in metres; it may narrow a joint's range under `limits` and may never widen one. A drawn action
+  reports her joints on each fully side-on frame as `body(i).pose` (trunk offset and lean, neck, each leg's hip,
+  ankle, sole tilt and whether it is down, each arm's turns). `modelIssues` in `drawn.ts` then solves every joint and
+  reports, with the frame: a joint more than `MODEL_LIMITS.joint` (0.5) degrees past its range; a leg asked to reach
+  more than 0.5 percent past its length; and **balance**. Balance is judged moving (Hof, Gazendam and Sinke 2005): her
+  centre of weight, carried on by its own speed (`x + v / sqrt(g / l)`), must come down on the ground her down feet
+  cover, or on the spot a foot in the air lands on within 0.5 s, give or take 5 percent of her leg. A foot with its
+  heel up covers its ball and toes; with both feet in the air nothing is judged. A frame exempts itself in `meant`
+  with `balance` or a joint's name (`ankle-near`). The model checks the side view only; the front view keeps the
+  character's own `limits` and `balance`. It runs in the build tools only, never at render time.
 - **Physics does not act.** Poses and timing are designed first; the rules check them and add weight and settle. No action is produced by a free simulation.
 
 #### Nikki: character brief (settled 2026-10-31, D13)

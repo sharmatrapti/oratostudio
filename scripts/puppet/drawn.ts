@@ -8,6 +8,16 @@ import { resolve } from 'node:path'
 import { travelAt, type CharacterActionT } from '@oratostudio/scene-schema'
 import type { ActionRange } from './keys.ts'
 import { PuppetError } from './puppet-svg.ts'
+import {
+  carried,
+  jointOf,
+  rangesOf,
+  solve,
+  type Joint,
+  type SideBody,
+  type SidePose,
+  type Solved,
+} from './body/human.ts'
 
 export interface DrawnFoot {
   /** Standing on the ground in this frame. */
@@ -39,9 +49,12 @@ export interface DrawnBody {
   hair: { rooted: boolean; dx: number; dy: number }[]
   /**
    * What this frame does on purpose that a check would report: `lean` (a bow, a strike),
-   * `head`, `snap` (a kick). The module says why in a comment, as `follow: false` does.
+   * `head`, `snap` (a kick), `balance`, or a joint by name (`ankle-near`). The module says why in
+   * a comment, as `follow: false` does.
    */
   meant?: string[]
+  /** Her joints once she is fully side-on, for the body model's checks (WP 2.16). */
+  pose?: SidePose
 }
 
 export interface DrawnAction {
@@ -234,12 +247,138 @@ export function lessonIssues(
   return out
 }
 
+/**
+ * The body model's allowances (spec 07, 9.1): degrees a joint may pass its range, how far a leg may
+ * be asked to reach (1 is its length), how far her carried weight may come down outside her feet
+ * (a fraction of her leg), and how soon a foot in the air must land to count as ground (seconds).
+ */
+export const MODEL_LIMITS = { joint: 0.5, reach: 1.005, balance: 0.05, landing: 0.5 }
+
+const BENDS: Record<Joint, [string, string]> = {
+  hip: ['swings forward', 'swings back'],
+  knee: ['bends', 'bends the wrong way'],
+  ankle: ['points down', 'pulls up'],
+  shoulder: ['lifts forward', 'reaches back'],
+  elbow: ['bends', 'bends the wrong way'],
+  wrist: ['bends in', 'bends back'],
+  neck: ['nods down', 'tips back'],
+}
+
+/**
+ * What the human body model (scripts/puppet/body) finds wrong in a side view: a joint past the
+ * range a person has, a leg asked to reach past its length, and weight that is not over her feet.
+ */
+export function modelIssues(
+  drawn: DrawnAction,
+  a: ActionRange,
+  body: SideBody,
+  fps: number,
+): string[] {
+  if (!drawn.body) return []
+  const M = MODEL_LIMITS
+  const out: string[] = []
+  const count = a.frames[1] - a.frames[0] + 1
+  const no = (i: number) => a.frames[0] + i
+  const at = Array.from({ length: count }, (_, i) => {
+    const b = drawn.body!(i)
+    return b.pose
+      ? { pose: b.pose, s: solve(body, b.pose), meant: b.meant ?? [], x: drawn.travel(i) }
+      : null
+  })
+  if (at.every((f) => !f)) {
+    return ['the drawing does not give her joints (body(i).pose), so the body model checks nothing']
+  }
+  const ranges = rangesOf(body)
+  const worst: Record<string, { over: number; v: number; i: number; way: 0 | 1 }> = {}
+  let far = { v: 0, i: 0, side: '' }
+  at.forEach((f, i) => {
+    if (!f) return
+    for (const [name, v] of Object.entries(f.s.angles)) {
+      if (f.meant.includes(name)) continue
+      const r = ranges[jointOf(name)]
+      const over = v > 0 ? v - r.flex : -v - r.extend
+      if (over > M.joint && over > (worst[name]?.over ?? 0)) {
+        worst[name] = { over, v: Math.abs(v), i, way: v > 0 ? 0 : 1 }
+      }
+    }
+    f.s.reach.forEach((v, k) => {
+      if (v > far.v) far = { v, i, side: k ? 'far' : 'near' }
+    })
+  })
+  for (const [name, w] of Object.entries(worst)) {
+    const joint = jointOf(name)
+    const r = ranges[joint]
+    out.push(
+      `the ${name.split('-')[1] ?? ''} ${joint} ${BENDS[joint][w.way]} ${w.v.toFixed(1)} degrees at frame ${no(w.i)}; a person's goes ${(w.way ? r.extend : r.flex).toFixed(1)}`.replace(
+        'the  ',
+        'the ',
+      ),
+    )
+  }
+  if (far.v > M.reach) {
+    out.push(
+      `the ${far.side} leg is asked to reach ${((far.v - 1) * 100).toFixed(1)} percent past its length at frame ${no(far.i)}`,
+    )
+  }
+  // balance: where her weight comes down, against the ground her feet cover or are about to
+  const leg = body.thigh + body.shin
+  const soon = Math.round(M.landing * fps)
+  let run: { from: number; to: number; worst: number; i: number } | null = null
+  const close = () => {
+    if (!run) return
+    const n = run.to - run.from + 1
+    out.push(
+      `she is off balance at frame ${no(run.i)}: her weight comes down ${Math.abs(run.worst).toFixed(0)} px ${run.worst > 0 ? 'ahead of' : 'behind'} her feet (${n} frame${n > 1 ? 's' : ''} from ${no(run.from)})`,
+    )
+    run = null
+  }
+  at.forEach((f, i) => {
+    if (!f || f.meant.includes('balance')) return close()
+    const p = at[i - 1] ?? f,
+      q = at[i + 1] ?? f
+    const steps = (p === f ? 0 : 1) + (q === f ? 0 : 1)
+    const speed = steps ? ((q.s.centre[0] + q.x - p.s.centre[0] - p.x) / steps) * fps : 0
+    const x = carried(body, f.s.centre, speed) + f.x
+    let span: [number, number] | null = f.s.support
+      ? [f.s.support[0] + f.x, f.s.support[1] + f.x]
+      : null
+    f.pose.legs.forEach((l, k) => {
+      if (l.down) return
+      for (let j = i + 1; j <= Math.min(count - 1, i + soon); j++) {
+        const g = at[j]
+        if (!g) break
+        if (!g.pose.legs[k]!.down) continue
+        const only: Solved = solve(body, {
+          ...g.pose,
+          legs: g.pose.legs.map((v, n) => ({ ...v, down: n === k })),
+        })
+        const [s0, s1] = only.support!
+        span = span
+          ? [Math.min(span[0], s0 + g.x), Math.max(span[1], s1 + g.x)]
+          : [s0 + g.x, s1 + g.x]
+        break
+      }
+    })
+    if (!span) return close() // both feet in the air: a jump is not judged here
+    const off = x < span[0] ? x - span[0] : x > span[1] ? x - span[1] : 0
+    if (Math.abs(off) <= M.balance * leg) return close()
+    if (!run) run = { from: i, to: i, worst: off, i }
+    else
+      run =
+        Math.abs(off) > Math.abs(run.worst) ? { ...run, to: i, worst: off, i } : { ...run, to: i }
+    if (i === count - 1) close()
+  })
+  close()
+  return out
+}
+
 /** Every motion rule the drawing breaks, as sentences with the frame in them. */
 export function drawnIssues(
   drawn: DrawnAction,
   a: ActionRange,
   travel: CharacterActionT['travel'],
   fps: number,
+  body?: SideBody,
 ): string[] {
   const out: string[] = []
   const count = a.frames[1] - a.frames[0] + 1
@@ -308,5 +447,6 @@ export function drawnIssues(
       }
     }
   }
-  return [...out, ...lessonIssues(drawn, a, travel)]
+  const model = body ? modelIssues(drawn, a, body, fps) : []
+  return [...out, ...lessonIssues(drawn, a, travel), ...model]
 }

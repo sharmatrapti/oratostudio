@@ -590,7 +590,32 @@ export function body(i) {
     lean = (-2.4 + 1.4 * Math.cos(2 * w - 0.7)) * go,
     nod = (1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9)) * go
   const arm = (a, hang) => ({ swing: lerp(hang[0], a[0], go), elbow: lerp(hang[1], a[1], go) })
+  // the joints, for the body model's checks: only once she is fully side-on
+  const loop = i >= INTRO && i < INTRO + LOOP,
+    feet = loop ? [foot(p), foot(p + 0.5)] : [m.near, m.far],
+    sideOn = loop || (m.ub === 1 && m.uf[0] === 1 && m.uf[1] === 1),
+    bob = BOB(p) * go + dip
+  const pose = !sideOn
+    ? undefined
+    : {
+        at: [0, bob],
+        lean,
+        neck: nod,
+        legs: feet.map((f, k) => ({
+          hip: [X + hipX(p + k / 2), HIP + bob + tilt(p + k / 2) * go],
+          ankle: [X + f.x, f.y],
+          pitch: f.pitch,
+          down: loop ? f.swing === undefined : f.down,
+        })),
+        arms: [A(w), A(w + Math.PI)].map((a, k) => ({
+          shift: a[2] * go,
+          swing: lerp(HANG[k][0], a[0], go),
+          elbow: lerp(HANG[k][1], a[1], go),
+          wrist: lerp(0, a[3], go),
+        })),
+      }
   return {
+    pose,
     lean,
     head: lean + nod,
     hip: [travel(i) + hipX(p) * go, HIP + BOB(p) * go + dip],

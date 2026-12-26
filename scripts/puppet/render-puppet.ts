@@ -20,8 +20,9 @@
 // stops the render unless --force is given; --check only lists them.
 import { Resvg } from '@resvg/resvg-js'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { readSideBody } from './body/human.ts'
 import { drawnIssues, loadDrawn, maskOf } from './drawn.ts'
 import { nearest } from '@oratostudio/scene-schema'
 import { PackError, readActionsFile, type ActionsFileT } from '../pack-character.ts'
@@ -253,7 +254,16 @@ export function renderPuppet(src: string, opts: RenderOptions = {}): RenderRepor
       const count = a.frames[1] - a.frames[0] + 1
       report.actions.push({ name: a.name, frames: a.frames, count })
       report.frames += count
-      const broken = drawnIssues(drawn, a, entry.travel, file.fps).map((m) => `${a.name}: ${m}`)
+      const bodyFile = join(dirname(join(src, entry.drawn)), 'body.json')
+      const sideBody = existsSync(bodyFile) ? readSideBody(bodyFile) : undefined
+      const broken = drawnIssues(drawn, a, entry.travel, file.fps, sideBody).map(
+        (m) => `${a.name}: ${m}`,
+      )
+      if (!sideBody && drawn.body) {
+        broken.push(
+          `${a.name}: no body file beside the drawing (body.json), so her joints and balance are not checked`,
+        )
+      }
       report.issues.push(...broken)
       if (opts.check) continue
       if (broken.length > 0 && !opts.force) {

@@ -1,0 +1,18 @@
+{
+  "about": "Nikki's body seen from the side (WP 2.16): her sizes in the drawing's pixels, facing right. Joint ranges and weights come from scripts/puppet/body/human.yaml.",
+  "sex": "female",
+  "height": 1.65,
+  "ground": 2074,
+  "hip": [1080, 1190],
+  "thigh": 410,
+  "shin": 390,
+  "foot": { "sole": 84, "heel": -46, "ball": 96, "back": -56, "toe": 152 },
+  "shoulder": [1068, 836],
+  "upperArm": 226,
+  "forearm": 228,
+  "hand": 60,
+  "neck": [1066, 688],
+  "crown": [1085, 320],
+  "jaw": [1040, 596],
+  "nape": [1030, 730]
+}

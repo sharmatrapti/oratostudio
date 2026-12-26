@@ -443,7 +443,26 @@ export function body(i) {
       hair,
     }
   }
+  const hip = [X + p.hx, HIP + p.hy]
   return {
+    // the joints, for the body model's checks
+    pose: {
+      at: [p.hx, p.hy],
+      lean: p.lean,
+      neck: p.head,
+      legs: [p.nf, p.ff].map((f) => ({
+        hip,
+        ankle: [X + f.x, f.y],
+        pitch: f.pitch,
+        down: f.down,
+      })),
+      arms: [p.n, p.f].map((a, k) => ({
+        shift: (k ? -60 : 60) * p.tw,
+        swing: a[0],
+        elbow: a[1],
+        wrist: a[2],
+      })),
+    },
     lean: p.lean,
     head: p.lean + p.head,
     hip: [X + p.hx, HIP + p.hy],

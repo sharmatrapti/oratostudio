@@ -1,0 +1,51 @@
+# The human body model (WP 2.16, spec 07 section 9.1): how each joint bends and how far, and how a
+# body's weight is spread over its parts. One file for every character; a character's own body file
+# gives its sizes, and may narrow a range here but never widen it.
+#
+# Every number is copied from a published table, named in `sources`; none is from memory. Pairs are
+# [female, male]. Angles are degrees from the straight, standing pose.
+
+sources:
+  cdc: >-
+    Soucie et al. 2011, "Range of motion measurements: reference values and a database for comparison
+    studies", Haemophilia 17(3); the CDC Normal Joint Range of Motion Study's table of means, ages 20
+    to 44. https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html (read 2026-12-26)
+  aaos-quoted: >-
+    American Academy of Orthopaedic Surgeons, "Joint Motion: Method of Measuring and Recording", as
+    quoted by secondary tables found on 2026-12-26; the book itself was not read. Lower confidence.
+  wikem: >-
+    WikEM, "Range of motion by joint", https://wikem.org/wiki/Joint_ROM_(Table) (read 2026-12-26).
+    It names no primary source. Lower confidence.
+  de-leva: >-
+    de Leva 1996, "Adjustments to Zatsiorsky-Seluyanov's segment inertia parameters", Journal of
+    Biomechanics 29(9), as tabulated in BMClab/BMC data/BSP_ZdeLeva.txt (read 2026-12-26)
+
+# `flex` is the way the joint mostly bends, `extend` the little it gives the other way.
+#   hip       flex: thigh forward of the pelvis          extend: thigh behind it
+#   knee      flex: shin folds back under the thigh      extend: past straight
+#   ankle     flex: toes point down (heel up)            extend: toes pull up
+#   shoulder  flex: arm forward and up                   extend: arm behind the body
+#   elbow     flex: forearm folds up to the upper arm    extend: past straight
+#   wrist     flex: palm side                            extend: back of the hand
+#   neck      flex: chin down                            extend: chin up
+joints:
+  hip: { flex: [133.8, 130.4], extend: [18.1, 17.4], source: cdc }
+  knee: { flex: [141.9, 137.7], extend: [1.6, 1.0], source: cdc }
+  ankle: { flex: [62.1, 54.6], extend: [13.8, 12.7], source: cdc }
+  shoulder: { flex: [172.0, 168.8], extend: [60, 60], source: [cdc, aaos-quoted] }
+  elbow: { flex: [150.0, 144.6], extend: [4.7, 0.8], source: cdc }
+  wrist: { flex: [60, 60], extend: [60, 60], source: wikem }
+  neck: { flex: [45, 45], extend: [45, 45], source: aaos-quoted }
+
+# Percent of body mass, and the centre of the part's mass as a fraction of the way from its first
+# end to its second. Arms and legs are counted twice; the eight parts then make 100 percent.
+segments:
+  head: { mass: [6.68, 6.94], centre: [0.5894, 0.5976], from: crown, to: jaw, source: de-leva }
+  trunk: { mass: [42.57, 43.46], centre: [0.4964, 0.5138], from: nape, to: hip, source: de-leva }
+  upper-arm:
+    { mass: [2.55, 2.71], centre: [0.5754, 0.5772], from: shoulder, to: elbow, source: de-leva }
+  forearm: { mass: [1.38, 1.62], centre: [0.4559, 0.4574], from: elbow, to: wrist, source: de-leva }
+  hand: { mass: [0.56, 0.61], centre: [0.7474, 0.79], from: wrist, to: knuckle, source: de-leva }
+  thigh: { mass: [14.78, 14.16], centre: [0.3612, 0.4095], from: hip, to: knee, source: de-leva }
+  shin: { mass: [4.81, 4.33], centre: [0.4352, 0.4395], from: knee, to: ankle, source: de-leva }
+  foot: { mass: [1.29, 1.37], centre: [0.4014, 0.4415], from: heel, to: toe, source: de-leva }
