@@ -1,0 +1,19 @@
+{
+  "about": "A plain test body (WP 2.16) with other proportions than Nikki: shorter legs, a longer trunk, a bigger head. It proves the shared side-view actions fit any body. Tests only; never packed or shipped.",
+  "sex": "female",
+  "height": 1.5,
+  "ground": 2074,
+  "hip": [1080, 1334],
+  "thigh": 340,
+  "shin": 330,
+  "foot": { "sole": 70, "heel": -40, "ball": 80, "back": -48, "toe": 128 },
+  "shoulder": [1072, 900],
+  "upperArm": 240,
+  "forearm": 232,
+  "hand": 62,
+  "neck": [1076, 800],
+  "crown": [1090, 330],
+  "jaw": [1040, 700],
+  "nape": [1030, 840],
+  "front": { "ankles": [1010, 1150], "hips": [1020, 1140] }
+}

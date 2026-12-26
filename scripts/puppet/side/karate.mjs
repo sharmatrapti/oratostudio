@@ -7,6 +7,8 @@
 //   art.pose(P)   one side-on moment drawn from hips, lean, shoulder turn, head, arms, feet, face, hair
 //   art.turn(F)   one moment of the turn between the viewer and the side
 //   art.HANG      her arms hanging, seen from the front; art.BACK, FRONT, give, rooted: her hair, for the checks
+import { rangesOf } from '../body/human.ts'
+
 export function karate({ body: B, art }) {
   const { pose, turn: figureAt, HANG, BACK, FRONT, give, rooted } = art
   const THIGH = B.thigh,
@@ -261,12 +263,19 @@ export function karate({ body: B, art }) {
       onBall(AWAY[1], BACKFOOT, REST),
       onBall(L + 61, BACKFOOT, REST), // back from the kick
       onBall(L + 33, BACKFOOT, REST), // leaving for the kick
+      // stepping up out of the stance it lands flat if this body's ankle gives that much (within the check's
+      // half degree), else on its ball
+      angles(hipAt(AWAY[2]), planted(NEAR, 0)).flex < -(rangesOf(B).ankle.extend + 0.4)
+        ? onBall(AWAY[2], NEAR, -rangesOf(B).ankle.extend)
+        : 0,
     ])
   function nearFoot(fr) {
     if (fr <= 50) return planted(NEAR, 0)
     if (fr < IN[1]) return step(fr, IN[0], IN[1], NEAR, BACKFOOT, 46 * unit, 0, tips()[0])
     if (fr < IN[2]) return planted(BACKFOOT, tips()[0] * (1 - E.io((fr - IN[1]) / (IN[2] - IN[1]))))
-    if (fr >= AWAY[1]) return step(fr, AWAY[1], AWAY[2], BACKFOOT, NEAR, 46 * unit, tips()[1], 0)
+    if (fr >= AWAY[2]) return planted(NEAR, tips()[4] * (1 - E.io(clamp((fr - AWAY[2]) / 4, 0, 1))))
+    if (fr >= AWAY[1])
+      return step(fr, AWAY[1], AWAY[2], BACKFOOT, NEAR, 46 * unit, tips()[1], tips()[4])
     if (fr > AWAY[0])
       return planted(BACKFOOT, tips()[1] * E.io((fr - AWAY[0]) / (AWAY[1] - AWAY[0])))
     if (fr < L || fr >= EX) return planted(BACKFOOT, 0)

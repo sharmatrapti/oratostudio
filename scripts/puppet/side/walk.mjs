@@ -59,7 +59,7 @@ export function walkAcross({ body: B, fit, art }) {
   const A = (q) => [
     28 * Math.cos(q - 0.15) + 4,
     -(11 - 9 * Math.cos(q - 0.6)),
-    -26 * Math.cos(q),
+    -26 * unit * Math.cos(q),
     13 * Math.sin(q - 0.35) + 3,
   ]
   /** How far the hair's ends hang from their place at phase w of the stride: they follow the head a little late. */
@@ -81,8 +81,8 @@ export function walkAcross({ body: B, fit, art }) {
         [a[0], a[1], a[3], a[2]],
         [b[0], b[1], b[3], b[2]],
       ],
-      tw: +(9 * Math.cos(w)).toFixed(1),
-      hem: +(6 * Math.cos(2 * w - 1.8)).toFixed(1),
+      tw: +(9 * unit * Math.cos(w)).toFixed(1),
+      hem: +(6 * unit * Math.cos(2 * w - 1.8)).toFixed(1),
       nod: 1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9),
       hair: hang(w),
       legs: [0, 0.5].map((q) => ({

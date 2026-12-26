@@ -18,7 +18,7 @@ When a step changes, edit it here with a date.
 | **A4. Alternative shapes** | Mouth shapes, open and closed eyes, hand shapes (open, pointing, fist), one shown per frame. | |
 | **A5. Colour zone** | The recolourable part is marked, so the mask pass and the app's `tint` work. | |
 | **A6. Design review in stills** | Sheets from `scripts/puppet/review.ts`: the standing pose, every mouth and eye shape, the colour zone in two colours, the mirrored view. Revised and sent again until approved. Nikki took 6 rounds; her hands took more rounds later. The approved stills go in `docs/acceptance/<name>/`. | On the final stills |
-| **A7. Body rules** | Before any action is keyed the character declares, in `actions.puppet.yaml`: `limbs`, `limits` (how far each joint may turn), a `balance` weight map, and `follow` weights (which parts lag and settle). `render-puppet` prints `RULE not checked` while one is missing. | |
+| **A7. Body rules** | Before any action is keyed the character declares, in `actions.puppet.yaml`: `limbs`, `limits` (how far each joint may turn), a `balance` weight map, and `follow` weights (which parts lag and settle). `render-puppet` prints `RULE not checked` while one is missing. | For side-view actions the character also has a body file, `side/body.json` (added 2026-12-26, WP 2.16): her sizes, her sex and her height as a person. Joint ranges and body weights are not hers to declare: they come from the shared human body model, and she may only narrow a range. |
 
 ## Part B. Give the character an action (once per action)
 
@@ -45,6 +45,10 @@ When a step changes, edit it here with a date.
 - **Frames and numbers can be checked by the tools; motion is judged by the owner.** Still frames and joint
   measurements catch faults, but rhythm and feel are decided by watching the clip.
 - **Measured data for real movement.** A guessed walk had bent knees throughout; measured gait fixed it.
+- **Motion is made once, for every body (2026-12-26).** A side-view action is shared code that takes a body file
+  and the character's artwork. A new character gets the existing side-view actions by supplying those two; her
+  walk is fitted to her legs by a tool, not by hand. After any change to shared code, every approved action must
+  draw the same frames as before, checked by fingerprint.
 - **Hair is rooted.** Only the hanging ends sway, a little and late.
 - **Check proportions against the front view** whenever the character is drawn from a new angle.
 - **A move that goes sideways is drawn from the side,** with the turn from and to the viewer at its ends.
