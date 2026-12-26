@@ -197,29 +197,66 @@ function air(hip, { th, kb, flex }) {
     down: false,
   }
 }
-function step(fr, f0, f1, from, to, lift) {
+/** How far the heel is up when a foot stands on its ball at `ankle` with its ankle joint at `flex` degrees. */
+function onBall(fr, ankle, flex) {
+  let pitch = 0
+  for (let k = 0; k < 12; k++)
+    pitch = flex - angles(hipAt(fr), planted(ankle, Math.max(0, pitch))).flex + pitch
+  return Math.max(0, pitch)
+}
+/**
+ * A step from one spot to another. The foot is carried the way a foot hangs: its ankle keeps the bend it left
+ * the ground with, relaxes toes-down in the air, and arrives with the bend it lands with (WP 2.16: the body
+ * model found it held level under a tipped shin). `p0` and `p1` are the heel's lift at take-off and landing.
+ */
+function step(fr, f0, f1, from, to, lift, p0 = 0, p1 = 0) {
   const t = clamp((fr - f0) / (f1 - f0), 0, 1),
     u = E.io(t)
-  if (t <= 0) return planted(from, 0)
-  if (t >= 1) return planted(to, 0)
+  const a = planted(from, p0),
+    b = planted(to, p1)
+  if (t <= 0) return a
+  if (t >= 1) return b
+  const f = { x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) - lift * Math.sin(Math.PI * t), pitch: 0 }
+  const tip = -angles(hipAt(fr), f).flex, // the shin's lean, which a level foot would have to make up
+    flex =
+      lerp(angles(hipAt(f0), a).flex, angles(hipAt(f1), b).flex, u) + 12 * Math.sin(Math.PI * t)
+  const pitch = tip + flex,
+    r = rad(pitch),
+    low = Math.max(-46 * Math.sin(r), 96 * Math.sin(r)) + 84 * Math.cos(r) + f.y - GROUND
+  // the sole clears the floor all the way: a tipped foot is carried that much higher
   return {
-    x: lerp(from, to, u) - X,
-    y: FLAT - lift * Math.sin(Math.PI * t),
-    pitch: 9 * Math.sin(Math.PI * t) * Math.sign(from - to),
+    ...f,
+    y: f.y - Math.max(0, low + 3 * Math.sin(Math.PI * t)),
+    pitch,
     swing: 1,
     down: false,
   }
 }
+// the back foot of the stance: it lands on its ball and the heel comes down; it leaves heel first
+const REST = -12 // the ankle's bend as the foot meets or leaves the floor, inside what an ankle gives
+const IN = [51, 63, 68],
+  AWAY = [EX + 1, EX + 4, EX + 12]
+let TIPS = null
+const tips = () =>
+  (TIPS ??= [
+    onBall(IN[1], BACKFOOT, REST),
+    onBall(AWAY[1], BACKFOOT, REST),
+    onBall(L + 61, BACKFOOT, REST), // back from the kick
+    onBall(L + 33, BACKFOOT, REST), // leaving for the kick
+  ])
 function nearFoot(fr) {
   if (fr <= 50) return planted(NEAR, 0)
-  if (fr < 64) return step(fr, 51, 63, NEAR, BACKFOOT, 46)
-  if (fr >= EX) return step(fr, EX + 1, EX + 12, BACKFOOT, NEAR, 46)
-  if (fr < L) return planted(BACKFOOT, 0)
+  if (fr < IN[1]) return step(fr, IN[0], IN[1], NEAR, BACKFOOT, 46, 0, tips()[0])
+  if (fr < IN[2]) return planted(BACKFOOT, tips()[0] * (1 - E.io((fr - IN[1]) / (IN[2] - IN[1]))))
+  if (fr >= AWAY[1]) return step(fr, AWAY[1], AWAY[2], BACKFOOT, NEAR, 46, tips()[1], 0)
+  if (fr > AWAY[0]) return planted(BACKFOOT, tips()[1] * E.io((fr - AWAY[0]) / (AWAY[1] - AWAY[0])))
+  if (fr < L || fr >= EX) return planted(BACKFOOT, 0)
   const o = fr - L
-  if (o <= 30 || o >= 61) return planted(BACKFOOT, 0)
-  if (o <= 33) return planted(BACKFOOT, 30 * E.io((o - 30) / 3)) // the heel lifts, on the ball
-  const A0 = angles(hipAt(L + 33), planted(BACKFOOT, 30)),
-    A1 = angles(hipAt(L + 61), planted(BACKFOOT, 0))
+  if (o <= 30 || o >= 66) return planted(BACKFOOT, 0)
+  if (o >= 61) return planted(BACKFOOT, tips()[2] * (1 - E.io((o - 61) / 5))) // the heel comes down
+  if (o <= 33) return planted(BACKFOOT, tips()[3] * E.io((o - 30) / 3)) // the heel lifts, on the ball
+  const A0 = angles(hipAt(L + 33), planted(BACKFOOT, tips()[3])),
+    A1 = angles(hipAt(L + 61), planted(BACKFOOT, tips()[2]))
   // The kick's four steps. Inside a group the leg passes through the middle key without stopping.
   const chamber = { th: -14, kb: 114, flex: 12 },
     out = { th: -9, kb: 3, flex: 26 },
@@ -415,14 +452,26 @@ export function track(i) {
   return { near: read(p.nf, hip), far: read(p.ff, hip) }
 }
 /**
- * Frames that lean or snap on purpose. The two bows: she bends 30 degrees and her head follows. The kick, from the
- * raised knee to the knee coming back: she leans back as the leg goes out, and the shin snaps.
+ * What a frame does on purpose that a check would report. The two bows: she bends 30 degrees and her head
+ * follows. The kick, from the raised knee to the knee coming back: she leans back as the leg goes out, and the
+ * shin snaps.
+ *
+ * And what the body model found on 2026-12-26, which the owner chose to keep:
+ * - the back foot of the stance stands flat under a shin tipped well forward, and the back hip is a little past
+ *   an average one. A karate stance turns the back foot out, which a side view cannot show.
+ * - the standing ankle bends a few degrees past the unloaded range while she stands on it for the kick.
+ * - she drives her weight past her front foot going into the kick; the kicking leg and the lean back answer it.
  */
 function meant(i) {
-  if ((i >= 22 && i <= 50) || (i >= EX + 18 && i <= EX + 46)) return ['lean', 'head']
-  const o = i - L
-  if (i >= L && i < EX && o >= 40 && o <= 54) return ['lean', 'snap']
-  return []
+  const out = []
+  if ((i >= 22 && i <= 50) || (i >= EX + 18 && i <= EX + 46)) out.push('lean', 'head')
+  const o = i - L,
+    loop = i >= L && i < EX
+  if (loop && o >= 40 && o <= 54) out.push('lean', 'snap')
+  if (i >= IN[1] && i <= AWAY[1] && P(i).nf.down) out.push('ankle-near', 'hip-near')
+  if (loop && o >= 34 && o <= 60) out.push('ankle-far')
+  if (loop && o >= 34 && o <= 41) out.push('balance')
+  return out
 }
 export function body(i) {
   i = clamp(i, 0, N - 1)

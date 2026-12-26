@@ -164,15 +164,33 @@ describe("the body model's checks on a side view", () => {
     expect(drawnIssues(w.module, w.range, w.travel, file.fps, body)).toEqual([])
   })
 
-  // Found on 2026-12-26, after karate was approved and installed. Per the WP 2.16 plan the action is
-  // not changed: the owner chooses, for each, between marking it as meant and a fix with a new review.
-  it("reports what it finds in Nikki's approved karate, for the owner to decide", () => {
+  // Found on 2026-12-26 in the approved karate. The owner chose: the stepping foot is fixed (it hangs as it
+  // is carried and lands on its ball), and the stance's back ankle and hip, the standing ankle in the kick
+  // and the drive into the kick are kept and marked as meant.
+  it("finds nothing in Nikki's karate, and finds the kept choices once their marks are gone", () => {
     const k = drawn('karate')
-    expect(modelIssues(k.module, k.range, body, file.fps)).toEqual([
-      "the near ankle pulls up 58.1 degrees at frame 2948; a person's goes 13.8",
-      "the near hip swings back 20.7 degrees at frame 2873; a person's goes 18.1",
-      "the far ankle pulls up 18.1 degrees at frame 2916; a person's goes 13.8",
-      'she is off balance at frame 2909: her weight comes down 121 px ahead of her feet (4 frames from 2908)',
-    ])
+    expect(drawnIssues(k.module, k.range, k.travel, file.fps, body)).toEqual([])
+    const bare: DrawnAction = {
+      ...k.module,
+      body: (i) => ({ ...k.module.body!(i), meant: [] }),
+    }
+    const kept = modelIssues(bare, k.range, body, file.fps).join('\n')
+    expect(kept).toMatch(/the near ankle pulls up 4\d\.\d degrees/)
+    expect(kept).toMatch(/the near hip swings back 2\d\.\d degrees/)
+    expect(kept).toMatch(/the far ankle pulls up 1\d\.\d degrees/)
+    expect(kept).toMatch(
+      /she is off balance at frame 29\d\d: her weight comes down \d+ px ahead of her feet/,
+    )
+  })
+
+  it('carries a stepping foot inside what an ankle gives, clear of the floor', () => {
+    const k = drawn('karate')
+    for (let i = 0; i < 216; i++) {
+      const b = k.module.body!(i)
+      if (!b.pose || b.pose.legs[0]!.down) continue
+      const a = solve(body, b.pose).angles['ankle-near']!
+      expect(a, `frame ${i}`).toBeGreaterThan(-14.3)
+      expect(k.module.track(i).near!.low, `frame ${i}`).toBeLessThan(0)
+    }
   })
 })
