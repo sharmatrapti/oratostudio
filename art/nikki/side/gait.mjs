@@ -1,11 +1,14 @@
 // A walk solved from measured gait: planted feet are exact, the rest is fitted so the knee follows the real curve.
-export const THIGH = 410,
-  SHIN = 390,
-  SOLE = 84,
-  HEEL = -46,
-  BALL = 96,
-  GROUND = 2074,
-  HIP = 1190,
+import { readFileSync } from 'node:fs'
+// her sizes come from her body file (WP 2.16); nothing here is typed in twice
+export const BODY = JSON.parse(readFileSync(new URL('./body.json', import.meta.url), 'utf8'))
+export const THIGH = BODY.thigh,
+  SHIN = BODY.shin,
+  SOLE = BODY.foot.sole,
+  HEEL = BODY.foot.heel,
+  BALL = BODY.foot.ball,
+  GROUND = BODY.ground,
+  HIP = BODY.hip[1],
   STANCE = 0.6
 const rad = (d) => (d * Math.PI) / 180,
   deg = (r) => (r * 180) / Math.PI
