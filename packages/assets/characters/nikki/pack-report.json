@@ -1,6 +1,6 @@
 {
   "name": "nikki",
-  "out": "C:\\Users\\incre\\AppData\\Local\\Temp\\claude\\s\\023444577857\\scratchpad\\pack-karate\\nikki",
+  "out": "C:\\Users\\incre\\AppData\\Local\\Temp\\claude\\s\\023444577857\\scratchpad\\pack-karate2\\nikki",
   "frames": 1880,
   "seconds": 62.666667,
   "crf": 24,
@@ -8,42 +8,42 @@
   "files": [
     {
       "file": "high.webm",
-      "bytes": 21206179,
-      "mbPerMinute": 20.3,
-      "encodeSeconds": 672.3
+      "bytes": 21281453,
+      "mbPerMinute": 20.4,
+      "encodeSeconds": 9660
     },
     {
       "file": "mid.webm",
-      "bytes": 9954771,
-      "mbPerMinute": 9.5,
-      "encodeSeconds": 200.8
+      "bytes": 9985702,
+      "mbPerMinute": 9.6,
+      "encodeSeconds": 118
     },
     {
       "file": "low.webm",
-      "bytes": 4466813,
+      "bytes": 4479712,
       "mbPerMinute": 4.3,
-      "encodeSeconds": 139.5
+      "encodeSeconds": 64
     },
     {
       "file": "high.mask.webm",
-      "bytes": 3900240,
+      "bytes": 3899410,
       "mbPerMinute": 3.7,
-      "encodeSeconds": 409.9
+      "encodeSeconds": 198.5
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 1699599,
+      "bytes": 1699606,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 120.5
+      "encodeSeconds": 65.9
     },
     {
       "file": "low.mask.webm",
-      "bytes": 895523,
+      "bytes": 895449,
       "mbPerMinute": 0.9,
-      "encodeSeconds": 32.8
+      "encodeSeconds": 32.9
     }
   ],
-  "totalBytes": 42123125,
+  "totalBytes": 42241332,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -219,12 +219,12 @@
       "name": "karate",
       "startDiff": 0,
       "endDiff": 0,
-      "loopSeam": 0.0004979769685652039,
+      "loopSeam": 0.0007469654528478057,
       "bounds": {
-        "x": 376,
+        "x": 380,
         "y": 156,
-        "width": 1693,
-        "height": 1939
+        "width": 1689,
+        "height": 1943
       }
     }
   ],
@@ -469,10 +469,10 @@
           "end": 44.2
         },
         "bounds": {
-          "x": 376,
+          "x": 380,
           "y": 156,
-          "width": 1693,
-          "height": 1939
+          "width": 1689,
+          "height": 1943
         }
       }
     },
