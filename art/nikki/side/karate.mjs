@@ -74,9 +74,10 @@ const P2 = {
   fist: 1,
 }
 const K0 = { ...G, hx: -184, hy: 128, lean: 5 }
+// through the kick she stands tall on a straight leg (the owner, 2026-12-26)
 const KC = {
   hx: 48,
-  hy: 52,
+  hy: 10,
   lean: -3,
   tw: 0.2,
   head: 2,
@@ -86,7 +87,7 @@ const KC = {
 }
 const KX = {
   hx: 58,
-  hy: 48,
+  hy: 6,
   lean: -9,
   tw: 0.35,
   head: 7,
@@ -94,7 +95,7 @@ const KX = {
   f: [-35, -95, 0],
   fist: 1,
 }
-const KC2 = { ...KC, hx: 28, hy: 56 }
+const KC2 = { ...KC, hx: 28, hy: 12 }
 const GD = { ...G, hy: 147, lean: 5 }
 
 // ---- the frames: the turn, the bow, into the stance | the loop | out of the stance, the bow, the turn back
