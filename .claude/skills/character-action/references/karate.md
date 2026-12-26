@@ -100,10 +100,11 @@ Nothing else in the action is marked; the punches pass the ordinary limits.
 
 ## Where it is
 
-`art/nikki/side/karate.mjs` exports `frame`, `travel` (0 throughout), `track` and `body`; `actions.yaml` has the
-`karate` line with no `travel`. The fists, the faces and the hand-posed side view (`pose`) are in
-`art/nikki/side/side.mjs`; the turns at both ends reuse the walk's turn drawing from `turn.mjs` with her feet
-left where they are. Its tests are in `scripts/puppet/drawn.test.ts` and `scripts/puppet/body/human.test.ts`.
+The action is shared code, `scripts/puppet/side/karate.mjs`, and returns `frame`, `travel` (0 throughout), `track`
+and `body`. Nikki's `art/nikki/side/karate.mjs` joins it to her body and artwork, and `actions.yaml` has the
+`karate` line with no `travel`. The fists, the faces and the hand-posed side view (`pose`) are her artwork, in
+`art/nikki/side/side.mjs`; the turns at both ends use her turn drawing from `turn.mjs` with her feet left where
+they are. Its tests are in `scripts/puppet/drawn.test.ts` and `scripts/puppet/body/human.test.ts`.
 
 ## Not yet known
 

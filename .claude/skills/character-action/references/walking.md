@@ -1,6 +1,6 @@
 # Walking
 
-Nikki's `walk-across` (approved 2026-12-25) is solved from measured human gait in `art/nikki/side/gait.mjs`. Use
+Nikki's `walk-across` (approved 2026-12-25) is solved from measured human gait in `scripts/puppet/side/gait.mjs`. Use
 this page for any walk, run or stepping action, for any character.
 
 ## One stride, by the numbers
@@ -32,7 +32,7 @@ Bent knees throughout read as creeping or as age.
 - Stride 1060 px in 30 frames (1 second) at her 2160 size; it was lengthened about 14% once the legs straightened,
   because straight legs reach further.
 - The planted foot is exact: it does not move on the floor at all. Everything else is fitted so the knee follows
-  the table (`fit.mjs` writes `fit.json`).
+  the table (`scripts/puppet/side/fit.mjs` writes the character's `fit.json`).
 - The shoe bends at the toe as the heel lifts, so the toe never dips into the floor.
 - The hips rise and fall a little with each step and tilt slightly side to side.
 

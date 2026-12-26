@@ -4,11 +4,12 @@ A front-facing puppet cannot show a move that goes toward or away from the camer
 module in `art/<name>/side/` and named in `actions.yaml` with `drawn:`:
 
 ```yaml
-walk-across: {frames: [2601, 2674], loop: [2621, 2650], drawn: side/turn.mjs, travel: {intro: 345.1, loop: 1060, exit: 344.9, stop: 0.666667}}
+walk-across: {frames: [2601, 2674], loop: [2621, 2650], drawn: side/walk.mjs, travel: {intro: 345.1, loop: 1060, exit: 344.9, stop: 0.666667}}
 ```
 
-Today the side drawing is Nikki's own (`art/nikki/side/`). A second character needs its own, or these files made
-general; do not assume they fit another body.
+**Motion is shared code; a character supplies a body file and artwork** (WP 2.16). The movement itself is in
+`scripts/puppet/side/` and works on any body. The character's `side/` folder holds only her sizes, her drawings,
+and one short module per action that joins the two; `actions.yaml` names that module.
 
 ## What the module exports
 
@@ -20,14 +21,29 @@ general; do not assume they fit another body.
 
 The jacket, or whatever the character's colour zone is, sits inside `<g data-tint="1">` so the mask pass finds it.
 
-## Nikki's side files
+## The files
 
-- `side.mjs`: the side drawing. `leg()`, `arm()`, `taper()`, the head with rooted hair, `draw({p})` for the
-  moment `p` of a stride.
-- `gait.mjs`, `fit.mjs`, `fit.json`: the walk solved from measured gait (see `walking.md`).
-- `turn.mjs`: the turn between the front view and the side view (shapes morphed point by point, a blink on the
-  way), planted feet during it, and the `frame`, `travel`, `track` of `walk-across`. A new side-view action
-  reuses the turn for its start and end.
+Shared, in `scripts/puppet/side/`:
+
+- `gait.mjs`: the measured walk and its solver (see `walking.md`). `fit.mjs` fits it to one body's legs and writes
+  her `fit.json`.
+- `walk.mjs`: `walkAcross({ body, fit, art })`, the turn from the viewer, the stride, the turn back.
+- `karate.mjs`: `karate({ body, art })` (see `karate.md`).
+- A new side-view action goes here in the same form: it takes `{ body, art }` and returns `frame`, `travel`,
+  `track` and `body`. Write distances for a leg of 800 units and scale them by the character's leg; angles need
+  no scaling. Reuse the turn for its start and end.
+
+The character's, in `art/<name>/side/` (Nikki's are the example):
+
+- `body.json`: her sizes, and where her ankles and hips are when she faces the viewer. `fit.json`: her fitted walk.
+- `side.mjs`: her side drawing. `walk(W)` and `pose(P)` each draw one side-on moment from the numbers an action
+  hands over; `leg()`, `arm()`, `taper()`, the head with rooted hair and the faces are in it.
+- `turn.mjs`: `turn(F)` draws one moment of the turn between the front view and the side view (shapes morphed
+  point by point, a blink on the way), with `HANG` (her arms hanging, from the front) and her hair points.
+- `walk.mjs`, `karate.mjs`: a few lines each, joining the shared action to her body and artwork.
+
+After any change to shared code, fingerprint every frame of every character's side-view actions before and after;
+an approved action must come out identical unless the owner asked for the change.
 
 ## Conventions (get these wrong and limbs bend backwards)
 
