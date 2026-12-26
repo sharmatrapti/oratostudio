@@ -1,49 +1,49 @@
 {
   "name": "nikki",
-  "out": "C:\\Users\\incre\\AppData\\Local\\Temp\\claude\\s\\023444577857\\scratchpad\\pack-full\\nikki",
-  "frames": 1664,
-  "seconds": 55.466667,
+  "out": "C:\\Users\\incre\\AppData\\Local\\Temp\\claude\\s\\023444577857\\scratchpad\\pack-karate\\nikki",
+  "frames": 1880,
+  "seconds": 62.666667,
   "crf": 24,
   "keyframes": 30,
   "files": [
     {
       "file": "high.webm",
-      "bytes": 18707671,
-      "mbPerMinute": 20.2,
-      "encodeSeconds": 294.6
+      "bytes": 21206179,
+      "mbPerMinute": 20.3,
+      "encodeSeconds": 672.3
     },
     {
       "file": "mid.webm",
-      "bytes": 8731572,
-      "mbPerMinute": 9.4,
-      "encodeSeconds": 113.1
+      "bytes": 9954771,
+      "mbPerMinute": 9.5,
+      "encodeSeconds": 200.8
     },
     {
       "file": "low.webm",
-      "bytes": 3901702,
-      "mbPerMinute": 4.2,
-      "encodeSeconds": 71.8
+      "bytes": 4466813,
+      "mbPerMinute": 4.3,
+      "encodeSeconds": 139.5
     },
     {
       "file": "high.mask.webm",
-      "bytes": 3470749,
-      "mbPerMinute": 3.8,
-      "encodeSeconds": 182.8
+      "bytes": 3900240,
+      "mbPerMinute": 3.7,
+      "encodeSeconds": 409.9
     },
     {
       "file": "mid.mask.webm",
-      "bytes": 1503412,
+      "bytes": 1699599,
       "mbPerMinute": 1.6,
-      "encodeSeconds": 58.5
+      "encodeSeconds": 120.5
     },
     {
       "file": "low.mask.webm",
-      "bytes": 792626,
+      "bytes": 895523,
       "mbPerMinute": 0.9,
-      "encodeSeconds": 29.2
+      "encodeSeconds": 32.8
     }
   ],
-  "totalBytes": 37107732,
+  "totalBytes": 42123125,
   "errors": [],
   "warnings": [],
   "validation": [
@@ -214,6 +214,18 @@
         "width": 794,
         "height": 1918
       }
+    },
+    {
+      "name": "karate",
+      "startDiff": 0,
+      "endDiff": 0,
+      "loopSeam": 0.0004979769685652039,
+      "bounds": {
+        "x": 376,
+        "y": 156,
+        "width": 1693,
+        "height": 1939
+      }
     }
   ],
   "info": {
@@ -253,8 +265,8 @@
           "end": 7.3
         },
         "speech": {
-          "moving": 39.466667,
-          "still": 43.066667
+          "moving": 46.666667,
+          "still": 50.266667
         },
         "bounds": {
           "x": 766,
@@ -285,7 +297,7 @@
           "end": 13.4
         },
         "speech": {
-          "moving": 46.666667
+          "moving": 53.866667
         },
         "bounds": {
           "x": 772,
@@ -302,7 +314,7 @@
           "end": 15.9
         },
         "speech": {
-          "moving": 49.166667
+          "moving": 56.366667
         },
         "bounds": {
           "x": 266,
@@ -319,7 +331,7 @@
           "end": 18
         },
         "speech": {
-          "moving": 51.666667
+          "moving": 58.866667
         },
         "bounds": {
           "x": 772,
@@ -378,7 +390,7 @@
           "end": 26.6
         },
         "speech": {
-          "moving": 53.666667
+          "moving": 60.866667
         },
         "bounds": {
           "x": 557,
@@ -447,6 +459,20 @@
           "y": 156,
           "width": 794,
           "height": 1918
+        }
+      },
+      "karate": {
+        "start": 39.466667,
+        "end": 46.666667,
+        "loop": {
+          "start": 41.8,
+          "end": 44.2
+        },
+        "bounds": {
+          "x": 376,
+          "y": 156,
+          "width": 1693,
+          "height": 1939
         }
       }
     },

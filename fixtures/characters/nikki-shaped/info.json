@@ -22,6 +22,7 @@
       "end": 19.6,
       "loop": { "start": 17.6, "end": 18.6 },
       "travel": { "intro": 345, "loop": 1060, "exit": 345, "stop": 0.5 }
-    }
+    },
+    "karate": { "start": 19.6, "end": 26.8, "loop": { "start": 21.9, "end": 24.3 } }
   }
 }

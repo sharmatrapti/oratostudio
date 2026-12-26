@@ -9,4 +9,5 @@ Examples:
 - User says: in the outro, put the character on the right waving for 3 seconds then idle, jacket in coral -> character_add {"scene": "s2", "asset": "synth", "slot": "character-right", "actions": [{"name": "wave", "duration": 3}, "idle"], "tint": "coral"}
 - User says: she sits down, waits, and stands up again -> character_add {"asset": "nikki", "actions": [{"name": "sit", "finish": true}]}
 - User says: Nikki walks in from the left, waves, and later walks off to the right -> character_add {"asset": "nikki", "actions": [{"name": "walk-across", "from": "left"}, "wave", {"name": "walk-across", "to": "right"}]}
+- User says: Nikki does karate for about ten seconds -> character_add {"asset": "nikki", "actions": [{"name": "karate", "duration": 10}]}
 - User says: Nikki pointing at the title from 1 second -> character_add {"asset": "nikki", "actions": ["point"], "timeline": {"start": 1}}

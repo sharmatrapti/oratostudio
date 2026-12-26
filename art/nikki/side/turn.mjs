@@ -194,7 +194,7 @@ function torso(u) {
 
 // ---- the head. A curl is [x,y,r] in front, then from the side; the front's right half goes behind the face
 const sideX = (x) => (x < 1100 ? 1100 - (1100 - x) * 0.8 : x)
-const BACK = [
+export const BACK = [
   [872, 355, 76, 900, 335, 84],
   [850, 485, 78, 864, 440, 84],
   [862, 620, 72, 872, 560, 84],
@@ -219,7 +219,7 @@ const BACK = [
   [920, 690, 50, 990, 690, 72],
   [1200, 620, 76, 1110, 500, 20],
 ]
-const FRONT = [
+export const FRONT = [
   [882, 380, 44, 915, 500, 100],
   [882, 400, 40, 864, 440, 84],
   [870, 430, 30, 1010, 500, 62],
@@ -271,20 +271,22 @@ const lip = line('M 995 572 Q 1080 594 1165 572', 'M 1164 578 Q 1204 602 1249 60
   nose = line('M 1062 542 Q 1080 560 1098 542', 'M 1238 560 Q 1236 570 1246 574')
 const browL = line('M 954 398 Q 1004 368 1058 392', 'M 1146 388 Q 1178 362 1218 384')
 /** How far the hair at (x, y) of the side head hangs from its place at phase w: only the ends, late. */
+/** How much a point of the hair gives: nothing where it is rooted, most at the hanging ends. */
+export const give = (x, y) => sm((y - 430) / 290) * clamp((1090 - x) / 150, 0, 1)
 const swayAt = (x, y, w) => {
-  const g = sm((y - 430) / 290) * clamp((1090 - x) / 150, 0, 1)
+  const g = give(x, y)
   return [g * (9 * Math.cos(2 * w - 2.3) + 4 * Math.cos(w - 1)), g * 7 * Math.cos(2 * w - 1.7)]
 }
 /** A curl is rooted when it sits on the crown, the fringe or round the face (spec 07, 9.1). */
-const rooted = (x, y) => y <= 440 || x >= 1090
-export function head(u0, rot, w, blink) {
+export const rooted = (x, y) => y <= 440 || x >= 1090
+export function head(u0, rot, w, blink, hair = null) {
   const u = u0 // w: the hair's phase in the step
   const curl = ([ax, ay, ar, bx, by, br]) => {
     let x = bx,
       y = by
     const u = ax > 1190 && by < 530 && bx < 1160 ? sm(u0 * 1.7) : u0
     {
-      const [dx, dy] = swayAt(x, y, w)
+      const [dx, dy] = hair ? [give(x, y) * hair.x, give(x, y) * hair.y] : swayAt(x, y, w)
       x += dx
       y += dy
     }
@@ -410,17 +412,21 @@ const A = (q) => [
   -26 * Math.cos(q),
   13 * Math.sin(q - 0.35) + 3,
 ]
-const HANG = [
+export const HANG = [
   [10.8, -19.4, 0],
   [-12.7, 19.7, 0],
 ] // near and far arm in front
 /** One moment: turn of the head and body, the feet, how much of the walk is in the body, the step's phase. */
-function figure({ uh, ub, uf, near, far, go, p, blink, dip = 0 }) {
+function figure({ uh, ub, uf, near, far, go, p, blink, dip = 0, own = null }) {
+  // own: a turn that is not into a walk gives the side view's hips, arms [swing, elbow, wrist, shift] and hair
   const w = 2 * Math.PI * p,
     bob = BOB(p) * go + dip,
     lean = (-2.4 + 1.4 * Math.cos(2 * w - 0.7)) * go
-  const hn = { x: lerp(1008, X + hipX(p), ub), y: HIP + bob + tilt(p) * go },
-    hf = { x: lerp(1152, X + hipX(p + 0.5), ub), y: HIP + bob + tilt(p + 0.5) * go }
+  const hn = { x: lerp(1008, X + (own ? own.hips[0] : hipX(p)), ub), y: HIP + bob + tilt(p) * go },
+    hf = {
+      x: lerp(1152, X + (own ? own.hips[1] : hipX(p + 0.5)), ub),
+      y: HIP + bob + tilt(p + 0.5) * go,
+    }
   const T = (s) =>
       `<g transform="translate(0 ${n1(bob)}) rotate(${lean.toFixed(2)} 1080 1190)">${s}</g>`,
     t = torso(ub)
@@ -430,15 +436,15 @@ function figure({ uh, ub, uf, near, far, go, p, blink, dip = 0 }) {
       lerp(0, a[3], go),
       a[2] * go,
     ],
-    an = mk(0, A(w)),
-    af = mk(1, A(w + Math.PI))
+    an = own ? own.arms[0] : mk(0, A(w)),
+    af = own ? own.arms[1] : mk(1, A(w + Math.PI))
   const armN = limbArm(lerp(917, 1068 + an[3], ub), an[0], an[1], an[2], ub, false, (1 - ub) * 0.7),
     armF = limbArm(lerp(1243, 1068 + af[3], ub), af[0], af[1], af[2], ub, true, ub),
     front = ub < 0.2,
     side = ub >= 0.45
   const pelvisUnder = T(t.under),
     legs = limb(far, hf, uf[1], ub, 0, true) + limb(near, hn, uf[0], 0, 1 - ub)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2160" viewBox="0 0 2160 2160">${front ? '' : T(armF)}${legs}${pelvisUnder}${side ? '' : T(armN)}${T(t.over)}${front ? T(armF) : ''}${T(head(uh, (1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9)) * go, w, blink))}${side ? T(armN) : ''}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2160" viewBox="0 0 2160 2160">${front ? '' : T(armF)}${legs}${pelvisUnder}${side ? '' : T(armN)}${T(t.over)}${front ? T(armF) : ''}${T(head(uh, (1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9)) * go, w, blink, own?.hair))}${side ? T(armN) : ''}</svg>`
 }
 const flat = (ankle, root) => ({ x: ankle - X - root, y: FLAT, pitch: 0 })
 const blend = (a, b, t) => ({

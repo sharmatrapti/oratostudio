@@ -213,7 +213,11 @@ describe.skipIf(!packed)('Nikki actions in short scenes (WP 2.10)', () => {
   )
 
   it('renders the new actions chained as a draft MP4', async () => {
-    const fresh = actions.filter((a) => !GATE_ACTIONS.has(a))
+    // An action that crosses the frame walks out, so it comes last (WP 2.14); the others keep their order.
+    const crosses = (a: string) => (info!.actions[a]!.travel ? 1 : 0)
+    const fresh = actions
+      .filter((a) => !GATE_ACTIONS.has(a))
+      .sort((a, b) => crosses(a) - crosses(b))
     if (fresh.length === 0) return
     let duration = IDLE_SECONDS
     const list = fresh.map((name) => {

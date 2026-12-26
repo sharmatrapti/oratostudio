@@ -61,6 +61,29 @@ describe('an action drawn by a module', () => {
 })
 
 // The lesson checks: each fault the owner named on review, planted and found (docs/09, spec 9.1).
+describe("Nikki's karate", () => {
+  const k = loadDrawn(join(src, file.actions.karate!.drawn!))
+  const r = actions.find((a) => a.name === 'karate')!
+  const count = r.frames[1] - r.frames[0] + 1
+  it('keeps every motion rule and every lesson check, in place', () => {
+    expect(file.actions.karate!.travel).toBeUndefined()
+    expect(drawnIssues(k, r, undefined, file.fps)).toEqual([])
+  })
+  it('keeps the front foot where it is from the first frame to the last', () => {
+    const xs = Array.from({ length: count }, (_, i) => k.track(i).far!)
+    expect(xs.every((f) => f.down)).toBe(true)
+    expect(Math.max(...xs.map((f) => f.x)) - Math.min(...xs.map((f) => f.x))).toBeLessThan(0.01)
+  })
+  it('leans and snaps on purpose only in the bows and the kick', () => {
+    const meant = Array.from({ length: count }, (_, i) => k.body!(i).meant ?? [])
+    expect(meant.filter((m) => m.includes('snap')).length).toBe(15)
+    expect(meant.filter((m) => m.includes('head')).length).toBe(58)
+    // without the marks the checks do find the bow and the kick
+    const bare = { ...k, body: (i: number) => ({ ...k.body!(i), meant: [] }) }
+    expect(drawnIssues(bare, r, undefined, file.fps).join(' ')).toMatch(/lean/)
+  })
+})
+
 describe('the lesson checks', () => {
   const lessons = (d: DrawnAction) => lessonIssues(d, range, entry.travel)
   const posed = (change: (i: number, b: DrawnBody) => Partial<DrawnBody>): DrawnAction => ({

@@ -282,7 +282,7 @@ describe('character2d in a scene', () => {
     expect(r.ok).toBe(false)
     if (r.ok) return
     expect(r.errors).toEqual([
-      'scenes[0].elements[0].actions[1].name: action of "nikki" "wav" unknown; did you mean "wave"? Valid: idle, talk, wave, point, sit, walk-across.',
+      'scenes[0].elements[0].actions[1].name: action of "nikki" "wav" unknown; did you mean "wave"? Valid: idle, talk, wave, point, sit, walk-across, karate.',
     ])
   })
 
