@@ -165,8 +165,8 @@ describe("the body model's checks on a side view", () => {
   })
 
   // Found on 2026-12-26 in the approved karate. The owner chose: the stepping foot is fixed (it hangs as it
-  // is carried and lands on its ball), and the stance's back ankle and hip, the standing ankle in the kick
-  // and the drive into the kick are kept and marked as meant.
+  // is carried and lands on its ball), and the stance's back ankle and hip and the drive into the kick
+  // are kept and marked as meant.
   it("finds nothing in Nikki's karate, and finds the kept choices once their marks are gone", () => {
     const k = drawn('karate')
     expect(drawnIssues(k.module, k.range, k.travel, file.fps, body)).toEqual([])
@@ -177,7 +177,7 @@ describe("the body model's checks on a side view", () => {
     const kept = modelIssues(bare, k.range, body, file.fps).join('\n')
     expect(kept).toMatch(/the near ankle pulls up 4\d\.\d degrees/)
     expect(kept).toMatch(/the near hip swings back 2\d\.\d degrees/)
-    expect(kept).toMatch(/the far ankle pulls up 1\d\.\d degrees/)
+    expect(kept).not.toMatch(/far ankle/) // gone since she stands on a straight leg in the kick
     expect(kept).toMatch(
       /she is off balance at frame 29\d\d: her weight comes down \d+ px ahead of her feet/,
     )

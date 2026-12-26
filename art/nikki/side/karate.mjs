@@ -460,7 +460,6 @@ export function track(i) {
  * And what the body model found on 2026-12-26, which the owner chose to keep:
  * - the back foot of the stance stands flat under a shin tipped well forward, and the back hip is a little past
  *   an average one. A karate stance turns the back foot out, which a side view cannot show.
- * - the standing ankle bends a few degrees past the unloaded range while she stands on it for the kick.
  * - she drives her weight past her front foot going into the kick; the kicking leg and the lean back answer it.
  */
 function meant(i) {
@@ -470,7 +469,6 @@ function meant(i) {
     loop = i >= L && i < EX
   if (loop && o >= 40 && o <= 54) out.push('lean', 'snap')
   if (i >= IN[1] && i <= AWAY[1] && P(i).nf.down) out.push('ankle-near', 'hip-near')
-  if (loop && o >= 34 && o <= 60) out.push('ankle-far')
   if (loop && o >= 34 && o <= 41) out.push('balance')
   return out
 }
