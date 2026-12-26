@@ -25,6 +25,10 @@ Nikki's numbers, in her 2160 drawing, relative to where she stood:
 
 - The front (far) foot stays where she stood for the whole action and never moves: one contact that always holds.
 - The back (near) foot is 730 px behind it, flat on the floor, the leg straight.
+- **How the back foot gets there and leaves.** It is never held level in the air under a tipped shin. Carried, it
+  hangs toes-down with its ankle inside a person's range. It lands on its ball with the heel about 45 degrees up,
+  and the heel comes down over five frames. It leaves heel first: the heel lifts over three frames, then the foot
+  comes off. The same when it leaves for the kick and comes back from it.
 - The hips are 310 px behind the front foot and 135 px lower than standing, so the front shin is about upright
   with the knee over the ankle.
 - Torso upright (4 to 5 degrees forward), front shoulder a little forward, both hands in fists: the front fist
@@ -50,11 +54,14 @@ Four steps, and each must be seen:
 | Step | Frames | What happens |
 |---|---|---|
 | Push off | 3 | The rear heel lifts, the foot on its ball, the hips start forward. |
-| Knee up | 9 | The leg swings under her and the knee rises until the thigh is about level, the shin hanging. Meanwhile the hips travel forward until they are over the standing foot, and rise as that leg straightens a little. |
+| Knee up | 9 | The leg swings under her and the knee rises until the thigh is about level, the shin hanging. Meanwhile the hips travel forward until they are over the standing foot, and rise all the way out of the stance: she stands tall on a straight leg. |
 | Snap out and hold | 4 + 2 | The shin swings out until the leg is nearly straight at waist height, toes pulled up. She leans back about 9 degrees as it goes out. |
-| Snap back, foot down | 4 + 9 | Back to the raised knee first (skipping this makes a kick look fake), then the leg swings down and back to where the foot was; the hips return and dip a little as the foot lands. |
+| Snap back, foot down | 4 + 9 | Back to the raised knee first (skipping this makes a kick look fake), then the leg swings down and back to where the foot was; the hips sink back into the stance as it comes down, the foot lands on its ball and the heel follows. |
 
 - **Weight:** the hips must be over the standing foot before the kicking foot leaves, or she reads as falling.
+- **The standing leg is straight through the kick** (the owner, 2026-12-26: "while one leg is up in kick position
+  the lower leg should be straight"). Her hips are at standing height from the raised knee to the knee coming
+  back; the standing knee is about 13 degrees at the kick. It was 40 in the first approved version.
 - **In the air the leg is posed by thigh angle and knee bend from the moving hip,** not by sliding the ankle in a
   straight line: the knee stays up while the shin swings.
 - **The leg passes through middle poses without stopping.** Easing each piece separately made the foot flip in one
@@ -81,14 +88,22 @@ In `body(i).meant`, with the reason in a comment:
 - the kick, from the raised knee to the knee coming back: `lean` (she leans back) and `snap` (the knee may change
   up to 45 degrees a frame).
 
-Nothing else in the action is marked; the punches and the stance pass the ordinary limits.
+For the body model (see `motion-rules.md`), two things the owner chose to keep on 2026-12-26:
+
+- while the back foot stands in the stance: `ankle-near` and `hip-near`. The foot is flat under a shin tipped about
+  43 degrees forward and the hip is 2.6 degrees past an average one. A real stance turns the back foot out, which
+  a side view cannot show;
+- the eight frames going into the kick: `balance`. She drives her weight past her front foot, and the kicking leg
+  and the lean back answer it.
+
+Nothing else in the action is marked; the punches pass the ordinary limits.
 
 ## Where it is
 
 `art/nikki/side/karate.mjs` exports `frame`, `travel` (0 throughout), `track` and `body`; `actions.yaml` has the
 `karate` line with no `travel`. The fists, the faces and the hand-posed side view (`pose`) are in
 `art/nikki/side/side.mjs`; the turns at both ends reuse the walk's turn drawing from `turn.mjs` with her feet
-left where they are. Its tests are in `scripts/puppet/drawn.test.ts`.
+left where they are. Its tests are in `scripts/puppet/drawn.test.ts` and `scripts/puppet/body/human.test.ts`.
 
 ## Not yet known
 

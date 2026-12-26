@@ -18,6 +18,11 @@ request about one action. Keep the owner's words; they show how a fault reads to
 - **2026-12, side walk.** "Legs are always bent. In a real walk one leg goes straight for a split second, goes
   back, then bends." **Rule:** build a walk from measured knee angles (`walking.md`), not by eye. The knee is nearly
   straight at heel strike and again as the leg passes under the body.
+- **2026-12-26, karate.** The body model found the stepping foot held level under a shin tipped up to 58 degrees:
+  an ankle gives about 14. **Rule:** a lifted foot hangs toes-down; it lands on its ball or heel and then rolls
+  flat, and leaves heel first.
+- **2026-12-26, karate.** "While one leg is up in kick position the lower leg should be straight." She kicked from
+  a bent standing leg. **Rule:** when one leg is raised to kick, she rises and stands tall on a straight leg.
 
 ## Hair
 

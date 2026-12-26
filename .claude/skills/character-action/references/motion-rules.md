@@ -79,6 +79,31 @@ suit her) stays in `lessons.md` only.
 On the first run the checks found two faults in the karate draft before the owner saw them: the foot flipped as it
 came down after the kick, and a punch leaned past the limit.
 
+## The body model checks (WP 2.16)
+
+`scripts/puppet/body/human.yaml` is one human body for every character: how far each joint bends each way and how
+body weight is spread, for a woman and a man, each number with its published source. The character's
+`side/body.json` gives her sizes; it may narrow a joint's range and never widen one. The drawing reports her joints
+on every fully side-on frame as `body(i).pose`, and `modelIssues` in `drawn.ts` checks every frame:
+
+| Check | What stops the build |
+|---|---|
+| Joint range | a hip, knee, ankle, shoulder, elbow, wrist or neck more than 0.5 degrees past a person's range, either way |
+| Leg reach | a foot placed more than 0.5 percent further from the hip than the leg is long |
+| Balance | her weight, carried on by its own speed, comes down more than 5 percent of a leg away from the ground her feet cover |
+
+- **Balance is judged moving.** A foot in the air counts as ground where it lands, if it lands within half a
+  second. So a step or a walk passes, and standing on one leg with her weight to the side does not.
+- **A foot with its heel up covers only its ball and toes.**
+- **The ankle range is the unloaded one** (about 14 degrees up for a woman), so it is strict for a bent standing
+  leg. A straight standing leg passes.
+- **Pose with the ranges in mind, before the check:** a lifted foot hangs toes-down; a foot meets the floor on its
+  ball or heel and rolls flat; elbows and knees fold one way only.
+- **A deliberate exception** goes in `body(i).meant` as `balance` or the joint's name (`ankle-near`), with the
+  reason in a comment. It is the owner's choice, not yours: report the finding with its frame and measurement, and
+  mark it only on their yes.
+- The model checks side views only. Front-view actions keep the character's own `limits` and `balance`.
+
 ## When a check fails
 
 Fix the poses. Typical causes and cures:
