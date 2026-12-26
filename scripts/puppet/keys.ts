@@ -10,6 +10,7 @@ import { basename } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import { z } from 'zod'
 import { nearest } from '@oratostudio/scene-schema'
+import { human, SEGMENTS } from './body/human.ts'
 import { follow, springFor } from './follow.ts'
 import { solveLimb, type LimbGeometry } from './limbs.ts'
 import {
@@ -124,15 +125,28 @@ const Limit = z.object({ rotate: z.tuple([z.number(), z.number()]) }).strict()
  */
 const Balance = z
   .object({
-    /** A share of the body's weight at a point drawn in a part's own coordinates. */
+    /** Whose body the weights are read for, from the human body model (scripts/puppet/body/human.yaml). */
+    sex: z.enum(['female', 'male']).default('female'),
+    /**
+     * A share of the body's weight at a point drawn in a part's own coordinates. The share comes from
+     * the human body model: `segment` names the model's segment and `share` the part of it this point
+     * carries (1 unless a segment is drawn as several parts). A `weight` written out is for a figure
+     * that is not a person.
+     */
     masses: z.array(
       z
         .object({
           part: z.string(),
-          weight: z.number().positive(),
+          segment: z.enum(SEGMENTS).optional(),
+          share: z.number().positive().max(1).default(1),
+          weight: z.number().positive().optional(),
           at: z.tuple([z.number(), z.number()]),
         })
-        .strict(),
+        .strict()
+        .refine((m) => (m.segment === undefined) !== (m.weight === undefined), {
+          message:
+            'give either segment (its weight is read from the body model) or weight, not both',
+        }),
     ),
     feet: z.array(z.string()),
     /** Half the width of a foot's footprint, px. */
@@ -148,7 +162,17 @@ export const PuppetKeys = z
   .object({
     springs: z.array(Spring).default([]),
     limits: z.record(Limit).default({}),
-    balance: Balance.optional(),
+    balance: Balance.transform((b) => {
+      const model = human(b.sex).segments
+      return {
+        ...b,
+        masses: b.masses.map((m) => ({
+          part: m.part,
+          at: m.at,
+          weight: m.segment ? model[m.segment].mass * m.share : m.weight!,
+        })),
+      }
+    }).optional(),
     follow: Follow.default({}),
     limbs: z.record(Limb).default({}),
     /**

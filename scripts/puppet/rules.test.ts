@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parse as parseYaml } from 'yaml'
-import { ease, issuesForAction, parsePuppetKeys } from './keys.ts'
+import { ease, issuesForAction, parsePuppetKeys, readPuppetKeys } from './keys.ts'
 import { makePuppetSource, PUPPET_KEYS } from './fixture-puppet.ts'
 import { parsePuppet } from './puppet-svg.ts'
 import { renderPuppet } from './render-puppet.ts'
@@ -148,5 +148,44 @@ describe('a render stops on a broken rule', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true })
     }
+  })
+})
+
+describe('weights from the body model (WP 2.17)', () => {
+  const rig = (masses: string) =>
+    parsePuppetKeys(
+      parseYaml(`balance:\n  masses:\n${masses}  feet: [foot-a, foot-b]\nactions: {}\n`),
+    ).balance!
+
+  it("reads a point's weight from the model's segment, split by share", () => {
+    const b = rig(
+      '    - {part: head, segment: head, at: [100, 62]}\n    - {part: torso, segment: trunk, share: 0.76, at: [100, 110]}\n',
+    )
+    expect(b.masses[0]!.weight).toBeCloseTo(6.68, 6)
+    expect(b.masses[1]!.weight).toBeCloseTo(42.57 * 0.76, 6)
+  })
+
+  it("reads a man's weights when the figure is a man", () => {
+    const b = parsePuppetKeys(
+      parseYaml(
+        'balance:\n  sex: male\n  masses:\n    - {part: head, segment: head, at: [100, 62]}\n  feet: [foot-a]\nactions: {}\n',
+      ),
+    ).balance!
+    expect(b.masses[0]!.weight).toBeCloseTo(6.94, 6)
+  })
+
+  it('refuses a point with both a segment and a weight, or neither', () => {
+    expect(() => rig('    - {part: head, segment: head, weight: 8, at: [100, 62]}\n')).toThrow(
+      /either segment/,
+    )
+    expect(() => rig('    - {part: head, at: [100, 62]}\n')).toThrow(/either segment/)
+  })
+
+  it("Nikki's weight map names a model segment for every point and makes a whole body", () => {
+    const b = readPuppetKeys(
+      join(import.meta.dirname, '../../art/nikki/actions.puppet.yaml'),
+    ).balance!
+    expect(b.masses).toHaveLength(15)
+    expect(b.masses.reduce((n, m) => n + m.weight, 0)).toBeCloseTo(100, 1)
   })
 })

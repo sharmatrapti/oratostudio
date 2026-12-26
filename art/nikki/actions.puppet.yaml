@@ -33,26 +33,28 @@ limits:
   shin-far: {rotate: [-30, 30]}
   sneaker-near: {rotate: [-45, 45]}
   sneaker-far: {rotate: [-45, 45]}
-# balance (WP 2.12, D17): her weight as points carried by her parts (percent of body mass, from a
-# body-segment table), and the feet that can bear it. Her centre of weight must stay over the feet
-# that are on the floor, or over a seat an action names
+# balance (WP 2.12, D17): her weight as points carried by her parts, and the feet that can bear it.
+# Each point names a segment of the human body model (scripts/puppet/body/human.yaml), which gives its
+# share of her weight (WP 2.17); her trunk is drawn as two parts, so they share it. Her centre of
+# weight must stay over the feet that are on the floor, or over a seat an action names
 balance:
+  sex: female
   masses:
-    - {part: head, weight: 8, at: [1082, 480]}
-    - {part: torso, weight: 38, at: [1080, 950]}
-    - {part: pelvis, weight: 12, at: [1080, 1150]}
-    - {part: arm-near, weight: 3, at: [1270, 920]}
-    - {part: forearm-near, weight: 1.7, at: [1282, 1160]}
-    - {part: hand-near, weight: 0.6, at: [1268, 1290]}
-    - {part: arm-far, weight: 3, at: [895, 920]}
-    - {part: forearm-far, weight: 1.7, at: [889, 1160]}
-    - {part: hand-far, weight: 0.6, at: [906, 1290]}
-    - {part: leg-near, weight: 10, at: [1155, 1320]}
-    - {part: shin-near, weight: 4.5, at: [1166, 1780]}
-    - {part: sneaker-near, weight: 1.5, at: [1168, 2020]}
-    - {part: leg-far, weight: 10, at: [1008, 1320]}
-    - {part: shin-far, weight: 4.5, at: [1007, 1780]}
-    - {part: sneaker-far, weight: 1.5, at: [1008, 2020]}
+    - {part: head, segment: head, at: [1082, 480]}
+    - {part: torso, segment: trunk, share: 0.76, at: [1080, 950]}
+    - {part: pelvis, segment: trunk, share: 0.24, at: [1080, 1150]}
+    - {part: arm-near, segment: upper-arm, at: [1270, 920]}
+    - {part: forearm-near, segment: forearm, at: [1282, 1160]}
+    - {part: hand-near, segment: hand, at: [1268, 1290]}
+    - {part: arm-far, segment: upper-arm, at: [895, 920]}
+    - {part: forearm-far, segment: forearm, at: [889, 1160]}
+    - {part: hand-far, segment: hand, at: [906, 1290]}
+    - {part: leg-near, segment: thigh, at: [1155, 1320]}
+    - {part: shin-near, segment: shin, at: [1166, 1780]}
+    - {part: sneaker-near, segment: foot, at: [1168, 2020]}
+    - {part: leg-far, segment: thigh, at: [1008, 1320]}
+    - {part: shin-far, segment: shin, at: [1007, 1780]}
+    - {part: sneaker-far, segment: foot, at: [1008, 2020]}
   feet: [sneaker-near, sneaker-far]
   halfWidth: 80
   margin: 40
