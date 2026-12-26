@@ -1,13 +1,15 @@
-/* global process, console */
-// Fits the stride in fit.json to the measured knee, thigh and foot curves in gait.mjs.
+// Fits a walk to one body (WP 2.16): finds the stride's free values so the knee, thigh and foot follow the measured
+// curves in gait.mjs. node fit.mjs <stride px> <out fit.json> <seed> <start fit.json> <body.json>
 import { gait, kneeGoal, thighGoal, footGoal, NAMES } from './gait.mjs'
 import { writeFileSync, readFileSync } from 'node:fs'
 const STRIDE = +process.argv[2],
   N = 60,
-  OUT = process.argv[3]
+  OUT = process.argv[3],
+  BODY = JSON.parse(readFileSync(process.argv[6], 'utf8')),
+  REACH = BODY.thigh + BODY.shin - 0.7
 const scale = [20, 10, 10, 10, 4, 4, 4, 0.03, 6, 0.4, 20, 40, 60, 30, 60, 4, 8, 20, 4, 4, 4]
 const cost = (v) => {
-  const G = gait(v, STRIDE),
+  const G = gait(v, STRIDE, BODY),
     R = []
   for (let i = 0; i < N; i++) R.push(G.state(i / N))
   let c = 0
@@ -20,7 +22,7 @@ const cost = (v) => {
       w * e * e +
       1.2 * (r.thigh - thighGoal(p)) ** 2 +
       (p > 0.36 ? 0.5 : 0) * (r.pitch - footGoal(p)) ** 2
-    if (r.d > 799.3) c += 60 * (r.d - 799.3) ** 2 + 50
+    if (r.d > REACH) c += 60 * (r.d - REACH) ** 2 + 50
     if (r.swing !== undefined) {
       const m = 6 * Math.min(1, Math.min(r.swing, 1 - r.swing) * 8)
       if (r.low > -m) c += 6 * (r.low + m) ** 2
@@ -94,7 +96,7 @@ for (let s = 0; s < 2; s++) {
   }
 }
 writeFileSync(OUT, JSON.stringify({ STRIDE, v: best }))
-const G = gait(best, STRIDE),
+const G = gait(best, STRIDE, BODY),
   R = Array.from({ length: 30 }, (_, i) => G.state(i / 30))
 console.log(
   'STRIDE',
