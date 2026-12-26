@@ -16,7 +16,7 @@ export function karate({ body: B, art }) {
     SOLE = B.foot.sole,
     HEEL = B.foot.heel,
     BALL = B.foot.ball,
-    k = (THIGH + SHIN) / 800
+    unit = (THIGH + SHIN) / 800 // distances are written for a leg of 800 units
 
   // the jacket's neutral colour, as in the turn: the pack recolours it through the mask
   const TINT = '#f4f4f4'
@@ -42,7 +42,7 @@ export function karate({ body: B, art }) {
   // ahead, the near one behind. The far foot never moves in the whole action.
   const FAR = B.front.ankles[1],
     NEAR = B.front.ankles[0],
-    BACKFOOT = FAR - 730 * k // the near foot in the stance
+    BACKFOOT = FAR - 730 * unit // the near foot in the stance
 
   // ---- body poses: hip offset, lean (+ forward), shoulder turn (+ near shoulder forward), head, arms [swing, elbow, wrist]
   const S = { hx: 0, hy: 6, lean: 0, tw: 0, head: 0, n: [4, -10, 0], f: [-2, -10, 0], fist: 0 }
@@ -161,8 +161,8 @@ export function karate({ body: B, art }) {
     const m = (k, u) => lerp(a[k], b[k], u),
       v = (k, u) => a[k].map((x, j) => lerp(x, b[k][j], u))
     return {
-      hx: m('hx', tb) * k,
-      hy: m('hy', tb) * k,
+      hx: m('hx', tb) * unit,
+      hy: m('hy', tb) * unit,
       lean: m('lean', tb),
       tw: m('tw', tb),
       head: m('head', tb),
@@ -264,9 +264,9 @@ export function karate({ body: B, art }) {
     ])
   function nearFoot(fr) {
     if (fr <= 50) return planted(NEAR, 0)
-    if (fr < IN[1]) return step(fr, IN[0], IN[1], NEAR, BACKFOOT, 46 * k, 0, tips()[0])
+    if (fr < IN[1]) return step(fr, IN[0], IN[1], NEAR, BACKFOOT, 46 * unit, 0, tips()[0])
     if (fr < IN[2]) return planted(BACKFOOT, tips()[0] * (1 - E.io((fr - IN[1]) / (IN[2] - IN[1]))))
-    if (fr >= AWAY[1]) return step(fr, AWAY[1], AWAY[2], BACKFOOT, NEAR, 46 * k, tips()[1], 0)
+    if (fr >= AWAY[1]) return step(fr, AWAY[1], AWAY[2], BACKFOOT, NEAR, 46 * unit, tips()[1], 0)
     if (fr > AWAY[0])
       return planted(BACKFOOT, tips()[1] * E.io((fr - AWAY[0]) / (AWAY[1] - AWAY[0])))
     if (fr < L || fr >= EX) return planted(BACKFOOT, 0)
@@ -337,7 +337,7 @@ export function karate({ body: B, art }) {
   // ---- follow-through: the ends of her hair and the jacket hem trail the head and the hips on a damped spring
   const headAt = (b) => {
     const a = rad(b.lean)
-    return { x: b.hx + 500 * k * Math.sin(a), y: b.hy - 500 * k * Math.cos(a) }
+    return { x: b.hx + 500 * unit * Math.sin(a), y: b.hy - 500 * unit * Math.cos(a) }
   }
   const face = (fr) => {
     const o = fr - L
@@ -389,7 +389,7 @@ export function karate({ body: B, art }) {
       ub,
       uf,
       blink,
-      dip: (6 * ub + dip) * k,
+      dip: (6 * ub + dip) * unit,
       arms: [0, 1].map((k) => [
         lerp(HANG[k][0], (k ? S.f : S.n)[0], ub),
         lerp(HANG[k][1], -10, ub),
@@ -430,11 +430,16 @@ export function karate({ body: B, art }) {
       uf: t.uf,
       near: stand(NEAR),
       far: stand(FAR),
-      go: 0,
-      p: 0,
       blink: t.blink,
-      dip: t.dip,
-      own: { hips: [0, 0], arms: t.arms, hair: { x: 0, y: 0 } },
+      bob: t.dip,
+      lean: 0,
+      hips: [
+        [0, HIP + t.dip],
+        [0, HIP + t.dip],
+      ],
+      arms: t.arms,
+      nod: 0,
+      hair: { x: 0, y: 0 },
     })
   }
   /** She stays where she is. */
@@ -523,7 +528,7 @@ export function karate({ body: B, art }) {
           down: f.down,
         })),
         arms: [p.n, p.f].map((a, side) => ({
-          shift: (side ? -60 : 60) * k * p.tw,
+          shift: (side ? -60 : 60) * unit * p.tw,
           swing: a[0],
           elbow: a[1],
           wrist: a[2],

@@ -1,24 +1,18 @@
 // Nikki's walk across: she turns from the front to the side, walks, and turns back to the front (WP 2.14).
 // u is how far she has turned: 0 is the front drawing (puppet.svg), 1 the side drawing (side.mjs).
 // Facing screen right, the limb at screen left in front is the near one from the side.
-import { SKIN, taper, draw, foot, BOB, hipX, tilt, STRIDE } from './side.mjs'
-import { THIGH, SHIN, GROUND } from './gait.mjs'
+import { SKIN, taper } from './side.mjs'
+import { THIGH, SHIN } from './body.mjs'
 const HAIR = '#4a2c1a',
   PANTS = '#8a8178',
   CREAM = '#f3e8d2',
   TINT = '#f4f4f4',
-  X = 1080,
-  HIP = 1190,
-  FLAT = 1990
+  X = 1080
 const lerp = (a, b, t) => a + (b - a) * t,
   clamp = (v, a, b) => Math.min(b, Math.max(a, v)),
   sm = (t) => {
     t = clamp(t, 0, 1)
     return t * t * (3 - 2 * t)
-  },
-  sm5 = (t) => {
-    t = clamp(t, 0, 1)
-    return t * t * t * (t * (6 * t - 15) + 10)
   },
   rad = (d) => (d * Math.PI) / 180
 const n1 = (v) => +v.toFixed(1)
@@ -270,23 +264,18 @@ const teeth = shape(
 const lip = line('M 995 572 Q 1080 594 1165 572', 'M 1164 578 Q 1204 602 1249 600'),
   nose = line('M 1062 542 Q 1080 560 1098 542', 'M 1238 560 Q 1236 570 1246 574')
 const browL = line('M 954 398 Q 1004 368 1058 392', 'M 1146 388 Q 1178 362 1218 384')
-/** How far the hair at (x, y) of the side head hangs from its place at phase w: only the ends, late. */
 /** How much a point of the hair gives: nothing where it is rooted, most at the hanging ends. */
 export const give = (x, y) => sm((y - 430) / 290) * clamp((1090 - x) / 150, 0, 1)
-const swayAt = (x, y, w) => {
-  const g = give(x, y)
-  return [g * (9 * Math.cos(2 * w - 2.3) + 4 * Math.cos(w - 1)), g * 7 * Math.cos(2 * w - 1.7)]
-}
 /** A curl is rooted when it sits on the crown, the fringe or round the face (spec 07, 9.1). */
 export const rooted = (x, y) => y <= 440 || x >= 1090
-export function head(u0, rot, w, blink, hair = null) {
-  const u = u0 // w: the hair's phase in the step
+export function head(u0, rot, blink, hair) {
+  const u = u0
   const curl = ([ax, ay, ar, bx, by, br]) => {
     let x = bx,
       y = by
     const u = ax > 1190 && by < 530 && bx < 1160 ? sm(u0 * 1.7) : u0
     {
-      const [dx, dy] = hair ? [give(x, y) * hair.x, give(x, y) * hair.y] : swayAt(x, y, w)
+      const [dx, dy] = [give(x, y) * hair.x, give(x, y) * hair.y]
       x += dx
       y += dy
     }
@@ -389,241 +378,31 @@ function limbArm(sx, sw, bend, wrist, u, right, far) {
   return `<g transform="translate(${n1(sx)} ${n1(lerp(800, 836, u))}) rotate(${n1(sw)})"><g transform="translate(0 ${n1(up)}) rotate(${n1(bend)})">${taper({ x: 0, y: 0 }, 46, { x: 0, y: 228 }, 36, SKIN)}<g transform="translate(0 228) rotate(${n1(wrist)})"><path d="${h(u)}" fill="${SKIN}"/><path d="M ${right ? -22 : 22} 78 L ${right ? -22 : 22} 98 M 0 80 L 0 99" fill="none" stroke="#e9b996" stroke-width="4.2" stroke-linecap="round"/></g>${l(lerp(126, 124, u), 108)}</g>${l(lerp(236, 226, u), lerp(122, 120, u))}${right ? '' : fade(u * 3 - 2, '<g data-tint="1"><path d="M -36 60 Q -44 150 -40 214" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="9" stroke-linecap="round"/></g>')}</g>`
 }
 
-// ---- the frames
-export const INTRO = 20,
-  LOOP = 30,
-  EXIT = 24
-const V = STRIDE / LOOP,
-  FLATX = foot(0.2).x + STRIDE * 0.2 // where the planted ankle stands, from the middle at the moment it lands
-const speedUp = (k, T, D) => {
-  const t = clamp(k / T, 0, 1)
-  return D * (3 * t * t - 2 * t ** 3) + V * T * (t ** 3 - t * t)
-} // from standing to walking speed
-const farBall = (() => {
-  const f = foot(0.5),
-    a = rad(f.pitch)
-  return f.x + 96 * Math.cos(a) - 84 * Math.sin(a)
-})()
-export const D1 = 1168 - X + 96 - farBall,
-  D2 = FLATX - (1008 - X)
-const A = (q) => [
-  28 * Math.cos(q - 0.15) + 4,
-  -(11 - 9 * Math.cos(q - 0.6)),
-  -26 * Math.cos(q),
-  13 * Math.sin(q - 0.35) + 3,
-]
+// ---- the arms hanging, seen from the front: [swing, elbow, wrist] of the near arm, then the far one
 export const HANG = [
   [10.8, -19.4, 0],
   [-12.7, 19.7, 0],
 ] // near and far arm in front
-/** One moment: turn of the head and body, the feet, how much of the walk is in the body, the step's phase. */
-function figure({ uh, ub, uf, near, far, go, p, blink, dip = 0, own = null }) {
-  // own: a turn that is not into a walk gives the side view's hips, arms [swing, elbow, wrist, shift] and hair
-  const w = 2 * Math.PI * p,
-    bob = BOB(p) * go + dip,
-    lean = (-2.4 + 1.4 * Math.cos(2 * w - 0.7)) * go
-  const hn = { x: lerp(1008, X + (own ? own.hips[0] : hipX(p)), ub), y: HIP + bob + tilt(p) * go },
-    hf = {
-      x: lerp(1152, X + (own ? own.hips[1] : hipX(p + 0.5)), ub),
-      y: HIP + bob + tilt(p + 0.5) * go,
-    }
+
+/**
+ * One moment of the turn between the viewer and the side, drawn from the numbers the action gives: how far the
+ * head, the body and each foot have turned (0 the front, 1 the side), the feet, the trunk's rise and lean, each
+ * hip as [x from the middle, y] in the side view, each arm as [swing, elbow, wrist, shift], the head's nod and how
+ * far the hair's ends hang from their place.
+ */
+export function turn({ uh, ub, uf, near, far, blink, bob, lean, hips, arms, nod, hair }) {
+  const hn = { x: lerp(1008, X + hips[0][0], ub), y: hips[0][1] },
+    hf = { x: lerp(1152, X + hips[1][0], ub), y: hips[1][1] }
   const T = (s) =>
       `<g transform="translate(0 ${n1(bob)}) rotate(${lean.toFixed(2)} 1080 1190)">${s}</g>`,
     t = torso(ub)
-  const mk = (i, a) => [
-      lerp(HANG[i][0], a[0], go),
-      lerp(HANG[i][1], a[1], go),
-      lerp(0, a[3], go),
-      a[2] * go,
-    ],
-    an = own ? own.arms[0] : mk(0, A(w)),
-    af = own ? own.arms[1] : mk(1, A(w + Math.PI))
+  const an = arms[0],
+    af = arms[1]
   const armN = limbArm(lerp(917, 1068 + an[3], ub), an[0], an[1], an[2], ub, false, (1 - ub) * 0.7),
     armF = limbArm(lerp(1243, 1068 + af[3], ub), af[0], af[1], af[2], ub, true, ub),
     front = ub < 0.2,
     side = ub >= 0.45
   const pelvisUnder = T(t.under),
     legs = limb(far, hf, uf[1], ub, 0, true) + limb(near, hn, uf[0], 0, 1 - ub)
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2160" viewBox="0 0 2160 2160">${front ? '' : T(armF)}${legs}${pelvisUnder}${side ? '' : T(armN)}${T(t.over)}${front ? T(armF) : ''}${T(head(uh, (1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9)) * go, w, blink, own?.hair))}${side ? T(armN) : ''}</svg>`
-}
-const flat = (ankle, root) => ({ x: ankle - X - root, y: FLAT, pitch: 0 })
-const blend = (a, b, t) => ({
-  x: lerp(a.x, b.x, t),
-  y: lerp(a.y, b.y, t),
-  pitch: lerp(a.pitch, b.pitch, t),
-  swing: b.swing ?? a.swing,
-})
-/** A planted foot at `spot` on the ground, tipped about its ball (+) or its heel (-). */
-const planted = (ankle, root, pitch) => {
-  const v = pitch < 0 ? -46 : 96,
-    a = rad(pitch)
-  return {
-    x: ankle - X - root + v - (v * Math.cos(a) - 84 * Math.sin(a)),
-    y: 2074 - (v * Math.sin(a) + 84 * Math.cos(a)),
-    pitch,
-  }
-}
-export function introAt(k) {
-  const root = speedUp(k, INTRO, D1),
-    p = (k - INTRO) / LOOP
-  const g = foot(p)
-  g.x += D1 - V * (INTRO - k) - root
-  const t = sm5((k - 5) / (INTRO - 5)),
-    lift = sm((k - 5) / 6) * (1 - sm((k - 11) / 9)),
-    near = k <= 5 ? flat(1008, root) : blend({ ...flat(1008, root) }, g, t)
-  near.y -= 34 * lift
-  if (k > 5) near.pitch += 16 * lift
-  const farPitch = p + 0.5 >= 0.14 ? foot(p + 0.5).pitch : 0,
-    far = planted(1168, root, farPitch)
-  near.down = k <= 5
-  far.down = true
-  return {
-    root,
-    far,
-    near,
-    uh: sm((k + 1.5) / 11),
-    ub: sm((k - 1) / 13),
-    uf: [sm((k - 4) / 9), sm((k - 1) / 11)],
-    go: sm5((k - 2) / (INTRO - 2)),
-    p,
-    blink: k >= 3 && k <= 6,
-    dip: 10 * Math.sin(Math.PI * clamp(k / 12, 0, 1)) ** 2,
-  }
-}
-export const STOP = 20
-export function exitAt(j) {
-  const root =
-      j >= STOP
-        ? D2
-        : (() => {
-            const t = j / STOP
-            return D2 * (3 * t * t - 2 * t ** 3) + V * STOP * (t ** 3 - 2 * t * t + t)
-          })(),
-    p = j / LOOP
-  const near = planted(X + FLATX, root, Math.min(0, p < 0.14 ? foot(p).pitch : 0))
-  const g =
-    p + 0.5 <= 0.6 ? planted(X + FLATX - STRIDE / 2, root, foot(p + 0.5).pitch) : foot(p + 0.5)
-  if (p + 0.5 > 0.6) g.x += V * j - root
-  const t = sm5((j - 3) / 14),
-    land = flat(1168 + D2, root),
-    far = blend(g, land, t)
-  if (j >= 17) Object.assign(far, land)
-  far.y = Math.min(far.y, FLAT - 0)
-  near.down = true
-  far.down = p + 0.5 <= 0.6 || j >= 17
-  return {
-    root,
-    near,
-    far,
-    uh: 1 - sm((j - 4) / 13),
-    ub: 1 - sm((j - 6) / 14),
-    uf: [1 - sm((j - 6) / 14), 1 - sm((j - 6) / 11)],
-    go: 1 - sm5((j - 1) / 19),
-    p,
-    blink: j >= 9 && j <= 12,
-    dip: 12 * Math.sin(Math.PI * clamp((j - 15) / 12, 0, 1)),
-  }
-}
-/** Frame i of the action: the turn away, one stride, the turn back. The first and last are the home pose. */
-export function frame(i) {
-  if (i === 0 || i === INTRO + LOOP + EXIT - 1) return null
-  if (i < INTRO) return figure(introAt(i))
-  if (i < INTRO + LOOP) return walkFrame((i - INTRO) / LOOP)
-  return figure(exitAt(i - INTRO - LOOP))
-}
-export const walkFrame = (p) => draw({ p, tint: TINT })
-export const figureAt = figure
-/** How far she has come at the start of frame i, in the drawing's pixels. */
-export const travel = (i) =>
-  i <= INTRO
-    ? introAt(i).root
-    : i <= INTRO + LOOP
-      ? D1 + V * (i - INTRO)
-      : D1 + STRIDE + exitAt(Math.min(i - INTRO - LOOP, EXIT)).root
-/** What the build tools check on frame i: the contact point of a foot that is down, its lowest point, its joints. */
-export function track(i) {
-  i = clamp(i, 0, INTRO + LOOP + EXIT - 1)
-  let m
-  if (i >= INTRO && i < INTRO + LOOP) {
-    const p = (i - INTRO) / LOOP,
-      f = (q) => {
-        const v = foot(q)
-        return { ...v, down: v.swing === undefined }
-      }
-    m = { near: f(p), far: f(p + 0.5), p, ub: 1, go: 1, dip: 0 }
-  } else m = i < INTRO ? introAt(i) : exitAt(i - INTRO - LOOP)
-  const { ub, go, p, dip } = m,
-    bob = BOB(p) * go + dip,
-    read = (f, front, q) => {
-      const hx = lerp(front, X + hipX(q), ub),
-        hy = HIP + bob + tilt(q) * go,
-        d = Math.min(Math.hypot(X + f.x - hx, f.y - hy), 799.9)
-      const a = rad(f.pitch),
-        v = f.pitch < 0 ? -46 : 96,
-        at = (x, y) => [
-          f.x + X + x * Math.cos(a) - y * Math.sin(a),
-          f.y + x * Math.sin(a) + y * Math.cos(a),
-        ]
-      return {
-        down: f.down,
-        contact: f.pitch < 0 ? 'heel' : 'ball',
-        x: at(v, 84)[0],
-        low: Math.max(at(-46, 84)[1], at(96, 84)[1]) - GROUND,
-        pitch: f.pitch,
-        knee:
-          180 - (Math.acos((THIGH ** 2 + SHIN ** 2 - d * d) / (2 * THIGH * SHIN)) * 180) / Math.PI,
-      }
-    }
-  return { near: read(m.near, 1008, p), far: read(m.far, 1152, p + 0.5) }
-}
-/** What the lesson checks read on frame i: posture, the turn of the upper body, the arms, the hair. */
-export function body(i) {
-  i = clamp(i, 0, INTRO + LOOP + EXIT - 1)
-  const m =
-    i >= INTRO && i < INTRO + LOOP
-      ? { p: (i - INTRO) / LOOP, go: 1, uh: 1, dip: 0 }
-      : i < INTRO
-        ? introAt(i)
-        : exitAt(i - INTRO - LOOP)
-  const { p, go, uh, dip } = m,
-    w = 2 * Math.PI * p,
-    lean = (-2.4 + 1.4 * Math.cos(2 * w - 0.7)) * go,
-    nod = (1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9)) * go
-  const arm = (a, hang) => ({ swing: lerp(hang[0], a[0], go), elbow: lerp(hang[1], a[1], go) })
-  // the joints, for the body model's checks: only once she is fully side-on
-  const loop = i >= INTRO && i < INTRO + LOOP,
-    feet = loop ? [foot(p), foot(p + 0.5)] : [m.near, m.far],
-    sideOn = loop || (m.ub === 1 && m.uf[0] === 1 && m.uf[1] === 1),
-    bob = BOB(p) * go + dip
-  const pose = !sideOn
-    ? undefined
-    : {
-        at: [0, bob],
-        lean,
-        neck: nod,
-        legs: feet.map((f, k) => ({
-          hip: [X + hipX(p + k / 2), HIP + bob + tilt(p + k / 2) * go],
-          ankle: [X + f.x, f.y],
-          pitch: f.pitch,
-          down: loop ? f.swing === undefined : f.down,
-        })),
-        arms: [A(w), A(w + Math.PI)].map((a, k) => ({
-          shift: a[2] * go,
-          swing: lerp(HANG[k][0], a[0], go),
-          elbow: lerp(HANG[k][1], a[1], go),
-          wrist: lerp(0, a[3], go),
-        })),
-      }
-  return {
-    pose,
-    lean,
-    head: lean + nod,
-    hip: [travel(i) + hipX(p) * go, HIP + BOB(p) * go + dip],
-    shoulders: A(w)[2] * go,
-    arms: [arm(A(w), HANG[0]), arm(A(w + Math.PI), HANG[1])],
-    hair: [...BACK, ...FRONT].map(([, , , x, y]) => {
-      const [dx, dy] = swayAt(x, y, w)
-      return { rooted: rooted(x, y), dx: dx * uh, dy: dy * uh }
-    }),
-  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2160" viewBox="0 0 2160 2160">${front ? '' : T(armF)}${legs}${pelvisUnder}${side ? '' : T(armN)}${T(t.over)}${front ? T(armF) : ''}${T(head(uh, nod, blink, hair))}${side ? T(armN) : ''}</svg>`
 }

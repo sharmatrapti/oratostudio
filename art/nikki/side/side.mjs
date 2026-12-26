@@ -1,11 +1,7 @@
-/* global URL */
 // Nikki seen from the side, walking (WP 2.14): draw({p}) is the moment p (0 to 1) of one stride,
 // solved from measured human walking (gait.mjs, fit.json). turn.mjs adds the turns and is what
 // actions.yaml names.
-import { readFileSync } from 'node:fs'
-import { gait, THIGH, SHIN, SOLE, GROUND, HIP } from './gait.mjs'
-const FIT = JSON.parse(readFileSync(new URL('./fit.json', import.meta.url), 'utf8'))
-export const STRIDE = FIT.STRIDE
+import { THIGH, SHIN, HIP } from './body.mjs'
 export const SKIN = '#f6cfae',
   HAIR = '#4a2c1a',
   PANTS = '#8a8178',
@@ -23,15 +19,12 @@ export function taper(a, ra, b, rb, fill) {
     `${(c.x + r * Math.cos(g)).toFixed(1)} ${(c.y + r * Math.sin(g)).toFixed(1)}`
   return `<path d="M ${p(a, ra, t + k)} L ${p(b, rb, t + k)} A ${rb} ${rb} 0 0 0 ${p(b, rb, t - k)} L ${p(a, ra, t - k)} A ${ra} ${ra} 0 1 0 ${p(a, ra, t + k)} Z" fill="${fill}"/>`
 }
-export const { foot, bob: BOB, hipX, tilt, state } = gait(FIT.v, FIT.STRIDE)
-export let worst = 0
-export function leg(p, hip, far, still, own) {
-  const f = own ?? (still ? { x: 0, y: GROUND - SOLE, pitch: 0 } : foot(p)),
-    an = { x: X + f.x, y: f.y }
+/** A leg from its hip to a foot {x, y, pitch, swing}: x from the middle of the frame, y of the ankle. */
+export function leg(hip, far, f) {
+  const an = { x: X + f.x, y: f.y }
   let dx = an.x - hip.x,
     dy = an.y - hip.y,
     d = Math.hypot(dx, dy)
-  worst = Math.max(worst, d / (THIGH + SHIN))
   d = Math.min(d, (THIGH + SHIN) * 0.9995)
   const a = Math.acos(clamp((THIGH ** 2 + d * d - SHIN ** 2) / (2 * THIGH * d), -1, 1)),
     t = Math.atan2(dy, dx) - a // knee forward (screen right)
@@ -63,15 +56,9 @@ export function arm(sw, bend, far, tint, shift = 0, wrist = 0, fist = false) {
     : (s) => s
   return `<g transform="translate(${sx} ${sy}) rotate(${sw})"><g transform="translate(0 226) rotate(${bend})">${taper({ x: 0, y: 0 }, 46, { x: 0, y: 228 }, 36, SKIN)}${hand}<g data-tint="1">${dk(`<line x1="0" y1="0" x2="0" y2="124" stroke="${tint}" stroke-width="108" stroke-linecap="round"/>`)}</g></g><g data-tint="1">${dk(`<line x1="0" y1="0" x2="0" y2="226" stroke="${tint}" stroke-width="120" stroke-linecap="round"/>`)}${far ? '' : `<path d="M -36 60 Q -44 150 -40 214" fill="none" stroke="#000" stroke-opacity=".1" stroke-width="9" stroke-linecap="round"/>`}</g></g>`
 }
-let HW = null
-let HO = null // the hair's own offset in a posed frame
+let HO = null // how far the hair's ends hang from their place in this frame
 // rooted hair: crown, fringe and sides are fixed to the head; only the hanging ends give, a little and late
 const c = (x, y, r) => {
-  if (HW !== null) {
-    const u = sm(clamp((y - 430) / 290, 0, 1)) * clamp((1090 - x) / 150, 0, 1)
-    x += u * (9 * Math.cos(2 * HW - 2.3) + 4 * Math.cos(HW - 1))
-    y += u * 7 * Math.cos(2 * HW - 1.7)
-  }
   if (HO) {
     const u = sm(clamp((y - 430) / 290, 0, 1)) * clamp((1090 - x) / 150, 0, 1)
     x += u * HO.x
@@ -94,28 +81,24 @@ function head0(tilt) {
  <g fill="${HAIR}">${c(1080, 232, 78) + c(985, 262, 84) + c(900, 335, 84) + c(864, 440, 84) + c(1168, 268, 64) + c(1206, 318, 40) + c(985, 400, 118) + c(915, 500, 100) + c(1150, 326, 34) + c(1108, 340, 38) + c(1010, 500, 62) + c(1004, 574, 54) + c(1060, 300, 80)}</g>
  <g fill="#000" fill-opacity=".09">${c(900, 520, 64) + c(944, 640, 56) + c(960, 330, 50)}</g></g>`
 }
-export function draw({ p = 0, still = false, tint = '#2f6fe4', bg = '' }) {
-  HW = still ? null : 2 * Math.PI * p
-  HO = null
-  const w = 2 * Math.PI * p,
-    bob = still ? 0 : BOB(p),
-    hip = { x: X, y: HIP + bob }
-  const lean = still ? -2 : -2.4 + 1.4 * Math.cos(2 * w - 0.7)
-  const A = (q) => [
-    28 * Math.cos(q - 0.15) + 4,
-    -(11 - 9 * Math.cos(q - 0.6)),
-    -26 * Math.cos(q),
-    13 * Math.sin(q - 0.35) + 3,
-  ]
-  const [n1, n2, n3, n4] = A(w),
-    [f1, f2, f3, f4] = A(w + Math.PI)
-  const nearArm = still ? arm(4, -10, false, tint) : arm(n1, n2, false, tint, n3, n4),
-    farArm = still ? arm(-2, -10, true, tint) : arm(f1, f2, true, tint, f3, f4)
-  const tw = still ? 0 : +(9 * Math.cos(w)).toFixed(1),
-    hem = still ? 0 : +(6 * Math.cos(2 * w - 1.8)).toFixed(1)
+/**
+ * One side-on moment of a walk, drawn from the numbers the walk gives (scripts/puppet/side/walk.mjs): how far the
+ * trunk has risen (`bob`) and leans, each arm as [swing, elbow, wrist, shift], the shoulder turn `tw` and the hem's
+ * swing, the head's nod, how far the hair's ends hang from their place, and each leg's hip and foot (near first).
+ */
+export function walk(W) {
+  HO = W.hair
+  const tint = W.tint ?? '#2f6fe4',
+    bg = W.bg ?? '',
+    bob = W.bob,
+    lean = W.lean,
+    tw = W.tw,
+    hem = W.hem
+  const nearArm = arm(W.arms[0][0], W.arms[0][1], false, tint, W.arms[0][3], W.arms[0][2]),
+    farArm = arm(W.arms[1][0], W.arms[1][1], true, tint, W.arms[1][3], W.arms[1][2])
   const T = (s) => `<g transform="translate(0 ${bob}) rotate(${lean} 1080 1190)">${s}</g>`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2160" viewBox="0 0 2160 2160">${bg ? `<rect width="2160" height="2160" fill="${bg}"/>` : ''}
- ${T(farArm)}${leg(p + 0.5, still ? hip : { x: X + hipX(p + 0.5), y: hip.y + tilt(p + 0.5) }, true, still)}${leg(p, still ? hip : { x: X + hipX(p), y: hip.y + tilt(p) }, false, still)}
+ ${T(farArm)}${leg(W.legs[1].hip, true, W.legs[1].foot)}${leg(W.legs[0].hip, false, W.legs[0].foot)}
  ${T(`<g transform="translate(1080 0) scale(1.12 1) translate(-1080 0)"><path d="M 988 1124 L 1168 1124 Q 1176 1172 1160 1216 Q 1120 1266 1062 1272 Q 1004 1272 984 1244 Q 966 1214 971 1180 Q 976 1150 988 1124 Z" fill="${PANTS}"/><path d="M 1140 1160 Q 1130 1200 1092 1214" fill="none" stroke="#766d65" stroke-width="4" stroke-linecap="round"/>
  <path d="M 1012 600 L 1026 700 Q 1026 736 1010 760 L 1010 800 L 1160 800 Q 1146 752 1122 728 Q 1106 700 1106 636 Z" fill="${SKIN}"/><path d="M 1014 596 L 1106 636 L 1106 690 Q 1056 676 1020 640 Z" fill="#000" fill-opacity=".14"/>
  <path d="M 1096 744 Q 1158 746 ${1184 + tw} 800 Q ${1214 + tw} 870 ${1196 + tw} 940 Q 1176 1040 1172 1136 L 990 1136 L 994 1060 Z" fill="${CREAM}"/>
@@ -123,11 +106,10 @@ export function draw({ p = 0, still = false, tint = '#2f6fe4', bg = '' }) {
  <g data-tint="1"><path d="M 1044 716 L 1112 726 Q 1154 744 1172 800 Q ${1196 - tw} 872 ${1176 - tw} 948 Q ${1158 + hem} 1026 ${1154 + hem} 1090 Q ${1152 + hem} 1112 ${1132 + hem} 1112 L ${1006 + hem} 1112 Q ${984 + hem} 1112 ${985 + hem} 1088 Q 992 1020 972 944 Q 948 856 966 796 Q 988 744 1044 716 Z" fill="${tint}"/>
  <path d="M 1044 716 Q 988 744 966 796 Q 948 856 972 944 Q 992 1020 ${985 + hem} 1088 Q ${984 + hem} 1112 ${1006 + hem} 1112 L ${1026 + hem} 1112 Q 1032 1014 1010 930 Q 994 840 1014 780 Q 1026 744 1050 722 Z" fill="#000" fill-opacity=".08"/>
  <path d="M ${997 + hem} 1088 L ${1142 + hem} 1088" stroke="#000" stroke-opacity=".12" stroke-width="7" stroke-linecap="round"/><path d="M 1030 742 Q 1080 762 1124 752" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="7" stroke-linecap="round"/></g></g>`)}
- ${T(head0(still ? 0 : 1.2 - 1.0 * Math.cos(2 * w - 0.7) + 0.9 * Math.cos(2 * w - 1.9), still ? 0 : 5 * Math.cos(2 * w - 1.6)))}${T(nearArm)}</svg>`
+ ${T(head0(W.nod))}${T(nearArm)}</svg>`
 }
 /** Her side view posed by hand, for an action that is not a walk: hips, lean, shoulder turn, arms, feet, face. */
 export function pose(P) {
-  HW = null
   HO = P.hair ?? null
   const tint = P.tint ?? '#2f6fe4',
     bg = P.bg ?? '',
@@ -141,7 +123,7 @@ export function pose(P) {
   const T = (s) =>
     `<g transform="translate(${P.hx.toFixed(1)} ${P.hy.toFixed(1)}) rotate(${lean.toFixed(2)} 1080 1190)">${s}</g>`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="2160" height="2160" viewBox="0 0 2160 2160">${bg ? `<rect width="2160" height="2160" fill="${bg}"/>` : ''}
- ${T(farArm)}${leg(0, hip, true, false, P.ff)}${leg(0, hip, false, false, P.nf)}
+ ${T(farArm)}${leg(hip, true, P.ff)}${leg(hip, false, P.nf)}
  ${T(`<g transform="translate(1080 0) scale(1.12 1) translate(-1080 0)"><path d="M 988 1124 L 1168 1124 Q 1176 1172 1160 1216 Q 1120 1266 1062 1272 Q 1004 1272 984 1244 Q 966 1214 971 1180 Q 976 1150 988 1124 Z" fill="${PANTS}"/><path d="M 1140 1160 Q 1130 1200 1092 1214" fill="none" stroke="#766d65" stroke-width="4" stroke-linecap="round"/>
  <path d="M 1012 600 L 1026 700 Q 1026 736 1010 760 L 1010 800 L 1160 800 Q 1146 752 1122 728 Q 1106 700 1106 636 Z" fill="${SKIN}"/><path d="M 1014 596 L 1106 636 L 1106 690 Q 1056 676 1020 640 Z" fill="#000" fill-opacity=".14"/>
  <path d="M 1096 744 Q 1158 746 ${1184 + tw} 800 Q ${1214 + tw} 870 ${1196 + tw} 940 Q 1176 1040 1172 1136 L 990 1136 L 994 1060 Z" fill="${CREAM}"/>
