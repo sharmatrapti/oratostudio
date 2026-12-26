@@ -1,22 +1,23 @@
 # Karate and other fast strikes
 
-From Nikki's `karate` action (WP 2.15). **Status 2026-12-25: the draft is in review, not yet approved.** Update the
-numbers here when the owner approves the look, and say so on this line.
+From Nikki's `karate` action (WP 2.15). **Status: approved by the owner and installed on 2026-12-26**
+(the look on 2026-12-25, the app's clip the day after). The numbers below are the installed ones.
 
 Use this page for any action with strikes, kicks or sharp stops: martial arts, boxing, a stamp, a chop.
 
 ## The action
 
-Seen from the side, in place, about 7 seconds with one pass of the combo. She cannot speak in it.
+Seen from the side, in place: 216 frames, 7.2 seconds with one pass of the combo (70 in, a 72-frame loop, 74 out).
+She cannot speak in it.
 
 | Part | Frames at 30 fps | What happens |
 |---|---|---|
-| Start | 20 | The turn from the viewer to the side (the walk's turn). |
+| Start | 20 + 2 | The turn from the viewer to the side (the walk's turn), then a moment still. |
 | Bow | 28 | Down in 10, held 8, up in 10. Toward an imagined opponent, so it is seen from the side; a bow toward the camera is flat in a cut-out. |
 | Into the stance | 20 | The back foot steps back; the hips drop and the fists come up. |
 | Combo (the loop) | 72 | Punch, punch, front kick, settle. Repeats to fill the scene. |
 | Out of the stance | 18 | The back foot steps up beside the front one; the hands open. |
-| Bow, end | 28 + 24 | The same bow, then the turn back to the viewer. |
+| Bow, end | 28 + 4 + 24 | The same bow, a moment still, then the turn back to the viewer. |
 
 ## The stance (front stance, zenkutsu-dachi)
 
@@ -82,14 +83,15 @@ In `body(i).meant`, with the reason in a comment:
 
 Nothing else in the action is marked; the punches and the stance pass the ordinary limits.
 
-## Where the draft is
+## Where it is
 
-Until the look is approved the draft lives outside the project. When it goes in, it becomes
-`art/nikki/side/karate.mjs` with `frame`, `travel` (0 throughout), `track` and `body`, a `karate` line in
-`actions.yaml`, and the faces and fists move into the side drawing.
+`art/nikki/side/karate.mjs` exports `frame`, `travel` (0 throughout), `track` and `body`; `actions.yaml` has the
+`karate` line with no `travel`. The fists, the faces and the hand-posed side view (`pose`) are in
+`art/nikki/side/side.mjs`; the turns at both ends reuse the walk's turn drawing from `turn.mjs` with her feet
+left where they are. Its tests are in `scripts/puppet/drawn.test.ts`.
 
 ## Not yet known
 
-- No measured timings were found for a punch or a front kick; the frame counts above are judgement, pending the
-  owner's view of the clip.
-- Kick height, and whether the shout should come with a sound in a video.
+- No measured timings were found for a punch or a front kick; the frame counts above are judgement, and the
+  owner approved how they look.
+- Whether the shout should come with a sound in a video.

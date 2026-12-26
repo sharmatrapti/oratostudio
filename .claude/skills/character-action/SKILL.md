@@ -49,8 +49,11 @@ clip.
 9. **Pack.** `node scripts/pack-character.ts art/<name> --out <a scratch folder>/<name>`. A full pack of Nikki
    takes about 12 minutes; run it in the background. `--only a,b` makes a small pack for trying things.
 10. **Final clip from the app** (owner's yes to install). Render the action through the MCP tools with the new
-    pack, in both slots if it faces a way, on a light background so edges show.
-11. **Install, test, record.** Copy the pack over `packages/assets/characters/<name>/`; run unit, browser and e2e
+    pack, in both slots if it faces a way, on a light background so edges show. Ask for the action with
+    `finish: true` so the clip shows its ending; as the last action without it, the loop repeats to the scene's end.
+11. **Install, test, record.** Copy the pack over `packages/assets/characters/<name>/`; a new action changes
+    which actions `fixtures/e2e/nikki-actions.e2e.test.ts` chains together, so read that test's failure before
+    suspecting the app; run unit, browser and e2e
     tests (the three can run at once only if memory allows: this laptop has 7 GB, so one Chrome or ffmpeg job at a
     time); write sizes and timings into `docs/04` under a dated heading; update the row in `docs/08`; commit on
     the work package's branch. Do not push unless asked.
@@ -90,4 +93,4 @@ Once the owner has said yes:
 - `references/walking.md` - the measured walk, posture, arms, hair, the stop and the turn.
 - `references/review.md` - what to send the owner and how to word it.
 - `.claude/skills/character-create/references/body.md` - the character's proportions, for any new angle.
-- `references/karate.md` - karate and other fast strikes: stance, punch, front kick, the faces. Draft in review.
+- `references/karate.md` - karate and other fast strikes: stance, punch, front kick, the faces. Approved 2026-12-26.
