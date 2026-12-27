@@ -21,8 +21,12 @@ Physics does not act: poses and timing are designed first; the rules check them 
 
 Before any action is keyed the character has `limbs`, `limits`, `balance` and `follow` in `actions.puppet.yaml`
 (Nikki's are at the top of `art/nikki/actions.puppet.yaml`). `render-puppet` prints `RULE not checked` while one
-is missing. Nikki's follow weights and balance masses come from a standard body-segment table: torso 38 to 50,
-pelvis 12, head 8, upper arm 3, forearm 1.7, hand 0.6, thigh 10, shin 4.5, foot 1.5.
+is missing. Balance weights are not written by hand: each point in `balance.masses` names a segment of the human
+body model (`head`, `trunk`, `upper-arm`, `forearm`, `hand`, `thigh`, `shin`, `foot`) and its weight is read from
+`scripts/puppet/body/human.yaml` for the character's `sex`, so the front view and the side view weigh her the
+same. `share` splits a segment drawn as several parts (Nikki's torso 0.76 and pelvis 0.24 of the trunk). Nikki's
+`follow` weights are still written out, from a standard body-segment table: torso 38 to 50, pelvis 12, head 8,
+upper arm 3, forearm 1.7, hand 0.6, thigh 10, shin 4.5, foot 1.5.
 
 ## Commands
 

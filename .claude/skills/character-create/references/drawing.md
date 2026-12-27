@@ -45,7 +45,8 @@ springs:   # hair that follows its parent with a damped lag
 limbs:     # near-leg: {upper, lower, end, cap, hipRadius, kneeRadius, fill}
 follow:    # weights: percent of body mass per part
 limits:    # head: {rotate: [-25, 25]} ... degrees from the home pose
-balance:   # masses: [{part, weight, at: [x, y]}], feet, halfWidth, margin
+balance:   # sex, masses: [{part, segment, share, at: [x, y]}], feet, halfWidth, margin
+           # segment names a part of the human body model, which gives the weight; never write a weight for a person
 speech:    # the mouth shapes while speaking and at rest (voice work; D18)
 actions:   # keys per action
 ```
